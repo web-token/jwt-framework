@@ -45,6 +45,26 @@ final class RSAKey
      */
     private const RSA_ALGORITHM_IDENTIFIER = "\x30\x0D\x06\x09\x2A\x86\x48\x86\xF7\x0D\x01\x01\x01\x05\x00";
 
+    /**
+     * The members of a private key, as openssl_pkey_new() names them.
+     */
+    private const OPENSSL_MEMBERS = [
+        'n' => 'n',
+        'e' => 'e',
+        'd' => 'd',
+    ];
+
+    /**
+     * The CRT members, handed to OpenSSL only when all of them are present, as exponentiate() uses them.
+     */
+    private const OPENSSL_CRT_MEMBERS = [
+        'p' => 'p',
+        'q' => 'q',
+        'dp' => 'dmp1',
+        'dq' => 'dmq1',
+        'qi' => 'iqmp',
+    ];
+
     private null|Sequence $sequence = null;
 
     private readonly array $values;
@@ -233,6 +253,38 @@ final class RSAKey
     }
 
     /**
+     * Computes input^d mod n (RSADP, RSASP1) on big-endian strings as long as the modulus. OpenSSL computes it, blinded,
+     * when the extension is loaded, so that the cost does not depend on the brick/math calculator: without GMP, the
+     * private key operation took minutes in pure PHP, for every token the sender of which chooses the input. The key is
+     * handed to OpenSSL by its members, so a key without its CRT members is accepted as before.
+     */
+    public static function applyPrivateKey(self $key, string $input): string
+    {
+        if (strlen($input) !== $key->getModulusLength()) {
+            throw new RuntimeException('The input must be as long as the modulus.');
+        }
+        if (! extension_loaded('openssl')) {
+            $output = self::exponentiate($key, BigInteger::createFromBinaryString($input))->toBytes();
+
+            return str_pad($output, $key->getModulusLength(), "\0", STR_PAD_LEFT);
+        }
+        $privateKey = openssl_pkey_new([
+            'rsa' => $key->toOpenSSLMembers(),
+        ]);
+        $output = '';
+        if ($privateKey === false || ! openssl_private_decrypt(
+            $input,
+            $output,
+            $privateKey,
+            OPENSSL_NO_PADDING
+        ) || ! is_string($output)) {
+            throw new RuntimeException('Unable to apply the private key.');
+        }
+
+        return $output;
+    }
+
+    /**
      * Exponentiate with or without Chinese Remainder Theorem. Operation with primes 'p' and 'q' is appox. 2x faster.
      *
      * The input must lie between 0 and n - 1, as RFC 8017 requires of the representatives given to RSAEP, RSADP,
@@ -319,6 +371,38 @@ final class RSAKey
             }
         }
         $this->privateBigIntegersPopulated = true;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function toOpenSSLMembers(): array
+    {
+        $members = $this->decodeMembers(self::OPENSSL_MEMBERS);
+        $crtMembers = $this->decodeMembers(self::OPENSSL_CRT_MEMBERS);
+        if (count($crtMembers) === count(self::OPENSSL_CRT_MEMBERS)) {
+            $members += $crtMembers;
+        }
+
+        return $members;
+    }
+
+    /**
+     * @param array<string, string> $names
+     *
+     * @return array<string, string>
+     */
+    private function decodeMembers(array $names): array
+    {
+        $members = [];
+        foreach ($names as $member => $name) {
+            $value = $this->values[$member] ?? null;
+            if (is_string($value)) {
+                $members[$name] = Base64UrlSafe::decodeNoPadding($value);
+            }
+        }
+
+        return $members;
     }
 
     private function getMemberLength(string $member): int
