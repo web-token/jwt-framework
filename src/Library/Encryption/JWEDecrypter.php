@@ -29,6 +29,7 @@ use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use SensitiveParameter;
 use Throwable;
 use function func_num_args;
+use function in_array;
 use function intdiv;
 use function is_callable;
 use function is_int;
@@ -220,6 +221,7 @@ class JWEDecrypter implements JWEDecrypterInterface
 
         $this->checkIvSize($jwe->getIV(), $content_encryption_algorithm->getIVSize());
 
+        $iterations = 0;
         foreach ($jwkset->all() as $recipientKey) {
             try {
                 if ($key_encryption_algorithm instanceof KeyAgreement
@@ -234,6 +236,13 @@ class JWEDecrypter implements JWEDecrypterInterface
                     KeyChecker::checkKeyAlgorithm($recipientKey, $content_encryption_algorithm->name());
                 }
                 $this->checkIterationCount($key_encryption_algorithm, $completeHeader, $jwe->countRecipients());
+                $iterations = $this->countIterations(
+                    $key_encryption_algorithm,
+                    $recipientKey,
+                    $completeHeader,
+                    $jwe->countRecipients(),
+                    $iterations
+                );
                 $cek = $this->decryptCEK(
                     $key_encryption_algorithm,
                     $content_encryption_algorithm,
@@ -362,6 +371,42 @@ class JWEDecrypter implements JWEDecrypterInterface
                 $maxCount
             ));
         }
+    }
+
+    /**
+     * The keys of a key set are tried one after the other, and each password is derived with the iteration count of
+     * the token: a recipient at the cap costs as many derivations as the key set holds passwords. From 5.0.0, the
+     * passwords tried for a recipient share its part of the cap, and the ones beyond it are not tried. Only the keys
+     * that are derived are counted: keys of another type, and keys rejected for their usage or their algorithm, are not.
+     *
+     * @param array<mixed> $completeHeader
+     */
+    private function countIterations(
+        KeyEncryptionAlgorithm $keyEncryptionAlgorithm,
+        JWK $key,
+        array $completeHeader,
+        int $recipientCount,
+        int $iterations
+    ): int {
+        $count = $completeHeader['p2c'] ?? null;
+        if (! $keyEncryptionAlgorithm instanceof PBES2AESKW
+            || ! is_int($count)
+            || ! in_array($key->get('kty'), $keyEncryptionAlgorithm->allowedKeyTypes(), true)
+        ) {
+            return $iterations;
+        }
+        $maxCount = intdiv($keyEncryptionAlgorithm->getMaxCount(), $recipientCount);
+        if ($iterations <= $maxCount && $iterations + $count > $maxCount) {
+            trigger_deprecation(
+                'web-token/jwt-library',
+                '4.3.0',
+                'Trying more than %d iterations of "%s" in total with the keys of a key set for one recipient is deprecated: from 5.0.0, the keys share the maximum iteration count of the algorithm and the next ones are not tried. Raise that maximum to keep trying them.',
+                $maxCount,
+                $keyEncryptionAlgorithm->name()
+            );
+        }
+
+        return $iterations + $count;
     }
 
     private function checkIvSize(?string $iv, int $requiredIvSize): void
