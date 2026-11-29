@@ -89,24 +89,6 @@ parameters:
 			path: ../src/Bundle/DataCollector/KeyCollector.php
 
 		-
-			rawMessage: Cannot access offset 'alias' on mixed.
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: ../src/Bundle/DependencyInjection/Compiler/AlgorithmCompilerPass.php
-
-		-
-			rawMessage: Cannot access offset 'alias' on mixed.
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: ../src/Bundle/DependencyInjection/Compiler/ClaimCheckerCompilerPass.php
-
-		-
-			rawMessage: Cannot access offset 'alias' on mixed.
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: ../src/Bundle/DependencyInjection/Compiler/HeaderCheckerCompilerPass.php
-
-		-
 			rawMessage: Cannot access offset 'path' on mixed.
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -333,6 +315,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 3
@@ -340,6 +328,12 @@ parameters:
 
 		-
 			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
 			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
@@ -365,7 +359,13 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 9
+			count: 11
+			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
@@ -387,6 +387,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
+
+		-
 			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
 			identifier: method.nonObject
 			count: 2
@@ -402,6 +408,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
@@ -511,6 +523,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 4
@@ -525,7 +543,7 @@ parameters:
 		-
 			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
@@ -555,7 +573,13 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 12
+			count: 14
+			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
@@ -585,7 +609,7 @@ parameters:
 		-
 			rawMessage: 'Cannot call method then() on mixed.'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
@@ -604,6 +628,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
@@ -697,6 +727,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
 
 		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 3
@@ -704,6 +740,12 @@ parameters:
 
 		-
 			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
 			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
@@ -729,7 +771,13 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 9
+			count: 11
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
 
 		-
@@ -757,6 +805,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
 
 		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
+
+		-
 			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
 			identifier: method.nonObject
 			count: 1
@@ -772,6 +826,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/AbstractEncryptionSource.php
 
 		-
@@ -1015,6 +1075,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
+			rawMessage: Cannot access offset 'max_recipients' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
 			rawMessage: Cannot access offset 'serializers' on mixed.
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -1024,6 +1090,12 @@ parameters:
 			rawMessage: Cannot access offset 'tags' on mixed.
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
@@ -1039,6 +1111,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
 			rawMessage: 'Cannot call method booleanNode() on mixed.'
 			identifier: method.nonObject
 			count: 1
@@ -1046,6 +1124,12 @@ parameters:
 
 		-
 			rawMessage: 'Cannot call method children() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method defaultNull() on mixed.'
 			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
@@ -1059,17 +1143,35 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 13
+			count: 20
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
 			rawMessage: 'Cannot call method info() on mixed.'
 			identifier: method.nonObject
-			count: 5
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method integerNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
 			rawMessage: 'Cannot call method isRequired() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method min() on mixed.'
 			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
@@ -1082,6 +1184,12 @@ parameters:
 
 		-
 			rawMessage: 'Cannot call method scalarPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method then() on mixed.'
 			identifier: method.nonObject
 			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
@@ -1102,6 +1210,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
@@ -1321,6 +1435,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
 
 		-
+			rawMessage: Cannot access offset 'allow_large_key_sets' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
+
+		-
 			rawMessage: Cannot access offset 'client' on mixed.
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -1333,9 +1453,21 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
 
 		-
+			rawMessage: Cannot access offset 'follow_redirects' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
+
+		-
+			rawMessage: 'Cannot call method booleanNode() on mixed.'
+			identifier: method.nonObject
+			count: 2
 			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
 
 		-
@@ -1353,13 +1485,13 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 4
+			count: 6
 			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
 
 		-
 			rawMessage: 'Cannot call method info() on mixed.'
 			identifier: method.nonObject
-			count: 1
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/KeyManagement/JKUSource.php
 
 		-
@@ -2521,6 +2653,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 4
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 6
@@ -2530,6 +2668,12 @@ parameters:
 			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
 			identifier: method.nonObject
 			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 4
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
@@ -2553,7 +2697,13 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 14
+			count: 22
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 4
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
@@ -2581,6 +2731,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 4
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
+
+		-
 			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
 			identifier: method.nonObject
 			count: 4
@@ -2596,6 +2752,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 4
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
@@ -2665,6 +2827,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
+			rawMessage: Cannot access offset 'allow_unprotected_content_type' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
+
+		-
 			rawMessage: Cannot access offset 'encryption_algorithms' on mixed.
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -2713,6 +2881,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 8
@@ -2725,9 +2899,15 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
+
+		-
 			rawMessage: 'Cannot call method booleanNode() on mixed.'
 			identifier: method.nonObject
-			count: 1
+			count: 2
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
@@ -2745,13 +2925,19 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 18
+			count: 31
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 6
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
 			rawMessage: 'Cannot call method info() on mixed.'
 			identifier: method.nonObject
-			count: 8
+			count: 9
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
@@ -2773,6 +2959,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
+
+		-
 			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
 			identifier: method.nonObject
 			count: 6
@@ -2788,6 +2980,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 8
+			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 6
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
@@ -2839,8 +3037,788 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
+			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
+			identifier: foreach.nonIterable
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: Binary operation "." between mixed and 'SdJwtHolder' results in an error.
+			identifier: binaryOp.invalid
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
 			rawMessage: 'Call to an undefined method Symfony\Component\Config\Definition\Builder\NodeDefinition::children().'
 			identifier: method.notFound
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: Cannot access offset 'is_public' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: Cannot access offset 'signature_algorithms' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: Cannot access offset 'tags' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method arrayNode() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method booleanNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method children() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method defaultTrue() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method end() on mixed.'
+			identifier: method.nonObject
+			count: 10
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method info() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method isRequired() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method requiresAtLeastOneElement() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method scalarPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method treatNullLike() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Cannot call method variablePrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTHolder::load() has parameter $configs with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTHolder::prepend() has parameter $config with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTHolder::prepend() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Parameter #1 $boolean of method Symfony\Component\DependencyInjection\Definition::setPublic() expects bool, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Parameter #1 $name of method Symfony\Component\DependencyInjection\Definition::addTag() expects string, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Parameter #2 $attributes of method Symfony\Component\DependencyInjection\Definition::addTag() expects array, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTHolder.php
+
+		-
+			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
+			identifier: foreach.nonIterable
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Binary operation "." between mixed and 'SdJwtIssuer' results in an error.
+			identifier: binaryOp.invalid
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Call to an undefined method Symfony\Component\Config\Definition\Builder\NodeDefinition::children().'
+			identifier: method.notFound
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Cannot access offset 'hash_algorithm' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Cannot access offset 'is_public' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Cannot access offset 'maximum_decoy_digests' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Cannot access offset 'minimum_decoy_digests' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Cannot access offset 'signature_algorithms' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: Cannot access offset 'tags' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method arrayNode() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method booleanNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method children() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method defaultNull() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method defaultTrue() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method defaultValue() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method end() on mixed.'
+			identifier: method.nonObject
+			count: 13
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method enumNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method info() on mixed.'
+			identifier: method.nonObject
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method integerNode() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method isRequired() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method min() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method requiresAtLeastOneElement() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method scalarPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method treatNullLike() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method values() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Cannot call method variablePrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTIssuer::load() has parameter $configs with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTIssuer::prepend() has parameter $config with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTIssuer::prepend() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Parameter #1 $boolean of method Symfony\Component\DependencyInjection\Definition::setPublic() expects bool, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Parameter #1 $name of method Symfony\Component\DependencyInjection\Definition::addTag() expects string, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Parameter #2 $attributes of method Symfony\Component\DependencyInjection\Definition::addTag() expects array, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTIssuer.php
+
+		-
+			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
+			identifier: foreach.nonIterable
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Binary operation "." between mixed and 'SdJwtVerifier' results in an error.
+			identifier: binaryOp.invalid
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Call to an undefined method Symfony\Component\Config\Definition\Builder\NodeDefinition::children().'
+			identifier: method.notFound
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'allowed_time_drift' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'claim_checkers' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'hash_algorithms' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'header_checkers' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'is_public' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'key_binding_header_checkers' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'key_binding_max_age' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'key_binding_signature_algorithms' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'mandatory_claims' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'serializers' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'signature_algorithms' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: Cannot access offset 'tags' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method arrayNode() on mixed.'
+			identifier: method.nonObject
+			count: 10
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method booleanNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method children() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method defaultTrue() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method defaultValue() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method end() on mixed.'
+			identifier: method.nonObject
+			count: 34
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method enumPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method info() on mixed.'
+			identifier: method.nonObject
+			count: 12
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method integerNode() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method isRequired() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method min() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method requiresAtLeastOneElement() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method scalarPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
+			identifier: method.nonObject
+			count: 8
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method treatNullLike() on mixed.'
+			identifier: method.nonObject
+			count: 8
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
+			identifier: method.nonObject
+			count: 7
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method values() on mixed.'
+			identifier: method.nonObject
+			count: 2
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Cannot call method variablePrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTVerifier::load() has parameter $configs with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTVerifier::prepend() has parameter $config with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTVerifier::prepend() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Parameter #1 $boolean of method Symfony\Component\DependencyInjection\Definition::setPublic() expects bool, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Parameter #1 $name of method Symfony\Component\DependencyInjection\Definition::addTag() expects string, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Parameter #2 $attributes of method Symfony\Component\DependencyInjection\Definition::addTag() expects array, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SDJWTVerifier.php
+
+		-
+			rawMessage: 'Call to an undefined method Symfony\Component\Config\Definition\Builder\NodeDefinition::children().'
+			identifier: method.notFound
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Cannot call method addDefaultsIfNotSet() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Cannot call method arrayNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Cannot call method treatNullLike() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SelectiveDisclosure::load() has parameter $configs with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SelectiveDisclosure::prepend() has parameter $config with no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SelectiveDisclosure::prepend() return type has no value type specified in iterable type array.'
+			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Parameter #1 $configs of method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTIssuer::load() expects array, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Parameter #1 $node of method Jose\Bundle\JoseFramework\DependencyInjection\Source\SelectiveDisclosure\SDJWTIssuer::getNodeDefinition() expects Symfony\Component\Config\Definition\Builder\NodeDefinition, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/SelectiveDisclosure/SelectiveDisclosure.php
+
+		-
+			rawMessage: 'Call to an undefined method Symfony\Component\Config\Definition\Builder\NodeDefinition::children().'
+			identifier: method.notFound
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
+
+		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
 
@@ -2852,6 +3830,12 @@ parameters:
 
 		-
 			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
 			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
@@ -2877,7 +3861,13 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 9
+			count: 11
+			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
 
 		-
@@ -2905,6 +3895,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
 
 		-
+			rawMessage: 'Cannot call method then() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
+
+		-
 			rawMessage: 'Cannot call method treatFalseLike() on mixed.'
 			identifier: method.nonObject
 			count: 1
@@ -2920,6 +3916,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/AbstractSignatureSource.php
 
 		-
@@ -3031,6 +4033,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
+			rawMessage: Cannot access offset 'max_signatures' on mixed.
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
 			rawMessage: Cannot access offset 'serializers' on mixed.
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -3049,6 +4057,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
+			rawMessage: 'Cannot call method always() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
 			rawMessage: 'Cannot call method arrayNode() on mixed.'
 			identifier: method.nonObject
 			count: 5
@@ -3058,6 +4072,12 @@ parameters:
 			rawMessage: 'Cannot call method arrayPrototype() on mixed.'
 			identifier: method.nonObject
 			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
+			rawMessage: 'Cannot call method beforeNormalization() on mixed.'
+			identifier: method.nonObject
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
@@ -3073,6 +4093,12 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
+			rawMessage: 'Cannot call method defaultNull() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
 			rawMessage: 'Cannot call method defaultTrue() on mixed.'
 			identifier: method.nonObject
 			count: 1
@@ -3081,17 +4107,35 @@ parameters:
 		-
 			rawMessage: 'Cannot call method end() on mixed.'
 			identifier: method.nonObject
-			count: 13
+			count: 20
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
+			rawMessage: 'Cannot call method ifArray() on mixed.'
+			identifier: method.nonObject
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
 			rawMessage: 'Cannot call method info() on mixed.'
 			identifier: method.nonObject
-			count: 5
+			count: 6
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
+			rawMessage: 'Cannot call method integerNode() on mixed.'
+			identifier: method.nonObject
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
 			rawMessage: 'Cannot call method isRequired() on mixed.'
+			identifier: method.nonObject
+			count: 1
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
+			rawMessage: 'Cannot call method min() on mixed.'
 			identifier: method.nonObject
 			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
@@ -3104,6 +4148,12 @@ parameters:
 
 		-
 			rawMessage: 'Cannot call method scalarPrototype() on mixed.'
+			identifier: method.nonObject
+			count: 3
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
+			rawMessage: 'Cannot call method then() on mixed.'
 			identifier: method.nonObject
 			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
@@ -3124,6 +4174,12 @@ parameters:
 			rawMessage: 'Cannot call method useAttributeAsKey() on mixed.'
 			identifier: method.nonObject
 			count: 5
+			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
+
+		-
+			rawMessage: 'Cannot call method validate() on mixed.'
+			identifier: method.nonObject
+			count: 3
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
@@ -3763,10 +4819,26 @@ parameters:
 			path: ../src/Bundle/Helper/ConfigurationHelper.php
 
 		-
+			rawMessage: 'Parameter #2 $config of method Symfony\Component\DependencyInjection\ContainerBuilder::prependExtensionConfig() expects array<string, mixed>, array<mixed> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/Helper/ConfigurationHelper.php
+
+		-
 			rawMessage: 'Parameter #2 ...$arrays of function array_merge expects array, mixed given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Bundle/Helper/ConfigurationHelper.php
+
+		-
+			rawMessage: '''
+				Access to constant on deprecated class Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15:
+				since 4.3.0, will be removed in 5.0.0. The RSA1_5 algorithm moved to the "web-token/jwt-rsa15"
+				            package: use Jose\Rsa15\KeyEncryption\RSA15 instead.
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: ../src/Bundle/Resources/config/Algorithms/encryption_rsa15.php
 
 		-
 			rawMessage: '''
@@ -3787,6 +4859,16 @@ parameters:
 			identifier: classConstant.deprecatedClass
 			count: 1
 			path: ../src/Bundle/Resources/config/Algorithms/signature_experimental.php
+
+		-
+			rawMessage: '''
+				Access to constant on deprecated class Jose\Component\Signature\Algorithm\None:
+				since 4.3.0, will be removed in 5.0.0. The "none" algorithm moved to the "web-token/jwt-unsecured"
+				            package: use Jose\Unsecured\Signature\None instead.
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: ../src/Bundle/Resources/config/Algorithms/signature_none.php
 
 		-
 			rawMessage: Access to constant on internal class Jose\Component\Core\Util\Ecc\NistCurve.
@@ -4359,12 +5441,6 @@ parameters:
 			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
 
 		-
-			rawMessage: 'Call to function is_string() with null will always evaluate to false.'
-			identifier: function.impossibleType
-			count: 1
-			path: ../src/Experimental/KeyEncryption/Chacha20Poly1305.php
-
-		-
 			rawMessage: Invalid type object to throw.
 			identifier: throw.notThrowable
 			count: 3
@@ -4665,6 +5741,12 @@ parameters:
 			path: ../src/Library/Core/Util/RSAKey.php
 
 		-
+			rawMessage: 'Parameter #1 $encodedString of static method Jose\Component\Core\Util\Base64UrlSafe::decodeNoPadding() expects string, mixed given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Library/Core/Util/RSAKey.php
+
+		-
 			rawMessage: 'Parameter #1 $value of method Jose\Component\Core\Util\RSAKey::convertBase64StringToBigInteger() expects string, mixed given.'
 			identifier: argument.type
 			count: 8
@@ -4923,6 +6005,12 @@ parameters:
 			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
 
 		-
+			rawMessage: 'Only booleans are allowed in a ternary operator condition, mixed given.'
+			identifier: ternary.condNotBoolean
+			count: 1
+			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
+
+		-
 			rawMessage: 'Parameter #1 $encodedString of static method Jose\Component\Core\Util\Base64UrlSafe::decodeNoPadding() expects string, mixed given.'
 			identifier: argument.type
 			count: 6
@@ -4985,6 +6073,12 @@ parameters:
 		-
 			rawMessage: 'Method Jose\Component\Encryption\Serializer\JSONGeneralSerializer::processRecipient() return type has no value type specified in iterable type array.'
 			identifier: missingType.iterableValue
+			count: 1
+			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
+
+		-
+			rawMessage: 'Only booleans are allowed in a ternary operator condition, mixed given.'
+			identifier: ternary.condNotBoolean
 			count: 1
 			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
 
@@ -5067,6 +6161,12 @@ parameters:
 			path: ../src/Library/KeyManagement/Analyzer/MixedPublicAndPrivateKeys.php
 
 		-
+			rawMessage: 'Only booleans are allowed in an if condition, mixed given.'
+			identifier: if.condNotBoolean
+			count: 1
+			path: ../src/Library/KeyManagement/Analyzer/MixedPublicAndPrivateKeys.php
+
+		-
 			rawMessage: 'Parameter #2 ...$values of function sprintf expects bool|float|int|string|null, mixed given.'
 			identifier: argument.type
 			count: 1
@@ -5077,6 +6177,17 @@ parameters:
 			identifier: booleanNot.exprNotBoolean
 			count: 1
 			path: ../src/Library/KeyManagement/Analyzer/ZxcvbnKeyAnalyzer.php
+
+		-
+			rawMessage: '''
+				Class Jose\Component\KeyManagement\JKUFactory extends deprecated class Jose\Component\KeyManagement\UrlKeySetFactory:
+				since 4.3.0 and will be removed in 5.0.0. Use JKUFactory or X5UFactory and type against them, or write
+				            a factory of your own: an HTTP client is all that is needed to fetch the document. In 5.0.0, JKUFactory
+				            and X5UFactory no longer extend this class.
+			'''
+			identifier: class.extendsDeprecatedClass
+			count: 1
+			path: ../src/Library/KeyManagement/JKUFactory.php
 
 		-
 			rawMessage: 'Parameter #1 $details of static method Jose\Component\KeyManagement\KeyConverter\RSAKey::createFromKeyDetails() expects array<mixed>, mixed given.'
@@ -5173,6 +6284,17 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/KeyManagement/KeyConverter/RSAKey.php
+
+		-
+			rawMessage: '''
+				Class Jose\Component\KeyManagement\X5UFactory extends deprecated class Jose\Component\KeyManagement\UrlKeySetFactory:
+				since 4.3.0 and will be removed in 5.0.0. Use JKUFactory or X5UFactory and type against them, or write
+				            a factory of your own: an HTTP client is all that is needed to fetch the document. In 5.0.0, JKUFactory
+				            and X5UFactory no longer extend this class.
+			'''
+			identifier: class.extendsDeprecatedClass
+			count: 1
+			path: ../src/Library/KeyManagement/X5UFactory.php
 
 		-
 			rawMessage: 'Call to internal static method ParagonIE_Sodium_Core_Ed25519::publickey_from_secretkey().'
@@ -5301,7 +6423,7 @@ parameters:
 			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
 
 		-
-			rawMessage: 'Parameter #2 $protectedHeader of method Jose\Component\Signature\JWS::addSignature() expects array<string, mixed>, mixed given.'
+			rawMessage: 'Parameter #2 $protectedHeader of class Jose\Component\Signature\Signature constructor expects array<string, mixed>, mixed given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
@@ -5313,13 +6435,13 @@ parameters:
 			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
 
 		-
-			rawMessage: 'Parameter #3 $encodedProtectedHeader of method Jose\Component\Signature\JWS::addSignature() expects string|null, mixed given.'
+			rawMessage: 'Parameter #3 $encodedProtectedHeader of class Jose\Component\Signature\Signature constructor expects string|null, mixed given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
 
 		-
-			rawMessage: 'Parameter #4 $header of method Jose\Component\Signature\JWS::addSignature() expects array<string, mixed>, mixed given.'
+			rawMessage: 'Parameter #4 $header of class Jose\Component\Signature\Signature constructor expects array<string, mixed>, mixed given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php

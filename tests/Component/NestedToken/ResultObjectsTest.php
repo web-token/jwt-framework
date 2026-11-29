@@ -54,16 +54,16 @@ final class ResultObjectsTest extends NestedTokenTestCase
         $encryptionKeySet = new JWKSet([$this->getEncryptionKey()]);
         $signatureKeySet = new JWKSet([$this->getSignatureKey()]);
         $signature = null;
-        $deprecations = $this->collectDeprecations(function () use (
+        $loader = $this->getNestedTokenLoader();
+        $deprecations = $this->collectDeprecations(static function () use (
+            $loader,
             $token,
             $encryptionKeySet,
             $signatureKeySet,
             &$signature
         ): void {
-            $this->getNestedTokenLoader()
-                ->load($token, $encryptionKeySet, $signatureKeySet);
-            $this->getNestedTokenLoader()
-                ->load($token, $encryptionKeySet, $signatureKeySet, $signature);
+            $loader->load($token, $encryptionKeySet, $signatureKeySet);
+            $loader->load($token, $encryptionKeySet, $signatureKeySet, $signature);
         });
 
         static::assertSame(0, $signature);
@@ -100,24 +100,20 @@ final class ResultObjectsTest extends NestedTokenTestCase
 
     private function getEncryptionKey(): JWK
     {
-        if ($this->encryptionKey === null) {
-            $this->encryptionKey = (new JWKFactory())->oct(256, [
-                'alg' => 'A256KW',
-                'use' => 'enc',
-            ]);
-        }
+        $this->encryptionKey ??= (new JWKFactory())->oct(256, [
+            'alg' => 'A256KW',
+            'use' => 'enc',
+        ]);
 
         return $this->encryptionKey;
     }
 
     private function getSignatureKey(): JWK
     {
-        if ($this->signatureKey === null) {
-            $this->signatureKey = (new JWKFactory())->oct(512, [
-                'alg' => 'HS256',
-                'use' => 'sig',
-            ]);
-        }
+        $this->signatureKey ??= (new JWKFactory())->oct(512, [
+            'alg' => 'HS256',
+            'use' => 'sig',
+        ]);
 
         return $this->signatureKey;
     }

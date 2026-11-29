@@ -31,6 +31,7 @@ use function count;
 use function intdiv;
 use function is_string;
 use function sprintf;
+use function strlen;
 use function trigger_deprecation;
 
 /**
@@ -255,6 +256,7 @@ class JWEBuilder implements JWEBuilderInterface
             $cek,
             $encodedSharedProtectedHeader
         );
+        $this->deprecateDirectEncryptionWithEmptyAAD($keyManagementMode, $encodedSharedProtectedHeader);
 
         return new JWE(
             $ciphertext,
@@ -265,6 +267,26 @@ class JWEBuilder implements JWEBuilderInterface
             $sharedProtectedHeader,
             $encodedSharedProtectedHeader,
             $recipients
+        );
+    }
+
+    /**
+     * Without a protected header and without "aad", the content of a "dir" JWE is encrypted with an empty AAD, as AES-GCM
+     * key wrapping encrypts a CEK: that content is then a valid A*GCMKW encrypted key of the payload under the same key.
+     */
+    private function deprecateDirectEncryptionWithEmptyAAD(
+        string $keyManagementMode,
+        string $encodedSharedProtectedHeader
+    ): void {
+        if ($keyManagementMode !== KeyEncryptionAlgorithm::MODE_DIRECT
+            || $encodedSharedProtectedHeader !== ''
+            || $this->aad !== null) {
+            return;
+        }
+        trigger_deprecation(
+            'web-token/jwt-library',
+            '4.3.0',
+            'Building a "dir" JWE that has neither a protected header nor additional authenticated data is deprecated and will not be possible in 5.0.0: set "alg" and "enc" in the shared protected header.'
         );
     }
 
@@ -666,15 +688,32 @@ class JWEBuilder implements JWEBuilderInterface
         JWK $recipientKey,
         ContentEncryptionAlgorithm $contentEncryptionAlgorithm
     ): void {
-        KeyChecker::checkKeyUsage($recipientKey, 'encryption');
+        if ($keyEncryptionAlgorithm instanceof KeyAgreement
+            || $keyEncryptionAlgorithm instanceof KeyAgreementWithKeyWrapping) {
+            KeyChecker::checkKeyAgreementKeyUsage($recipientKey, 'encryption');
+        } else {
+            KeyChecker::checkKeyUsage($recipientKey, 'encryption');
+        }
         if ($keyEncryptionAlgorithm->name() !== 'dir') {
             KeyChecker::checkKeyAlgorithm($recipientKey, $keyEncryptionAlgorithm->name());
         } else {
             KeyChecker::checkKeyAlgorithm($recipientKey, $contentEncryptionAlgorithm->name());
         }
+        if ($keyEncryptionAlgorithm instanceof DirectEncryption
+            && ! KeyChecker::allowsOperation($recipientKey, 'encrypt')) {
+            trigger_deprecation(
+                'web-token/jwt-library',
+                '4.3.0',
+                'Using a "%s" key whose "key_ops" parameter does not contain "encrypt" is deprecated and will not be possible in 5.0.0: the key encrypts the content.',
+                $keyEncryptionAlgorithm->name()
+            );
+        }
     }
 
     /**
+     * A key obtained by key agreement must have the size the content encryption algorithm needs, and a direct key at
+     * least that size: the content encryption algorithms pad a short key with zero bytes instead of rejecting it.
+     *
      * @param list<KeyEncryptionAlgorithm> $keyEncryptionAlgorithms
      * @param array<string, mixed> $additionalHeader
      */
@@ -700,7 +739,7 @@ class JWEBuilder implements JWEBuilderInterface
                     throw new UnsupportedAlgorithmException('Invalid content encryption algorithm');
                 }
 
-                return $algorithm->getAgreementKey(
+                $cek = $algorithm->getAgreementKey(
                     $contentEncryptionAlgorithm->getCEKSize(),
                     $contentEncryptionAlgorithm->name(),
                     $this->recipients[0]->key,
@@ -708,6 +747,11 @@ class JWEBuilder implements JWEBuilderInterface
                     $this->getCompleteHeader($this->recipients[0]),
                     $additionalHeader
                 );
+                if (strlen($cek) * 8 !== $contentEncryptionAlgorithm->getCEKSize()) {
+                    throw new InvalidArgumentException('Invalid CEK size');
+                }
+
+                return $cek;
 
             case KeyEncryption::MODE_DIRECT:
                 if (count($this->recipients) !== 1) {
@@ -723,8 +767,23 @@ class JWEBuilder implements JWEBuilderInterface
                 if (! is_string($k)) {
                     throw new RuntimeException('Invalid key.');
                 }
+                $cek = Base64UrlSafe::decodeNoPadding($k);
+                $keySize = strlen($cek) * 8;
+                if ($keySize < $contentEncryptionAlgorithm->getCEKSize()) {
+                    throw new InvalidArgumentException('Invalid CEK size');
+                }
+                if ($keySize > $contentEncryptionAlgorithm->getCEKSize()) {
+                    trigger_deprecation(
+                        'web-token/jwt-library',
+                        '4.3.0',
+                        'Using a "dir" key of %d bits with "%s" is deprecated and will not be possible in 5.0.0: the key must have exactly %d bits.',
+                        $keySize,
+                        $contentEncryptionAlgorithm->name(),
+                        $contentEncryptionAlgorithm->getCEKSize()
+                    );
+                }
 
-                return Base64UrlSafe::decodeNoPadding($k);
+                return $cek;
 
             default:
                 throw new InvalidArgumentException(sprintf(

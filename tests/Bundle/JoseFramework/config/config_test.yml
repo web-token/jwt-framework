@@ -26,6 +26,9 @@ jose:
       checker1:
         is_public: true
         claims: [ 'exp', 'iat', 'nbf', 'custom_checker' ]
+      exp_twice:
+        is_public: true
+        claims: [ 'exp', 'iat', 'nbf', 'max_lifetime' ]
     headers:
       checker1:
         is_public: true
@@ -34,6 +37,14 @@ jose:
         is_public: true
         headers: [ ]
         typ: [ 'at+jwt', 'application/dpop+jwt' ]
+      sd_jwt:
+        is_public: true
+        headers: [ ]
+        typ: [ 'example+sd-jwt' ]
+      typ_twice:
+        is_public: true
+        headers: [ 'typ.access_token' ]
+        typ: [ 'example+sd-jwt' ]
   jws:
     builders:
       builder1:
@@ -51,6 +62,11 @@ jose:
       jws_loader1:
         serializers: [ 'jws_compact' ]
         signature_algorithms: [ 'HS256' ]
+        is_public: true
+      jws_loader_limited:
+        serializers: [ 'jws_json_general' ]
+        signature_algorithms: [ 'HS256' ]
+        max_signatures: 1
         is_public: true
   jwe:
     builders:
@@ -70,6 +86,11 @@ jose:
         serializers: [ 'jwe_compact' ]
         encryption_algorithms: [ 'RSA-OAEP-256', 'A256CBC-HS512' ]
         is_public: true
+      jwe_loader_limited:
+        serializers: [ 'jwe_json_general' ]
+        encryption_algorithms: [ 'A256KW', 'A256GCM' ]
+        max_recipients: 1
+        is_public: true
   nested_token:
     loaders:
       nested_token_loader_1:
@@ -84,6 +105,29 @@ jose:
         encryption_algorithms: [ 'RSA-OAEP', 'A128GCM' ]
         jws_serializers: [ 'jws_compact' ]
         jwe_serializers: [ 'jwe_compact' ]
+        is_public: true
+  selective_disclosure:
+    issuers:
+      issuer1:
+        signature_algorithms: [ 'ES256' ]
+        minimum_decoy_digests: 1
+        maximum_decoy_digests: 3
+        is_public: true
+    holders:
+      holder1:
+        signature_algorithms: [ 'ES256' ]
+        is_public: true
+    verifiers:
+      verifier1:
+        signature_algorithms: [ 'ES256' ]
+        header_checkers: [ 'typ.sd_jwt' ]
+        claim_checkers: [ 'exp', 'iat', 'nbf' ]
+        mandatory_claims: [ 'iss' ]
+        hash_algorithms: [ 'sha-256' ]
+        is_public: true
+      verifier2:
+        signature_algorithms: [ 'ES256' ]
+        serializers: [ 'jws_compact', 'jws_json_flattened', 'jws_json_general' ]
         is_public: true
   keys:
     jwk1:

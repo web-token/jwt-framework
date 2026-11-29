@@ -170,11 +170,10 @@ final class ResultObjectsTest extends EncryptionTestCase
         $token = $this->createToken();
         $withKey = null;
         $withKeySet = null;
-        $deprecations = $this->collectDeprecations(function () use ($token, &$withKey, &$withKeySet): void {
-            $this->getLoader()
-                ->loadAndDecryptWithKey($token, $this->getKey(), $withKey);
-            $this->getLoader()
-                ->loadAndDecryptWithKeySet($token, $this->getKeySet(), $withKeySet);
+        $loader = $this->getLoader();
+        $deprecations = $this->collectDeprecations(function () use ($loader, $token, &$withKey, &$withKeySet): void {
+            $loader->loadAndDecryptWithKey($token, $this->getKey(), $withKey);
+            $loader->loadAndDecryptWithKeySet($token, $this->getKeySet(), $withKeySet);
         });
 
         static::assertSame(0, $withKey);
@@ -216,24 +215,20 @@ final class ResultObjectsTest extends EncryptionTestCase
 
     private function getKey(): JWK
     {
-        if ($this->key === null) {
-            $this->key = (new JWKFactory())->oct(256, [
-                'alg' => 'A256KW',
-                'use' => 'enc',
-            ]);
-        }
+        $this->key ??= (new JWKFactory())->oct(256, [
+            'alg' => 'A256KW',
+            'use' => 'enc',
+        ]);
 
         return $this->key;
     }
 
     private function getWrongKey(): JWK
     {
-        if ($this->wrongKey === null) {
-            $this->wrongKey = (new JWKFactory())->oct(256, [
-                'alg' => 'A256KW',
-                'use' => 'enc',
-            ]);
-        }
+        $this->wrongKey ??= (new JWKFactory())->oct(256, [
+            'alg' => 'A256KW',
+            'use' => 'enc',
+        ]);
 
         return $this->wrongKey;
     }

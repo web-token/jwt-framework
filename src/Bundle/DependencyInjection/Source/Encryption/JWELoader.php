@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Encryption;
 
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
 use Jose\Bundle\JoseFramework\Services\JWELoaderFactory;
 use Jose\Component\Encryption\JWELoader as JWELoaderService;
@@ -35,6 +36,7 @@ final readonly class JWELoader implements Source
                     $itemConfig['serializers'],
                     $itemConfig['encryption_algorithms'],
                     $itemConfig['header_checkers'],
+                    $itemConfig['max_recipients'],
                 ])
                 ->addTag('jose.jwe_loader')
                 ->setPublic($itemConfig['is_public']);
@@ -66,14 +68,28 @@ final readonly class JWELoader implements Source
             ->info('A list of key encryption algorithm aliases.')
             ->useAttributeAsKey('name')
             ->isRequired()
+            ->beforeNormalization()
+            ->ifArray()
+            ->then(AliasList::keyToReplace(...))
+            ->end()
             ->scalarPrototype()
+            ->end()
+            ->validate()
+            ->always(AliasList::restore(...))
             ->end()
             ->end()
             ->arrayNode('serializers')
             ->info('A list of signature serializer aliases.')
             ->useAttributeAsKey('name')
             ->requiresAtLeastOneElement()
+            ->beforeNormalization()
+            ->ifArray()
+            ->then(AliasList::keyToReplace(...))
+            ->end()
             ->scalarPrototype()
+            ->end()
+            ->validate()
+            ->always(AliasList::restore(...))
             ->end()
             ->end()
             ->arrayNode('header_checkers')
@@ -81,8 +97,20 @@ final readonly class JWELoader implements Source
             ->useAttributeAsKey('name')
             ->treatNullLike([])
             ->treatFalseLike([])
+            ->beforeNormalization()
+            ->ifArray()
+            ->then(AliasList::keyToAddUp(...))
+            ->end()
             ->scalarPrototype()
             ->end()
+            ->validate()
+            ->always(AliasList::restore(...))
+            ->end()
+            ->end()
+            ->integerNode('max_recipients')
+            ->info('The maximum number of recipients of a token: a token with more is rejected. Without it, the number is not limited, but a token with more than 10 recipients triggers a deprecation, as 10 becomes the default in 5.0.0.')
+            ->min(1)
+            ->defaultNull()
             ->end()
             ->arrayNode('tags')
             ->info('A list of tags to be associated to the service.')

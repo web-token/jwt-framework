@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Jose\Component\Signature\Serializer;
 
 use Jose\Component\Core\Exception\InvalidSerializationException;
+use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Util\Base64UrlSafe;
+use Jose\Component\Core\Util\BoundedJsonDecoder;
 use Jose\Component\Core\Util\JsonConverter;
 use Jose\Component\Signature\JWS;
 use Override;
+use SensitiveParameter;
 use function count;
 use function is_array;
 
@@ -31,14 +34,12 @@ final readonly class JSONFlattenedSerializer extends Serializer
     #[Override]
     public function serialize(JWS $jws, ?int $signatureIndex = null): string
     {
-        if ($signatureIndex === null) {
-            $signatureIndex = 0;
-        }
+        $signatureIndex ??= 0;
         $signature = $jws->getSignature($signatureIndex);
 
         $data = [];
         $encodedPayload = $jws->getEncodedPayload();
-        if ($encodedPayload !== null && $encodedPayload !== '') {
+        if ($encodedPayload !== null) {
             $data['payload'] = $encodedPayload;
         }
         $encodedProtectedHeader = $signature->getEncodedProtectedHeader();
@@ -55,20 +56,18 @@ final readonly class JSONFlattenedSerializer extends Serializer
     }
 
     #[Override]
-    public function unserialize(string $input): JWS
+    public function unserialize(#[SensitiveParameter] string $input): JWS
     {
-        $data = JsonConverter::decode($input);
-        if (! is_array($data)) {
-            throw new InvalidSerializationException('Unsupported input.');
-        }
-        if (! isset($data['signature'])) {
-            throw new InvalidSerializationException('Unsupported input.');
+        $json = new BoundedJsonDecoder();
+        $data = $json->decodeSerialization($input);
+        if (! is_array($data) || ! isset($data['signature'])) {
+            throw new UnrecognizedSerializationException('Unsupported input.');
         }
         $signature = Base64UrlSafe::decodeNoPadding($data['signature']);
 
         if (isset($data['protected'])) {
             $encodedProtectedHeader = $data['protected'];
-            $protectedHeader = JsonConverter::decode(Base64UrlSafe::decodeNoPadding($data['protected']));
+            $protectedHeader = $json->decode(Base64UrlSafe::decodeNoPadding($data['protected']));
             if (! is_array($protectedHeader)) {
                 throw new InvalidSerializationException('Bad protected header.');
             }
