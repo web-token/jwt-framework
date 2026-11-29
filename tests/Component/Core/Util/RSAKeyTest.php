@@ -19,6 +19,8 @@ use Jose\Component\Signature\Algorithm\RS256;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use function array_flip;
+use function array_intersect_key;
 use function chr;
 use function ord;
 use function sprintf;
@@ -38,17 +40,18 @@ final class RSAKeyTest extends TestCase
     }
 
     #[Test]
-    public function theLimitsOfOpenSSLAreAccepted(): void
+    public function theLargestKeysAreAccepted(): void
     {
         static::assertSame(2048, RSAKey::createFromJWK(self::key(2048, 8))->getModulusLength());
         static::assertSame(385, RSAKey::createFromJWK(self::key(385, 8))->getModulusLength());
-        static::assertSame(384, RSAKey::createFromJWK(self::key(384, 384))->getModulusLength());
-        static::assertSame(256, RSAKey::createFromJWK(self::key(256, 9))->getModulusLength());
+        static::assertSame(384, RSAKey::createFromJWK(self::key(384, 8))->getModulusLength());
+        static::assertSame(256, RSAKey::createFromJWK(self::key(256, 8))->getModulusLength());
+        static::assertSame(4, RSAKey::createFromJWK(self::key(4, 4))->getModulusLength());
     }
 
     #[Test]
     #[DataProvider('oversizedKeys')]
-    public function aKeyBeyondTheLimitsOfOpenSSLIsRejected(
+    public function aKeyBeyondTheLimitsIsRejected(
         int $modulusLength,
         int $exponentLength,
         string $member
@@ -67,8 +70,10 @@ final class RSAKeyTest extends TestCase
         yield 'modulus of 16392 bits' => [2049, 3, 'n'];
         yield 'exponent of 72 bits, modulus of 16384 bits' => [2048, 9, 'e'];
         yield 'exponent of 72 bits, modulus of 3080 bits' => [385, 9, 'e'];
-        yield 'exponent longer than a modulus of 3072 bits' => [384, 385, 'e'];
-        yield 'exponent longer than a modulus of 2048 bits' => [256, 257, 'e'];
+        yield 'exponent of 72 bits, modulus of 3072 bits' => [384, 9, 'e'];
+        yield 'exponent of 72 bits, modulus of 2048 bits' => [256, 9, 'e'];
+        yield 'exponent as long as a modulus of 3072 bits' => [384, 384, 'e'];
+        yield 'exponent longer than a modulus of 32 bits' => [4, 5, 'e'];
     }
 
     #[Test]
@@ -203,6 +208,90 @@ final class RSAKeyTest extends TestCase
         yield 'longer than the modulus' => [
             static fn (string $modulus): string => "\0" . $modulus,
         ];
+    }
+
+    /**
+     * @param list<string> $members
+     */
+    #[Test]
+    #[DataProvider('privateKeyMembers')]
+    public function thePrivateOperationIsTheModularExponentiationOfTheInput(array $members): void
+    {
+        [$key, $values] = self::generateKey(2048);
+        $modulus = $values['n'];
+        $public = RSAKey::createFromJWK($key->toPublic());
+        $private = RSAKey::createFromJWK(new JWK(array_intersect_key($key->all(), array_flip(['kty', ...$members]))));
+
+        foreach ([
+            str_repeat("\0", 256),
+            str_repeat("\0", 255) . "\1",
+            substr($modulus, 0, -1) . chr(ord($modulus[-1]) - 1),
+            "\0" . random_bytes(255),
+            "\0" . random_bytes(255),
+        ] as $input) {
+            $expected = RSAKey::exponentiate($private, BigInteger::createFromBinaryString($input))->toBytes();
+            $expected = str_pad($expected, 256, "\0", STR_PAD_LEFT);
+
+            static::assertSame($expected, RSAKey::applyPrivateKey($private, $input));
+            static::assertSame($input, RSAKey::applyPublicKey($public, RSAKey::applyPrivateKey($private, $input)));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{list<string>}>
+     */
+    public static function privateKeyMembers(): iterable
+    {
+        yield 'every member' => [['n', 'e', 'd', 'p', 'q', 'dp', 'dq', 'qi']];
+        yield 'without the CRT members' => [['n', 'e', 'd']];
+        yield 'with only some of the CRT members' => [['n', 'e', 'd', 'p', 'q']];
+    }
+
+    /**
+     * @param callable(string): string $input
+     */
+    #[Test]
+    #[DataProvider('nonRepresentatives')]
+    public function aValueThatIsNotARepresentativeIsRejectedByThePrivateKey(callable $input): void
+    {
+        [$key, $members] = self::generateKey(2048);
+
+        $this->expectException(RuntimeException::class);
+
+        RSAKey::applyPrivateKey(RSAKey::createFromJWK($key), $input($members['n']));
+    }
+
+    #[Test]
+    public function rsaOaepDecryptionDoesNotDependOnTheCalculator(): void
+    {
+        [$key] = self::generateKey(4096);
+        $cek = random_bytes(32);
+        $additionalHeader = [];
+        $encryptedKey = (new RSAOAEP256())->encryptKey($key->toPublic(), $cek, [], $additionalHeader);
+        self::useCalculator(new NativeCalculator());
+        $start = self::cpuTime();
+
+        $decrypted = (new RSAOAEP256())->decryptKey($key, $encryptedKey, []);
+        $elapsed = self::cpuTime() - $start;
+        self::useCalculator(null);
+
+        static::assertSame($cek, $decrypted);
+        static::assertLessThan(1, $elapsed);
+    }
+
+    #[Test]
+    public function rsaPssSigningDoesNotDependOnTheCalculator(): void
+    {
+        [$key] = self::generateKey(4096);
+        self::useCalculator(new NativeCalculator());
+        $start = self::cpuTime();
+
+        $signature = (new PS256())->sign($key, 'input');
+        $elapsed = self::cpuTime() - $start;
+        self::useCalculator(null);
+
+        static::assertTrue((new PS256())->verify($key->toPublic(), 'input', $signature));
+        static::assertLessThan(1, $elapsed);
     }
 
     #[Test]

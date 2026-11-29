@@ -31,6 +31,7 @@ use function preg_match;
 use function random_bytes;
 use function sprintf;
 use function str_starts_with;
+use const JSON_ERROR_DEPTH;
 use const JSON_PRESERVE_ZERO_FRACTION;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
@@ -74,7 +75,8 @@ final readonly class Disclosure implements Stringable
     /**
      * Creates the Disclosure of an object property. The salt is generated when it is not given.
      *
-     * @throws InvalidArgumentException if the claim name is reserved or the value cannot be serialized as JSON
+     * @throws InvalidArgumentException if the claim name is reserved, if the value cannot be serialized as JSON, or if
+     *                                  the Disclosure could not be parsed
      */
     public static function forObjectProperty(string $claimName, mixed $value, ?string $salt = null): self
     {
@@ -93,7 +95,8 @@ final readonly class Disclosure implements Stringable
     /**
      * Creates the Disclosure of an array element. The salt is generated when it is not given.
      *
-     * @throws InvalidArgumentException if the value cannot be serialized as JSON
+     * @throws InvalidArgumentException if the value cannot be serialized as JSON, or if the Disclosure could not be
+     *                                  parsed
      */
     public static function forArrayElement(mixed $value, ?string $salt = null): self
     {
@@ -111,7 +114,8 @@ final readonly class Disclosure implements Stringable
      * or from an array, and so whether it has the expected number of elements, is checked when the SD-JWT is
      * processed.
      *
-     * @throws InvalidSerializationException if the value is not a Disclosure
+     * @throws InvalidSerializationException if the value is not a Disclosure, if its JSON is nested too deeply, or if
+     *                                       it holds more than BoundedJsonDecoder::MAX_VALUES JSON values
      */
     public static function fromString(string $disclosure): self
     {
@@ -123,7 +127,8 @@ final readonly class Disclosure implements Stringable
      *
      * @internal
      *
-     * @throws InvalidSerializationException if the value is not a Disclosure
+     * @throws InvalidSerializationException if the value is not a Disclosure, if its JSON is nested too deeply, or if
+     *                                       its JSON values go beyond the budget of the decoder
      */
     public static function parse(string $disclosure, BoundedJsonDecoder $decoder): self
     {
@@ -138,7 +143,7 @@ final readonly class Disclosure implements Stringable
         try {
             $array = $decoder->decode($json);
         } catch (Throwable $throwable) {
-            throw new InvalidSerializationException('The Disclosure is not valid JSON.', 0, $throwable);
+            throw self::decodingFailure($decoder, $throwable);
         }
         if (! is_array($array) || ! str_starts_with(ltrim($json, " \t\n\r"), '[')
             || ! in_array(count($array), [2, 3], true)) {
@@ -221,15 +226,50 @@ final readonly class Disclosure implements Stringable
     }
 
     /**
-     * @throws InvalidArgumentException if the value cannot be serialized as JSON
+     * Why the JSON of a Disclosure was not decoded. The decoder rejects it, before decoding it, when its values and
+     * those decoded before it by the same decoder go beyond the budget; otherwise, json_decode() rejected it, and
+     * JsonConverter::decode() gave its exception the code of the JSON error.
+     */
+    private static function decodingFailure(
+        BoundedJsonDecoder $decoder,
+        Throwable $throwable
+    ): InvalidSerializationException {
+        return new InvalidSerializationException(match (true) {
+            $decoder->hasExceededMaxValues() => sprintf(
+                'With this Disclosure, there are more than %d JSON values to decode.',
+                BoundedJsonDecoder::MAX_VALUES
+            ),
+            $throwable->getCode() === JSON_ERROR_DEPTH => 'The Disclosure is nested too deeply.',
+            default => 'The Disclosure is not valid JSON.',
+        }, 0, $throwable);
+    }
+
+    /**
+     * The JSON is decoded as Disclosure::fromString() decodes it, so that every Disclosure created can be parsed. The
+     * decoder rejects it, before decoding it, when it holds more than BoundedJsonDecoder::MAX_VALUES values; otherwise,
+     * json_decode() can only reject it for its depth, since json_encode() wrote it.
+     *
+     * @throws InvalidArgumentException if the value cannot be serialized as JSON, or if the Disclosure could not be
+     *                                  parsed
      */
     private static function serialize(mixed $value): string
     {
         try {
-            return self::toJson(self::toJsonValue($value));
+            $json = self::toJson(self::toJsonValue($value));
         } catch (JsonException $exception) {
             throw new InvalidArgumentException('The value cannot be serialized as JSON.', 0, $exception);
         }
+        $decoder = new BoundedJsonDecoder();
+        try {
+            $decoder->decode($json);
+        } catch (InvalidArgumentException $exception) {
+            throw new InvalidArgumentException($decoder->hasExceededMaxValues() ? sprintf(
+                'The value holds too many JSON values: its Disclosure would hold more than the %d that are decoded.',
+                BoundedJsonDecoder::MAX_VALUES
+            ) : 'The value is nested too deeply: its Disclosure could not be parsed.', 0, $exception);
+        }
+
+        return $json;
     }
 
     /**
