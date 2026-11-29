@@ -17,6 +17,7 @@ use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\AbstractECDHAESKW;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\AESGCMKW;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\AESKW;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\DirectEncryption;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyAgreement;
@@ -321,21 +322,26 @@ class JWEDecrypter implements JWEDecrypterInterface
     }
 
     /**
-     * AES Key Wrap adds 64 bits to the key it wraps. Any other size is rejected before the key derivation, the key
-     * agreement and the unwrapping, which processes the whole encrypted key before checking its integrity.
+     * AES Key Wrap adds 64 bits to the key it wraps. AES-GCM key wrapping adds nothing, its authentication tag being
+     * the "tag" header parameter. Any other size is rejected before the key derivation, the key agreement and the
+     * unwrapping, which processes the whole encrypted key before checking its integrity, once per key of the key set.
      */
     private function checkWrappedKeySize(
         KeyEncryptionAlgorithm $keyEncryptionAlgorithm,
         Recipient $recipient,
         ContentEncryptionAlgorithm $contentEncryptionAlgorithm
     ): void {
-        if (! $keyEncryptionAlgorithm instanceof AESKW
-            && ! $keyEncryptionAlgorithm instanceof PBES2AESKW
-            && ! $keyEncryptionAlgorithm instanceof AbstractECDHAESKW
-        ) {
+        $addedSize = match (true) {
+            $keyEncryptionAlgorithm instanceof AESGCMKW => 0,
+            $keyEncryptionAlgorithm instanceof AESKW,
+            $keyEncryptionAlgorithm instanceof PBES2AESKW,
+            $keyEncryptionAlgorithm instanceof AbstractECDHAESKW => 64,
+            default => null,
+        };
+        if ($addedSize === null) {
             return;
         }
-        if (strlen($recipient->getEncryptedKey() ?? '') * 8 !== $contentEncryptionAlgorithm->getCEKSize() + 64) {
+        if (strlen($recipient->getEncryptedKey() ?? '') * 8 !== $contentEncryptionAlgorithm->getCEKSize() + $addedSize) {
             throw new InvalidArgumentException('Invalid encrypted key size');
         }
     }
