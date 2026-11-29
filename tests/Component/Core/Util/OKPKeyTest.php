@@ -213,6 +213,63 @@ final class OKPKeyTest extends TestCase
         static::assertFalse(OKPKey::verifyWithOpenSSL($key, 'any input', $signature));
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function ed448PointsOfSmallOrder(): iterable
+    {
+        yield 'y = 0, order 4' => [str_repeat('00', 57)];
+        yield 'y = 0, sign bit set' => [str_repeat('00', 56) . '80'];
+        yield 'y = 1, order 1' => ['01' . str_repeat('00', 56)];
+        yield 'y = 1, sign bit set' => ['01' . str_repeat('00', 55) . '80'];
+        yield 'y = p - 1, order 2' => ['fe' . str_repeat('ff', 27) . 'fe' . str_repeat('ff', 27) . '00'];
+        yield 'y = p, order 4' => [str_repeat('ff', 28) . 'fe' . str_repeat('ff', 27) . '00'];
+        yield 'y = p + 1, order 1' => [str_repeat('00', 28) . str_repeat('ff', 28) . '00'];
+    }
+
+    #[Test]
+    #[DataProvider('ed448PointsOfSmallOrder')]
+    public function anEd448PointOfSmallOrderIsRecognized(string $x): void
+    {
+        static::assertTrue(OKPKey::isSmallOrderEd448Point(hex2bin($x)));
+    }
+
+    #[Test]
+    public function theRfc8032Ed448PublicKeyIsNotOfSmallOrder(): void
+    {
+        $x = hex2bin(
+            '5fd7449b59b461fd2ce787ec616ad46a1da1342485a70e1f8a0ea75d80e96778edf124769b46c7061bd6783df1e50f6cd1fa1abeafe8256180'
+        );
+
+        static::assertFalse(OKPKey::isSmallOrderEd448Point($x));
+        static::assertFalse(OKPKey::isSmallOrderEd448Point(str_repeat("\0", 56) . "\x01"));
+        static::assertFalse(OKPKey::isSmallOrderEd448Point(str_repeat("\0", 56)));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function ed448KeysOfOrder4(): iterable
+    {
+        yield 'x = -1, y = 0' => [str_repeat("\0", 57)];
+        yield 'x = 1, y = 0' => [str_repeat("\0", 56) . "\x80"];
+    }
+
+    #[Test]
+    #[DataProvider('ed448KeysOfOrder4')]
+    public function aSignatureWithAnEd448KeyOfSmallOrderIsNotVerifiedWithOpenSSL(string $x): void
+    {
+        $this->requireOpenSSL();
+        $key = new JWK([
+            'kty' => 'OKP',
+            'crv' => 'Ed448',
+            'x' => Base64UrlSafe::encodeUnpadded($x),
+        ]);
+        $signature = $x . str_repeat("\0", 57);
+
+        static::assertFalse(OKPKey::verifyWithOpenSSL($key, 'any input', $signature));
+    }
+
     #[Test]
     public function ed25519SignaturesMadeWithOpenSSLAndSodiumAreInterchangeable(): void
     {

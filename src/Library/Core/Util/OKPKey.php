@@ -81,6 +81,14 @@ final readonly class OKPKey
 
     private const ED25519_D = '37095705934669439343138083508754565189542113879843219016388785533085940283555'; // -121665 / 121666
 
+    private const ED448_SMALL_ORDER_POINTS = [
+        '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', // y = 0, order 4
+        '010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', // y = 1, order 1
+        'fefffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffff00', // y = p - 1, order 2
+        'fffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffff00', // y = p, order 4
+        '00000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffff00', // y = p + 1, order 1
+    ];
+
     /**
      * The OpenSSL key type of each curve, as numbered by ext-openssl. The OPENSSL_KEYTYPE_* constants only exist
      * since PHP 8.4, which is also the first version able to use them.
@@ -126,6 +134,16 @@ final readonly class OKPKey
         $x[31] = chr(ord($x[31]) & 0x7F);
 
         return in_array(bin2hex($x), self::ED25519_SMALL_ORDER_POINTS, true);
+    }
+
+    public static function isSmallOrderEd448Point(string $x): bool
+    {
+        if (strlen($x) !== self::KEY_SIZES[self::CURVE_ED448]) {
+            return false;
+        }
+        $x[56] = chr(ord($x[56]) & 0x7F);
+
+        return in_array(bin2hex($x), self::ED448_SMALL_ORDER_POINTS, true);
     }
 
     public static function isEd25519Point(string $x): bool
@@ -244,13 +262,15 @@ final readonly class OKPKey
 
     /**
      * Verifies the signature of the input with the public key, with OpenSSL (PureEdDSA, RFC 8032). Needs PHP 8.4,
-     * see supportsOpenSSL(). A malformed signature is false, not an exception.
+     * see supportsOpenSSL(). A malformed signature is false, not an exception. A public key of small order is
+     * false too: OpenSSL accepts a forged signature for it.
      */
     public static function verifyWithOpenSSL(JWK $publicKey, #[SensitiveParameter] string $input, string $signature): bool
     {
         $curve = self::getParameter($publicKey, 'crv');
         $x = Base64UrlSafe::decodeNoPadding(self::getParameter($publicKey, 'x'));
-        if ($curve === self::CURVE_ED25519 && self::isSmallOrderEd25519Point($x)) {
+        if (($curve === self::CURVE_ED25519 && self::isSmallOrderEd25519Point($x))
+            || ($curve === self::CURVE_ED448 && self::isSmallOrderEd448Point($x))) {
             return false;
         }
         $key = openssl_pkey_get_public(self::convertPublicKeyToPEM($publicKey));

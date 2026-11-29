@@ -49,6 +49,9 @@ final readonly class OKPKeyAnalyzer implements KeyAnalyzer
         if ($x !== null && $crv === OKPKey::CURVE_ED25519) {
             $this->checkEd25519Point($x, $bag);
         }
+        if ($x !== null && $crv === OKPKey::CURVE_ED448 && OKPKey::isSmallOrderEd448Point($x)) {
+            $bag->add(Message::high('Invalid key. The point of the Ed448 public key is of small order.'));
+        }
         if ($jwk->has('d')) {
             $this->decodeComponent($jwk, 'd', OKPKey::KEY_SIZES[$crv], $bag);
         }
