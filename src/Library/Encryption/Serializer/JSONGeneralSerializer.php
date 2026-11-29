@@ -46,11 +46,13 @@ final readonly class JSONGeneralSerializer implements JWESerializer
         $data = [
             'ciphertext' => Base64UrlSafe::encodeUnpadded($jwe->getCiphertext() ?? ''),
         ];
-        if (($jwe->getIV() ?? '') !== '') {
-            $data['iv'] = Base64UrlSafe::encodeUnpadded($jwe->getIV() ?? '');
+        $iv = $jwe->getIV() ?? '';
+        if ($iv !== '') {
+            $data['iv'] = Base64UrlSafe::encodeUnpadded($iv);
         }
-        if (($jwe->getTag() ?? '') !== '') {
-            $data['tag'] = Base64UrlSafe::encodeUnpadded($jwe->getTag() ?? '');
+        $tag = $jwe->getTag() ?? '';
+        if ($tag !== '') {
+            $data['tag'] = Base64UrlSafe::encodeUnpadded($tag);
         }
         if ($jwe->getAAD() !== null) {
             $data['aad'] = Base64UrlSafe::encodeUnpadded($jwe->getAAD());
