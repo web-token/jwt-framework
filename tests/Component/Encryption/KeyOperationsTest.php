@@ -151,18 +151,23 @@ final class KeyOperationsTest extends EncryptionTestCase
     }
 
     /**
-     * The builder checks the key of the recipient and the key of the sender.
+     * The builder also checks the key of the sender.
      *
      * @param list<string> $operations
      */
     #[DataProvider('staticKeyAgreements')]
     #[Test]
-    public function aStaticKeyAgreementAcceptsDeriveKeyAndDeriveBitsForBothKeys(string $alg, array $operations): void
+    public function aStaticKeyAgreementAcceptsDeriveKeyAndDeriveBitsOnBothSides(string $alg, array $operations): void
     {
         $recipientKey = self::withOperations($this->getRecipientKey(), $operations);
         $senderKey = self::withOperations($this->getSenderKey(), $operations);
 
-        static::assertNotEmpty($this->build($alg, 'A128GCM', $recipientKey->toPublic(), $senderKey));
+        $token = $this->build($alg, 'A128GCM', $recipientKey->toPublic(), $senderKey);
+
+        static::assertSame(
+            self::PAYLOAD,
+            $this->decrypt($token, [$alg, 'A128GCM'], $recipientKey, $senderKey->toPublic())
+        );
     }
 
     /**
