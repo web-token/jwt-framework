@@ -3907,6 +3907,12 @@ parameters:
 			path: ../src/Bundle/Helper/ConfigurationHelper.php
 
 		-
+			rawMessage: 'Parameter #2 $config of method Symfony\Component\DependencyInjection\ContainerBuilder::prependExtensionConfig() expects array<string, mixed>, array<mixed> given.'
+			identifier: argument.type
+			count: 1
+			path: ../src/Bundle/Helper/ConfigurationHelper.php
+
+		-
 			rawMessage: 'Parameter #2 ...$arrays of function array_merge expects array, mixed given.'
 			identifier: argument.type
 			count: 1
