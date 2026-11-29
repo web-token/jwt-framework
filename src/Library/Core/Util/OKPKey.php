@@ -128,6 +128,10 @@ final readonly class OKPKey
         return in_array(bin2hex($x), self::ED25519_SMALL_ORDER_POINTS, true);
     }
 
+    /**
+     * Decodes "x" as RFC 8032 section 5.1.3 does. As v is never zero, u / v is a square exactly when u * v is one,
+     * which spares an inversion.
+     */
     public static function isEd25519Point(string $x): bool
     {
         if (strlen($x) !== self::KEY_SIZES[self::CURVE_ED25519]) {
@@ -147,20 +151,24 @@ final readonly class OKPKey
         $v = BigInteger::of(self::ED25519_D)->multipliedBy($ySquare)
             ->plus(1)
             ->mod($p);
-        $xSquare = $u->multipliedBy($v->modPow($p->minus(2), $p))
+        $uv = $u->multipliedBy($v)
             ->mod($p);
-        if ($xSquare->isZero()) {
+        if ($uv->isZero()) {
             return ! $isXOdd;
         }
 
-        return $xSquare->modPow($p->minus(1)->dividedBy(2), $p)
+        return $uv->modPow($p->minus(1)->dividedBy(2), $p)
             ->isEqualTo(1);
     }
 
+    /**
+     * Tells whether "x" is a point of the curve that is not of small order. With sodium, the point must also be in the
+     * prime-order subgroup.
+     */
     public static function isValidEd25519PublicKey(string $x): bool
     {
         if (! self::supportsSodium(self::CURVE_ED25519)) {
-            return self::isEd25519Point($x) && ! self::isSmallOrderEd25519Point($x);
+            return ! self::isSmallOrderEd25519Point($x) && self::isEd25519Point($x);
         }
         try {
             sodium_crypto_sign_ed25519_pk_to_curve25519($x);

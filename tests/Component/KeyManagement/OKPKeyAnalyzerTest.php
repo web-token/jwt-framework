@@ -263,11 +263,14 @@ final class OKPKeyAnalyzerTest extends TestCase
         return $messages;
     }
 
+    /**
+     * A well-formed Ed25519 key takes the "x" of RFC 8037 appendix A.1: random bytes are a point only half of the time.
+     */
     private static function key(string $curve, int $xSize, int $dSize): JWK
     {
         $x = Base64UrlSafe::encodeUnpadded(random_bytes($xSize));
         if ($curve === OKPKey::CURVE_ED25519 && $xSize === OKPKey::KEY_SIZES[$curve]) {
-            $x = '11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo'; // RFC 8037 appendix A.1
+            $x = '11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo';
         }
 
         return new JWK([
