@@ -280,6 +280,21 @@ final class RSAKeyTest extends TestCase
     }
 
     #[Test]
+    public function rsaPssSigningDoesNotDependOnTheCalculator(): void
+    {
+        [$key] = self::generateKey(4096);
+        self::useCalculator(new NativeCalculator());
+        $start = self::cpuTime();
+
+        $signature = (new PS256())->sign($key, 'input');
+        $elapsed = self::cpuTime() - $start;
+        self::useCalculator(null);
+
+        static::assertTrue((new PS256())->verify($key->toPublic(), 'input', $signature));
+        static::assertLessThan(1, $elapsed);
+    }
+
+    #[Test]
     public function rsaPssVerificationAndRsaOaepEncryptionDoNotDependOnTheCalculator(): void
     {
         [$key] = self::generateKey(4096);
