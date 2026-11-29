@@ -8,7 +8,6 @@ use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Exception\RuntimeException;
 use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
-use Jose\Component\Core\Util\BigInteger;
 use Jose\Component\Core\Util\Hash;
 use Jose\Component\Core\Util\RSAKey;
 use SensitiveParameter;
@@ -16,7 +15,6 @@ use function chr;
 use function extension_loaded;
 use function ord;
 use function strlen;
-use const STR_PAD_LEFT;
 
 /**
  * @internal
@@ -66,9 +64,7 @@ final readonly class RSA
     public static function signWithPSS(RSAKey $key, string $message, string $hash): string
     {
         $em = self::encodeEMSAPSS($message, 8 * $key->getModulusLength() - 1, Hash::get($hash));
-        $message = BigInteger::createFromBinaryString($em);
-        $signature = RSAKey::exponentiate($key, $message);
-        $result = self::convertIntegerToOctetString($signature, $key->getModulusLength());
+        $result = RSAKey::applyPrivateKey($key, $em);
         if ($result === '') {
             throw new InvalidArgumentException('Invalid signature.');
         }
@@ -114,16 +110,6 @@ final readonly class RSA
         $modBits = 8 * $key->getModulusLength();
 
         return self::verifyEMSAPSS($message, $em, $modBits - 1, Hash::get($hash));
-    }
-
-    private static function convertIntegerToOctetString(BigInteger $x, int $xLen): string
-    {
-        $x = $x->toBytes();
-        if (strlen($x) > $xLen) {
-            throw new RuntimeException();
-        }
-
-        return str_pad($x, $xLen, chr(0), STR_PAD_LEFT);
     }
 
     /**
