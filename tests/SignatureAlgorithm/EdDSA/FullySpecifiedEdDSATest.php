@@ -183,6 +183,21 @@ final class FullySpecifiedEdDSATest extends TestCase
     }
 
     #[Test]
+    public function aSignatureWithAnEd448KeyOfSmallOrderIsFalse(): void
+    {
+        $this->requireEd448();
+        $pointOfOrder4 = str_repeat("\0", 57);
+        $key = new JWK([
+            'kty' => 'OKP',
+            'crv' => 'Ed448',
+            'x' => Base64UrlSafe::encodeUnpadded($pointOfOrder4),
+        ]);
+        $signature = $pointOfOrder4 . str_repeat("\0", 57);
+
+        static::assertFalse((new Ed448())->verify($key, 'payload', $signature));
+    }
+
+    #[Test]
     public function ed25519RefusesAnEd448Key(): void
     {
         $this->requireEd448();

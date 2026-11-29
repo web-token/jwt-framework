@@ -169,6 +169,31 @@ final class OKPKeyAnalyzerTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string}>
+     */
+    public static function ed448PointsOfSmallOrder(): iterable
+    {
+        yield 'neutral point, order 1' => ["\x01" . str_repeat("\0", 56)];
+        yield 'x = 1, y = 0, order 4' => [str_repeat("\0", 56) . "\x80"];
+    }
+
+    #[Test]
+    #[DataProvider('ed448PointsOfSmallOrder')]
+    public function anEd448KeyOfSmallOrderIsReported(string $x): void
+    {
+        $key = new JWK([
+            'kty' => 'OKP',
+            'crv' => 'Ed448',
+            'x' => Base64UrlSafe::encodeUnpadded($x),
+        ]);
+
+        static::assertSame(
+            ['high: Invalid key. The point of the Ed448 public key is of small order.'],
+            self::analyze(new OKPKeyAnalyzer(), $key)
+        );
+    }
+
+    /**
      * @return iterable<string, array{string, string, list<string>}>
      */
     public static function algorithmsAndCurves(): iterable
