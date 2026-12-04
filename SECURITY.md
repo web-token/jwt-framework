@@ -4,6 +4,7 @@
 
 | Version | Supported          |
 |---------|--------------------|
+| 4.3.x   | :white_check_mark: |
 | 4.2.x   | :white_check_mark: |
 | < 4.2.0 | :x:                |
 
