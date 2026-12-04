@@ -89,7 +89,7 @@ final readonly class JSONGeneralSerializer implements JWESerializer
             $recipients[] = new Recipient($header, $encryptedKey);
         }
 
-        return new JWE(
+        $jwe = new JWE(
             $ciphertext,
             $iv,
             $tag,
@@ -99,6 +99,23 @@ final readonly class JSONGeneralSerializer implements JWESerializer
             $encodedSharedProtectedHeader,
             $recipients
         );
+        $this->checkSharedHeaderParameters($jwe);
+
+        return $jwe;
+    }
+
+    /**
+     * The parameters of the shared headers are decoded once, then checked and merged again for each recipient: they
+     * count once per recipient against the bound of the JSON decoder.
+     */
+    private function checkSharedHeaderParameters(JWE $jwe): void
+    {
+        $sharedParameters = count($jwe->getSharedProtectedHeader()) + count($jwe->getSharedHeader());
+        if ($sharedParameters * $jwe->countRecipients() > BoundedJsonDecoder::MAX_VALUES) {
+            throw new InvalidArgumentException(
+                'The shared headers of the token hold too many parameters for its number of recipients.'
+            );
+        }
     }
 
     private function checkData(?array $data): void
