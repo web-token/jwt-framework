@@ -159,6 +159,9 @@ abstract readonly class AbstractECDH implements KeyAgreement
         if (! is_string($crv)) {
             throw new InvalidArgumentException('Invalid key parameter "crv"');
         }
+        if ($senderKey !== null) {
+            $this->checkStaticKey($senderKey, $crv);
+        }
         $private_key = match ($crv) {
             'P-256', 'P-384', 'P-521', 'BP-256', 'BP-384', 'BP-512' => $senderKey ?? ECKey::createECKey($crv),
             'X25519' => $senderKey ?? $this->createOKPKey('X25519'),
@@ -240,6 +243,20 @@ abstract readonly class AbstractECDH implements KeyAgreement
         }
         if ($is_private && ! $key->has('d')) {
             throw new InvalidArgumentException('The key parameter "d" is missing.');
+        }
+    }
+
+    /**
+     * A static private key is only used with a public key of its own curve: the "d" parameter of any other key, an RSA
+     * key included, would be read as a scalar of the curve of the public key.
+     */
+    private function checkStaticKey(JWK $key, string $crv): void
+    {
+        if (! in_array($key->get('kty'), $this->allowedKeyTypes(), true)) {
+            throw new InvalidArgumentException('Wrong key type.');
+        }
+        if (! $key->has('crv') || $key->get('crv') !== $crv) {
+            throw new RuntimeException('Unable to derive the key');
         }
     }
 
