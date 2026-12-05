@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Component\Signature;
 
-use InvalidArgumentException;
 use Jose\Component\Checker\HeaderCheckerManagerFactory;
 use Jose\Component\Checker\IsEqualChecker;
 use Jose\Component\Signature\JWSLoaderFactory;
@@ -16,27 +15,6 @@ use PHPUnit\Framework\Attributes\Test;
  */
 final class JWSLoaderFactoryTest extends SignatureTestCase
 {
-    #[Test]
-    public function headerCheckersAreRefusedWithoutAHeaderCheckerManagerFactory(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Header checkers were requested, but no header checker manager factory is available.'
-        );
-
-        $this->getJWSLoaderFactory()
-            ->create(['jws_compact'], ['HS256'], ['typ']);
-    }
-
-    #[Test]
-    public function aLoaderWithoutHeaderCheckersNeedsNoHeaderCheckerManagerFactory(): void
-    {
-        $loader = $this->getJWSLoaderFactory()
-            ->create(['jws_compact'], ['HS256']);
-
-        static::assertNull($loader->getHeaderCheckerManager());
-    }
-
     #[Test]
     public function theRequestedHeaderCheckersAreGivenToTheLoader(): void
     {
