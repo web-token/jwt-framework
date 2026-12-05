@@ -166,6 +166,9 @@ final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
         yield 'ECDH-ES+A256KW' => ['ECDH-ES+A256KW', 'A256CBC-HS512'];
         yield 'ECDH-SS+A128KW' => ['ECDH-SS+A128KW', 'A192GCM'];
         yield 'ECDH-SS+A256KW' => ['ECDH-SS+A256KW', 'A256GCM'];
+        yield 'A128GCMKW' => ['A128GCMKW', 'A128CBC-HS256'];
+        yield 'A192GCMKW' => ['A192GCMKW', 'A192GCM'];
+        yield 'A256GCMKW' => ['A256GCMKW', 'A256CBC-HS512'];
     }
 
     public static function dataKeyAgreementAlgorithms(): iterable
@@ -245,8 +248,8 @@ final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
     private static function sharedKey(string $alg): JWK
     {
         $size = match ($alg) {
-            'A128KW' => 16,
-            'A192KW' => 24,
+            'A128KW', 'A128GCMKW' => 16,
+            'A192KW', 'A192GCMKW' => 24,
             default => 32,
         };
 
