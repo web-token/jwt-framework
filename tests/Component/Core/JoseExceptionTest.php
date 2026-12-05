@@ -18,6 +18,7 @@ use Jose\Component\Core\Exception\InvalidPayloadException;
 use Jose\Component\Core\Exception\InvalidSerializationException;
 use Jose\Component\Core\Exception\InvalidTokenException;
 use Jose\Component\Core\Exception\JoseException;
+use Jose\Component\Core\Exception\JsonBoundExceededException;
 use Jose\Component\Core\Exception\LogicException as JoseLogicException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Exception\MissingPayloadException;
@@ -25,6 +26,7 @@ use Jose\Component\Core\Exception\MissingPayloadLogicException;
 use Jose\Component\Core\Exception\MissingPayloadRuntimeException;
 use Jose\Component\Core\Exception\RangeException as JoseRangeException;
 use Jose\Component\Core\Exception\RuntimeException as JoseRuntimeException;
+use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\Exception\UnsupportedCurveException;
 use Jose\Component\Core\Exception\UnsupportedSerializerException;
@@ -66,12 +68,14 @@ final class JoseExceptionTest extends TestCase
         InvalidPayloadException::class => InvalidArgumentException::class,
         InvalidSerializationException::class => InvalidArgumentException::class,
         InvalidTokenException::class => RuntimeException::class,
+        JsonBoundExceededException::class => InvalidArgumentException::class,
         JoseLogicException::class => LogicException::class,
         MissingDependencyException::class => RuntimeException::class,
         MissingPayloadLogicException::class => LogicException::class,
         MissingPayloadRuntimeException::class => RuntimeException::class,
         JoseRangeException::class => RangeException::class,
         JoseRuntimeException::class => RuntimeException::class,
+        UnrecognizedSerializationException::class => InvalidArgumentException::class,
         UnsupportedAlgorithmException::class => InvalidArgumentException::class,
         UnsupportedCurveException::class => InvalidArgumentException::class,
         UnsupportedSerializerException::class => InvalidArgumentException::class,

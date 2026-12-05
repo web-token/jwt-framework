@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Jose\Component\Encryption\Serializer;
 
-use Jose\Component\Core\Exception\InvalidSerializationException;
+use Jose\Component\Core\Exception\JsonBoundExceededException;
 use Jose\Component\Core\Exception\LogicException;
+use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
 use Jose\Component\Core\Util\JsonConverter;
@@ -72,9 +73,9 @@ final readonly class JSONGeneralSerializer implements JWESerializer
     public function unserialize(string $input): JWE
     {
         $json = new BoundedJsonDecoder();
-        $data = $json->decode($input);
+        $data = $json->decodeSerialization($input);
         if (! is_array($data)) {
-            throw new InvalidSerializationException('Unsupported input.');
+            throw new UnrecognizedSerializationException('Unsupported input.');
         }
         $this->checkData($data);
 
@@ -89,7 +90,7 @@ final readonly class JSONGeneralSerializer implements JWESerializer
             $recipients[] = new Recipient($header, $encryptedKey);
         }
 
-        return new JWE(
+        $jwe = new JWE(
             $ciphertext,
             $iv,
             $tag,
@@ -99,12 +100,29 @@ final readonly class JSONGeneralSerializer implements JWESerializer
             $encodedSharedProtectedHeader,
             $recipients
         );
+        $this->checkSharedHeaderParameters($jwe);
+
+        return $jwe;
+    }
+
+    /**
+     * The parameters of the shared headers are decoded once, then checked and merged again for each recipient: they
+     * count once per recipient against the bound of the JSON decoder.
+     */
+    private function checkSharedHeaderParameters(JWE $jwe): void
+    {
+        $sharedParameters = count($jwe->getSharedProtectedHeader()) + count($jwe->getSharedHeader());
+        if ($sharedParameters * $jwe->countRecipients() > BoundedJsonDecoder::MAX_VALUES) {
+            throw new JsonBoundExceededException(
+                'The shared headers of the token hold too many parameters for its number of recipients.'
+            );
+        }
     }
 
     private function checkData(?array $data): void
     {
         if ($data === null || ! isset($data['ciphertext']) || ! isset($data['recipients'])) {
-            throw new InvalidSerializationException('Unsupported input.');
+            throw new UnrecognizedSerializationException('Unsupported input.');
         }
     }
 
