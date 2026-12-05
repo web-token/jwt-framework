@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Tests\Component\Signature;
 
 use InvalidArgumentException;
+use Jose\Component\Core\Exception\InvalidSerializationException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
@@ -12,6 +13,7 @@ use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Component\Signature\Serializer\JSONFlattenedSerializer;
 use Jose\Component\Signature\Serializer\JSONGeneralSerializer;
 use Jose\Component\Signature\Serializer\JWSSerializer;
+use Jose\Component\Signature\Serializer\JWSSerializerManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use function array_fill_keys;
@@ -22,12 +24,17 @@ use function random_bytes;
 use function range;
 use function sprintf;
 use function str_repeat;
+use const JSON_ERROR_DEPTH;
 
 /**
  * @internal
  */
 final class JsonValueBoundTest extends SignatureTestCase
 {
+    private const TOO_MANY_VALUES = 'The JSON documents of the token hold more JSON values than the 4096 that are decoded.';
+
+    private const TOO_DEEP = 'A JSON document of the token is nested too deeply.';
+
     /**
      * The member names are multiples of 131072: they all fall into the first bucket of a PHP array.
      */
@@ -48,9 +55,63 @@ final class JsonValueBoundTest extends SignatureTestCase
         $token = $serializer->serialize($jws, 0);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported input');
+        $this->expectExceptionMessage(self::TOO_MANY_VALUES);
 
         $serializer->unserialize($token);
+    }
+
+    /**
+     * The protected header and the JSON document are decoded with a depth of 512, as by the JSON converter: the token
+     * is rejected with the code of the JSON error.
+     */
+    #[DataProvider('dataTokensNestedTooDeeply')]
+    #[Test]
+    public function aTokenNestedTooDeeplyIsRejected(JWSSerializer $serializer, string $token): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(self::TOO_DEEP);
+        $this->expectExceptionCode(JSON_ERROR_DEPTH);
+
+        $serializer->unserialize($token);
+    }
+
+    /**
+     * Only the serializer of the format of the token decodes it far enough to reach a bound of the JSON decoder: the
+     * manager chains its exception, whatever the order of the serializers. Without such an exception, it chains the
+     * exception of the last serializer.
+     *
+     * @param list<JWSSerializer> $serializers
+     */
+    #[DataProvider('dataTokensForTheSerializerManager')]
+    #[Test]
+    public function theSerializerManagerChainsTheExceptionOfTheBound(
+        array $serializers,
+        string $token,
+        string $message
+    ): void {
+        try {
+            (new JWSSerializerManager($serializers))->unserialize($token);
+            static::fail('The token should have been rejected.');
+        } catch (InvalidSerializationException $e) {
+            static::assertSame('Unsupported input.', $e->getMessage());
+            static::assertSame(0, $e->getCode());
+            static::assertSame($message, $e->getPrevious()?->getMessage());
+        }
+    }
+
+    #[DataProvider('dataInvalidJsonDocuments')]
+    #[Test]
+    public function aTokenWhoseJsonIsInvalidIsAnUnsupportedInput(
+        JWSSerializer $serializer,
+        string $token,
+        string $message
+    ): void {
+        try {
+            $serializer->unserialize($token);
+            static::fail('The token should have been rejected.');
+        } catch (InvalidArgumentException $e) {
+            static::assertSame($message, $e->getMessage());
+        }
     }
 
     /**
@@ -70,7 +131,7 @@ final class JsonValueBoundTest extends SignatureTestCase
             $serializer->unserialize($token);
             static::fail('The token should have been rejected.');
         } catch (InvalidArgumentException $e) {
-            static::assertStringStartsWith('Unsupported input', $e->getMessage());
+            static::assertSame(self::TOO_MANY_VALUES, $e->getMessage());
         }
 
         static::assertLessThan(8_000_000, memory_get_peak_usage() - $before);
@@ -94,7 +155,7 @@ final class JsonValueBoundTest extends SignatureTestCase
         $token = $serializer->serialize($builder->build());
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported input.');
+        $this->expectExceptionMessage(self::TOO_MANY_VALUES);
 
         $serializer->unserialize($token);
     }
@@ -155,6 +216,124 @@ final class JsonValueBoundTest extends SignatureTestCase
     {
         yield 'flattened' => [new JSONFlattenedSerializer()];
         yield 'general' => [new JSONGeneralSerializer()];
+    }
+
+    /**
+     * Six hundred nested arrays hold far fewer values than the bound.
+     *
+     * @return iterable<string, array{JWSSerializer, string}>
+     */
+    public static function dataTokensNestedTooDeeply(): iterable
+    {
+        $arrays = str_repeat('[', 600) . str_repeat(']', 600);
+        $protectedHeader = Base64UrlSafe::encodeUnpadded('{"alg":"HS256"}');
+        $deepProtectedHeader = Base64UrlSafe::encodeUnpadded('{"alg":"HS256","x":' . $arrays . '}');
+        $signature = Base64UrlSafe::encodeUnpadded(str_repeat("\x01", 32));
+
+        yield 'compact, protected header' => [new CompactSerializer(), $deepProtectedHeader . '.e30.' . $signature];
+        yield 'flattened, protected header' => [
+            new JSONFlattenedSerializer(),
+            sprintf('{"payload":"e30","protected":"%s","signature":"%s"}', $deepProtectedHeader, $signature),
+        ];
+        yield 'flattened, unprotected header' => [
+            new JSONFlattenedSerializer(),
+            sprintf(
+                '{"payload":"e30","protected":"%s","header":{"x":%s},"signature":"%s"}',
+                $protectedHeader,
+                $arrays,
+                $signature
+            ),
+        ];
+        yield 'general, protected header' => [
+            new JSONGeneralSerializer(),
+            sprintf(
+                '{"payload":"e30","signatures":[{"protected":"%s","signature":"%s"}]}',
+                $deepProtectedHeader,
+                $signature
+            ),
+        ];
+        yield 'general, unprotected header' => [
+            new JSONGeneralSerializer(),
+            sprintf(
+                '{"payload":"e30","signatures":[{"protected":"%s","header":{"x":%s},"signature":"%s"}]}',
+                $protectedHeader,
+                $arrays,
+                $signature
+            ),
+        ];
+    }
+
+    /**
+     * @return iterable<string, array{list<JWSSerializer>, string, string}>
+     */
+    public static function dataTokensForTheSerializerManager(): iterable
+    {
+        $compactFirst = [new CompactSerializer(), new JSONFlattenedSerializer(), new JSONGeneralSerializer()];
+        $compactLast = [new JSONFlattenedSerializer(), new JSONGeneralSerializer(), new CompactSerializer()];
+        $values = '[' . str_repeat('0,', BoundedJsonDecoder::MAX_VALUES) . '0]';
+        $arrays = str_repeat('[', 600) . str_repeat(']', 600);
+        $manyValues = Base64UrlSafe::encodeUnpadded('{"alg":"HS256","x":' . $values . '}');
+        $deep = Base64UrlSafe::encodeUnpadded('{"alg":"HS256","x":' . $arrays . '}');
+        $signature = Base64UrlSafe::encodeUnpadded(str_repeat("\x01", 32));
+        $flattened = static fn (string $protectedHeader): string => sprintf(
+            '{"payload":"e30","protected":"%s","signature":"%s"}',
+            $protectedHeader,
+            $signature
+        );
+        $document = sprintf(
+            '{"payload":"e30","protected":"%s","header":{"x":%s},"signature":"%s"}',
+            Base64UrlSafe::encodeUnpadded('{"alg":"HS256"}'),
+            $values,
+            $signature
+        );
+
+        yield 'compact, too many values, compact first' => [
+            $compactFirst,
+            $manyValues . '.e30.' . $signature,
+            self::TOO_MANY_VALUES,
+        ];
+        yield 'compact, nested too deeply, compact first' => [
+            $compactFirst,
+            $deep . '.e30.' . $signature,
+            self::TOO_DEEP,
+        ];
+        yield 'compact, too many values, compact last' => [
+            $compactLast,
+            $manyValues . '.e30.' . $signature,
+            self::TOO_MANY_VALUES,
+        ];
+        yield 'flattened, protected header with too many values' => [
+            $compactFirst,
+            $flattened($manyValues),
+            self::TOO_MANY_VALUES,
+        ];
+        yield 'flattened, protected header nested too deeply' => [$compactFirst, $flattened($deep), self::TOO_DEEP];
+        yield 'flattened, document with too many values, compact last' => [
+            $compactLast,
+            $document,
+            self::TOO_MANY_VALUES,
+        ];
+        yield 'not a token: the exception of the last serializer' => [
+            $compactFirst,
+            'This is not a token',
+            'Unsupported input.',
+        ];
+    }
+
+    /**
+     * @return iterable<string, array{JWSSerializer, string, string}>
+     */
+    public static function dataInvalidJsonDocuments(): iterable
+    {
+        $signature = Base64UrlSafe::encodeUnpadded(str_repeat("\x01", 32));
+
+        yield 'compact, protected header' => [
+            new CompactSerializer(),
+            Base64UrlSafe::encodeUnpadded('{"alg":') . '.e30.' . $signature,
+            'Unsupported input',
+        ];
+        yield 'flattened' => [new JSONFlattenedSerializer(), '{"payload":', 'Unsupported input.'];
+        yield 'general' => [new JSONGeneralSerializer(), '{"payload":', 'Unsupported input.'];
     }
 
     public static function dataNestedArrays(): iterable
