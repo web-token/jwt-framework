@@ -15,7 +15,6 @@ use SensitiveParameter;
 use function chr;
 use function ord;
 use function strlen;
-use const STR_PAD_LEFT;
 
 /**
  * @internal
