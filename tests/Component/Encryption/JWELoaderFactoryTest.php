@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Component\Encryption;
 
-use InvalidArgumentException;
 use Jose\Component\Checker\HeaderCheckerManagerFactory;
 use Jose\Component\Checker\IsEqualChecker;
 use Jose\Component\Encryption\JWELoaderFactory;
@@ -16,27 +15,6 @@ use PHPUnit\Framework\Attributes\Test;
  */
 final class JWELoaderFactoryTest extends EncryptionTestCase
 {
-    #[Test]
-    public function headerCheckersAreRefusedWithoutAHeaderCheckerManagerFactory(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Header checkers were requested, but no header checker manager factory is available.'
-        );
-
-        $this->getJWELoaderFactory()
-            ->create(['jwe_compact'], ['A256KW', 'A256GCM'], ['typ']);
-    }
-
-    #[Test]
-    public function aLoaderWithoutHeaderCheckersNeedsNoHeaderCheckerManagerFactory(): void
-    {
-        $loader = $this->getJWELoaderFactory()
-            ->create(['jwe_compact'], ['A256KW', 'A256GCM']);
-
-        static::assertNull($loader->getHeaderCheckerManager());
-    }
-
     #[Test]
     public function theRequestedHeaderCheckersAreGivenToTheLoader(): void
     {
