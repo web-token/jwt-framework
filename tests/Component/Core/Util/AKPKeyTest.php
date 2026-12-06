@@ -20,6 +20,7 @@ use function chr;
 use function is_resource;
 use function sprintf;
 use function strlen;
+use const E_USER_DEPRECATED;
 use const JSON_THROW_ON_ERROR;
 use const PHP_BINARY;
 use const PHP_VERSION_ID;
@@ -119,11 +120,11 @@ final class AKPKeyTest extends TestCase
     }
 
     /**
-     * A "both" choice tagged [2], which 4.3.0 and 4.3.1 read, is still read: the seed is taken, the expanded key
-     * ignored.
+     * A "both" choice tagged [2], which 4.3.0 and 4.3.1 read, is still read, with a deprecation: the seed is taken,
+     * the expanded key ignored.
      */
     #[Test]
-    public function aBothFormTaggedTwoStillGivesItsSeed(): void
+    public function aBothFormTaggedTwoStillGivesItsSeedWithADeprecation(): void
     {
         $this->requireMLDSA();
         $seed = str_repeat("\x07", 32);
@@ -131,8 +132,14 @@ final class AKPKeyTest extends TestCase
         $both = "\xa2" . self::derLength(2 + 32 + 4 + 2560) . "\x04\x20" . $seed . "\x04\x82\x0a\x00" . $expanded;
         $pem = self::privateKeyPem('2.16.840.1.101.3.4.3.17', $both);
 
-        $values = AKPKey::loadFromPEM($pem);
+        $values = [];
+        $deprecations = self::collectDeprecations(static function () use ($pem, &$values): void {
+            $values = AKPKey::loadFromPEM($pem);
+        });
 
+        static::assertSame([
+            'Since web-token/jwt-library 4.4.0: Loading an ML-DSA private key whose seed and expanded key are under a context-specific tag [2] is deprecated and will not be possible in 5.0.0. Write the key again in its seed form, or as the untagged sequence "openssl genpkey" writes.',
+        ], $deprecations);
         static::assertSame(Base64UrlSafe::encodeUnpadded($seed), $values['priv']);
         static::assertSame(
             Base64UrlSafe::encodeUnpadded(AKPKey::publicKeyFromSeed('ML-DSA-44', $seed)),
@@ -182,9 +189,14 @@ final class AKPKeyTest extends TestCase
     {
         $this->requireMLDSA();
         $seedForm = self::rfc9881Key(strtolower($algorithm) . '-seed.pem');
+        $bothForm = self::rfc9881Key(strtolower($algorithm) . '-both.pem');
 
-        $values = AKPKey::loadFromPEM(self::rfc9881Key(strtolower($algorithm) . '-both.pem'));
+        $values = [];
+        $deprecations = self::collectDeprecations(static function () use ($bothForm, &$values): void {
+            $values = AKPKey::loadFromPEM($bothForm);
+        });
 
+        static::assertSame([], $deprecations);
         static::assertSame(AKPKey::loadFromPEM($seedForm), $values);
         static::assertSame($algorithm, $values['alg']);
         static::assertSame(
@@ -397,6 +409,27 @@ final class AKPKeyTest extends TestCase
         if (! AKPKey::supportsOpenSSL()) {
             static::markTestSkipped('This platform has no ML-DSA: PHP 8.4 and an OpenSSL 3.5 runtime are required.');
         }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function collectDeprecations(callable $callback): array
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $callback();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $deprecations;
     }
 
     private static function rfc9881Key(string $file): string

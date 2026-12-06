@@ -27,6 +27,7 @@ use function is_array;
 use function is_string;
 use function sprintf;
 use function strlen;
+use function trigger_deprecation;
 use const PHP_VERSION_ID;
 
 /**
@@ -434,8 +435,8 @@ final readonly class AKPKey
     }
 
     /**
-     * The seed of a context-specific choice: "seed [0]", or a "both" tagged [2], which 4.3.0 and 4.3.1 read and
-     * whose expanded key is ignored.
+     * The seed of a context-specific choice: "seed [0]", or a "both" tagged [2], which 4.3.0 and 4.3.1 read. No
+     * encoder of RFC 9881 writes that tag: its expanded key is ignored, and reading it is deprecated.
      */
     private static function readTaggedChoice(TaggedType $element): string
     {
@@ -443,13 +444,25 @@ final readonly class AKPKey
             0 => $element->asImplicit(Element::TYPE_OCTET_STRING)
                 ->asOctetString()
                 ->string(),
-            2 => $element->asImplicit(Element::TYPE_SEQUENCE)
-                ->asSequence()
-                ->at(0)
-                ->asOctetString()
-                ->string(),
+            2 => self::readDeprecatedTaggedBothChoice($element),
             default => throw new InvalidKeyException(self::SEED_ONLY),
         };
+    }
+
+    private static function readDeprecatedTaggedBothChoice(TaggedType $element): string
+    {
+        $seed = $element->asImplicit(Element::TYPE_SEQUENCE)
+            ->asSequence()
+            ->at(0)
+            ->asOctetString()
+            ->string();
+        trigger_deprecation(
+            'web-token/jwt-library',
+            '4.4.0',
+            'Loading an ML-DSA private key whose seed and expanded key are under a context-specific tag [2] is deprecated and will not be possible in 5.0.0. Write the key again in its seed form, or as the untagged sequence "openssl genpkey" writes.'
+        );
+
+        return $seed;
     }
 
     /**
