@@ -434,8 +434,8 @@ final readonly class AKPKey
     }
 
     /**
-     * The seed of a context-specific choice: "seed [0]", or a "both" tagged [2], which 4.3.0 and 4.3.1 read and
-     * whose expanded key is ignored.
+     * The seed of the "seed [0]" choice. A "both" tagged [2], which no encoder of RFC 9881 writes and which 4.3 and
+     * 4.4 read, is refused.
      */
     private static function readTaggedChoice(TaggedType $element): string
     {
@@ -443,11 +443,9 @@ final readonly class AKPKey
             0 => $element->asImplicit(Element::TYPE_OCTET_STRING)
                 ->asOctetString()
                 ->string(),
-            2 => $element->asImplicit(Element::TYPE_SEQUENCE)
-                ->asSequence()
-                ->at(0)
-                ->asOctetString()
-                ->string(),
+            2 => throw new InvalidKeyException(
+                'The ML-DSA private key holds its seed and its expanded key under a context-specific tag [2], which is not a valid encoding. Write the key again in its seed form, or as the untagged sequence "openssl genpkey" writes.'
+            ),
             default => throw new InvalidKeyException(self::SEED_ONLY),
         };
     }

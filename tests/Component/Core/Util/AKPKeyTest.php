@@ -119,25 +119,21 @@ final class AKPKeyTest extends TestCase
     }
 
     /**
-     * A "both" choice tagged [2], which 4.3.0 and 4.3.1 read, is still read: the seed is taken, the expanded key
-     * ignored.
+     * A "both" choice tagged [2], which 4.3 and 4.4 read, is refused.
      */
     #[Test]
-    public function aBothFormTaggedTwoStillGivesItsSeed(): void
+    public function aBothFormTaggedTwoIsRefused(): void
     {
-        $this->requireMLDSA();
         $seed = str_repeat("\x07", 32);
         $expanded = str_repeat("\x08", 2560);
         $both = "\xa2" . self::derLength(2 + 32 + 4 + 2560) . "\x04\x20" . $seed . "\x04\x82\x0a\x00" . $expanded;
         $pem = self::privateKeyPem('2.16.840.1.101.3.4.3.17', $both);
 
-        $values = AKPKey::loadFromPEM($pem);
-
-        static::assertSame(Base64UrlSafe::encodeUnpadded($seed), $values['priv']);
-        static::assertSame(
-            Base64UrlSafe::encodeUnpadded(AKPKey::publicKeyFromSeed('ML-DSA-44', $seed)),
-            $values['pub']
+        $this->expectException(InvalidKeyException::class);
+        $this->expectExceptionMessage(
+            'The ML-DSA private key holds its seed and its expanded key under a context-specific tag [2], which is not a valid encoding. Write the key again in its seed form, or as the untagged sequence "openssl genpkey" writes.'
         );
+        AKPKey::loadFromPEM($pem);
     }
 
     #[Test]
