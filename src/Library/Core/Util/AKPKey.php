@@ -9,6 +9,7 @@ use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Exception\RuntimeException;
 use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
+use OpenSSLAsymmetricKey;
 use SensitiveParameter;
 use SpomkyLabs\Pki\ASN1\Element;
 use SpomkyLabs\Pki\ASN1\Type\Constructed\Sequence;
@@ -17,6 +18,7 @@ use SpomkyLabs\Pki\ASN1\Type\Primitive\Integer;
 use SpomkyLabs\Pki\ASN1\Type\Primitive\ObjectIdentifier;
 use SpomkyLabs\Pki\ASN1\Type\Primitive\OctetString;
 use SpomkyLabs\Pki\ASN1\Type\Tagged\ImplicitlyTaggedType;
+use SpomkyLabs\Pki\ASN1\Type\TaggedType;
 use SpomkyLabs\Pki\ASN1\Type\UnspecifiedType;
 use SpomkyLabs\Pki\CryptoEncoding\PEM;
 use Throwable;
@@ -70,6 +72,16 @@ final readonly class AKPKey
     ];
 
     /**
+     * The size of the expanded private key of each parameter set (FIPS 204 table 2), which the "both" choice of the
+     * ML-DSA-PrivateKey of RFC 9881 carries next to the seed.
+     */
+    private const EXPANDED_KEY_LENGTHS = [
+        self::ML_DSA_44 => 2560,
+        self::ML_DSA_65 => 4032,
+        self::ML_DSA_87 => 4896,
+    ];
+
+    /**
      * The size of a signature of each parameter set (FIPS 204 table 2, RFC 9964 section 5).
      */
     public const SIGNATURE_LENGTHS = [
@@ -93,6 +105,8 @@ final readonly class AKPKey
      * empty digest. Any digest is refused by the provider, which is what keeps HashML-DSA out (RFC 9964 section 7.2).
      */
     private const NO_DIGEST = 0;
+
+    private const SEED_ONLY = 'The ML-DSA private key is not represented by its seed, which is the only supported representation.';
 
     /**
      * The PrivateKeyInfo of the all-zero-seed ML-DSA-44 key of RFC 9964 appendix A, in the seed form: an OpenSSL
@@ -202,10 +216,20 @@ final readonly class AKPKey
         if ($privateKey === false) {
             throw new InvalidKeyException(sprintf('Unable to expand the %s seed: %s', $algorithm, self::lastOpenSSLError()));
         }
+
+        return self::publicKeyOf($privateKey);
+    }
+
+    /**
+     * The encoded public key of an ML-DSA private key OpenSSL loaded, read back from the SubjectPublicKeyInfo it
+     * reports.
+     */
+    private static function publicKeyOf(OpenSSLAsymmetricKey $privateKey): string
+    {
         $details = openssl_pkey_get_details($privateKey);
         $publicKeyPem = is_array($details) ? ($details['key'] ?? null) : null;
         if (! is_string($publicKeyPem)) {
-            throw new RuntimeException('OpenSSL reported no public key for the ML-DSA seed.');
+            throw new RuntimeException('OpenSSL reported no public key for the ML-DSA private key.');
         }
 
         return Base64UrlSafe::decodeNoPadding(self::loadFromPEM($publicKeyPem)['pub']);
@@ -295,9 +319,9 @@ final readonly class AKPKey
 
     /**
      * Loads the ML-DSA key of a PEM into the values of an AKP JWK: a SubjectPublicKeyInfo gives "pub", a
-     * PrivateKeyInfo of RFC 9881 gives "priv" from its seed and "pub" from the public key OpenSSL derives - or from
-     * the "both" choice of the ML-DSA-PrivateKey when the PEM carries it. The "expandedKey" choice alone is
-     * refused: RFC 9964 section 4 represents a private key by its seed only. The "alg" is the one the OID names.
+     * PrivateKeyInfo of RFC 9881 gives "priv" from its seed - the "seed" or the "both" choice of the
+     * ML-DSA-PrivateKey - and "pub" from the public key OpenSSL derives from that seed. The "expandedKey" choice alone
+     * is refused: RFC 9964 section 4 represents a private key by its seed only. The "alg" is the one the OID names.
      *
      * @return array{kty: string, alg: string, pub: string, priv?: string}
      */
@@ -357,16 +381,65 @@ final readonly class AKPKey
     }
 
     /**
-     * Decodes the ML-DSA-PrivateKey CHOICE of RFC 9881 section 6: "seed [0]", "expandedKey [1]" or "both [2]
-     * SEQUENCE { seed, expandedKey }". The seed and the encoded public key are returned; without a public key in
-     * the structure, it is derived from the seed.
+     * Decodes the ML-DSA-PrivateKey CHOICE of RFC 9881 section 6, whose variant the tag tells: "seed [0]", the
+     * "expandedKey" OCTET STRING or the "both" SEQUENCE { seed, expandedKey }. The seed and the encoded public key it
+     * expands to are returned. The expanded key of "both" must be the one the seed expands to (section 8.2).
      *
      * @return array{string, string}
      */
     private static function readMLDSAPrivateKey(string $der, string $algorithm): array
     {
-        $element = UnspecifiedType::fromDER($der)->asTagged();
-        $seed = match ($element->tag()) {
+        $element = UnspecifiedType::fromDER($der);
+        $expandedKey = null;
+        if ($element->isType(Element::TYPE_SEQUENCE)) {
+            [$seed, $expandedKey] = self::readBothChoice($element->asSequence(), $algorithm);
+        } elseif ($element->isType(Element::TYPE_OCTET_STRING)) {
+            throw new InvalidKeyException(self::SEED_ONLY);
+        } else {
+            $seed = self::readTaggedChoice($element->asTagged());
+        }
+        if (strlen($seed) !== self::SEED_LENGTH) {
+            throw new InvalidKeyException(sprintf('The seed of an ML-DSA key must be %d bytes long.', self::SEED_LENGTH));
+        }
+        $pub = self::publicKeyFromSeed($algorithm, $seed);
+        if ($expandedKey !== null) {
+            self::assertExpandedKeyMatchesSeed($algorithm, $seed, $expandedKey, $pub);
+        }
+
+        return [$seed, $pub];
+    }
+
+    /**
+     * The seed and the expanded key of the "both" choice.
+     *
+     * @return array{string, string}
+     */
+    private static function readBothChoice(Sequence $both, string $algorithm): array
+    {
+        if ($both->count() !== 2) {
+            throw new InvalidKeyException('The ML-DSA private key must hold its seed and its expanded key only.');
+        }
+        $expandedKey = $both->at(1)
+            ->asOctetString()
+            ->string();
+        if (strlen($expandedKey) !== self::EXPANDED_KEY_LENGTHS[$algorithm]) {
+            throw new InvalidKeyException(sprintf(
+                'The expanded key of an %s private key must be %d bytes long.',
+                $algorithm,
+                self::EXPANDED_KEY_LENGTHS[$algorithm]
+            ));
+        }
+
+        return [$both->at(0)->asOctetString()->string(), $expandedKey];
+    }
+
+    /**
+     * The seed of a context-specific choice: "seed [0]", or a "both" tagged [2], which 4.3.0 and 4.3.1 read and
+     * whose expanded key is ignored.
+     */
+    private static function readTaggedChoice(TaggedType $element): string
+    {
+        return match ($element->tag()) {
             0 => $element->asImplicit(Element::TYPE_OCTET_STRING)
                 ->asOctetString()
                 ->string(),
@@ -375,23 +448,44 @@ final readonly class AKPKey
                 ->at(0)
                 ->asOctetString()
                 ->string(),
-            default => throw new InvalidKeyException(
-                'The ML-DSA private key is not represented by its seed, which is the only supported representation.'
-            ),
+            default => throw new InvalidKeyException(self::SEED_ONLY),
         };
-        if (strlen($seed) !== self::SEED_LENGTH) {
-            throw new InvalidKeyException(sprintf('The seed of an ML-DSA key must be %d bytes long.', self::SEED_LENGTH));
-        }
+    }
 
-        return [$seed, self::publicKeyFromSeed($algorithm, $seed)];
+    /**
+     * OpenSSL loads the "both" choice by expanding the seed again and comparing the result with the expanded key
+     * byte for byte, and refuses a mismatch. The public key of the loaded key is compared too: an OpenSSL set to load
+     * the expanded key instead of the seed ("ml-dsa.prefer_seed = no") accepts the mismatch.
+     */
+    private static function assertExpandedKeyMatchesSeed(
+        string $algorithm,
+        string $seed,
+        string $expandedKey,
+        string $pub
+    ): void {
+        $both = Sequence::create(OctetString::create($seed), OctetString::create($expandedKey));
+        $privateKey = openssl_pkey_get_private(self::privateKeyToPEM($algorithm, $both));
+        $matches = $privateKey !== false && hash_equals($pub, self::publicKeyOf($privateKey));
+        self::lastOpenSSLError();
+        if (! $matches) {
+            throw new InvalidKeyException(sprintf(
+                'The expanded key of the %s private key is not the one its seed expands to.',
+                $algorithm
+            ));
+        }
     }
 
     private static function seedToPEM(string $algorithm, string $seed): string
     {
+        return self::privateKeyToPEM($algorithm, ImplicitlyTaggedType::create(0, OctetString::create($seed)));
+    }
+
+    private static function privateKeyToPEM(string $algorithm, Element $privateKey): string
+    {
         $der = Sequence::create(
             Integer::create(0),
             self::algorithmIdentifier($algorithm),
-            OctetString::create(ImplicitlyTaggedType::create(0, OctetString::create($seed))->toDER())
+            OctetString::create($privateKey->toDER())
         );
 
         return PEM::create(PEM::TYPE_PRIVATE_KEY, $der->toDER())->string();
