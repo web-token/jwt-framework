@@ -17,8 +17,11 @@ use SpomkyLabs\Pki\ASN1\Type\Primitive\Integer;
 use SpomkyLabs\Pki\ASN1\Type\Primitive\ObjectIdentifier;
 use SpomkyLabs\Pki\ASN1\Type\Primitive\OctetString;
 use function chr;
+use function is_resource;
+use function sprintf;
 use function strlen;
 use const JSON_THROW_ON_ERROR;
+use const PHP_BINARY;
 use const PHP_VERSION_ID;
 
 /**
@@ -28,6 +31,8 @@ use const PHP_VERSION_ID;
  */
 final class AKPKeyTest extends TestCase
 {
+    private const RFC9881 = __DIR__ . '/../../../fixtures/rfc9881';
+
     #[Test]
     public function theGateNeedsPhp84AndAnOpenSSLRuntimeProvidingMLDSA(): void
     {
@@ -114,25 +119,21 @@ final class AKPKeyTest extends TestCase
     }
 
     /**
-     * The "both" choice of the ML-DSA-PrivateKey of RFC 9881 carries the seed next to the expanded key: the seed is
-     * taken, the expanded key ignored.
+     * A "both" choice tagged [2], which 4.3 and 4.4 read, is refused.
      */
     #[Test]
-    public function aBothFormPrivateKeyPemGivesItsSeed(): void
+    public function aBothFormTaggedTwoIsRefused(): void
     {
-        $this->requireMLDSA();
         $seed = str_repeat("\x07", 32);
         $expanded = str_repeat("\x08", 2560);
         $both = "\xa2" . self::derLength(2 + 32 + 4 + 2560) . "\x04\x20" . $seed . "\x04\x82\x0a\x00" . $expanded;
         $pem = self::privateKeyPem('2.16.840.1.101.3.4.3.17', $both);
 
-        $values = AKPKey::loadFromPEM($pem);
-
-        static::assertSame(Base64UrlSafe::encodeUnpadded($seed), $values['priv']);
-        static::assertSame(
-            Base64UrlSafe::encodeUnpadded(AKPKey::publicKeyFromSeed('ML-DSA-44', $seed)),
-            $values['pub']
+        $this->expectException(InvalidKeyException::class);
+        $this->expectExceptionMessage(
+            'The ML-DSA private key holds its seed and its expanded key under a context-specific tag [2], which is not a valid encoding. Write the key again in its seed form, or as the untagged sequence "openssl genpkey" writes.'
         );
+        AKPKey::loadFromPEM($pem);
     }
 
     #[Test]
@@ -155,6 +156,178 @@ final class AKPKeyTest extends TestCase
         $this->expectException(InvalidKeyException::class);
         $this->expectExceptionMessage('The seed of an ML-DSA key must be 32 bytes long.');
         AKPKey::loadFromPEM($pem);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function mlDsaParameterSets(): iterable
+    {
+        yield 'ML-DSA-44' => ['ML-DSA-44'];
+        yield 'ML-DSA-65' => ['ML-DSA-65'];
+        yield 'ML-DSA-87' => ['ML-DSA-87'];
+    }
+
+    /**
+     * RFC 9881 appendix C.1: the "both" form, which "openssl genpkey" writes by default, gives the values the seed form
+     * gives, and the key is written back in the seed form.
+     */
+    #[Test]
+    #[DataProvider('mlDsaParameterSets')]
+    public function theBothFormOfTheRfcGivesTheValuesOfTheSeedForm(string $algorithm): void
+    {
+        $this->requireMLDSA();
+        $seedForm = self::rfc9881Key(strtolower($algorithm) . '-seed.pem');
+
+        $values = AKPKey::loadFromPEM(self::rfc9881Key(strtolower($algorithm) . '-both.pem'));
+
+        static::assertSame(AKPKey::loadFromPEM($seedForm), $values);
+        static::assertSame($algorithm, $values['alg']);
+        static::assertSame(
+            Base64UrlSafe::encodeUnpadded(hex2bin('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f')),
+            $values['priv']
+        );
+        static::assertSame(trim($seedForm), trim(AKPKey::convertPrivateKeyToPKCS8PEM(new JWK($values))));
+    }
+
+    /**
+     * RFC 9881 appendix C.1: the expanded key alone is not a seed.
+     */
+    #[Test]
+    #[DataProvider('mlDsaParameterSets')]
+    public function theExpandedKeyFormOfTheRfcIsRefused(string $algorithm): void
+    {
+        $pem = self::rfc9881Key(strtolower($algorithm) . '-expanded-key.pem');
+        static::assertTrue(AKPKey::isMLDSAPEM($pem));
+
+        $this->expectException(InvalidKeyException::class);
+        $this->expectExceptionMessage(
+            'The ML-DSA private key is not represented by its seed, which is the only supported representation.'
+        );
+        AKPKey::loadFromPEM($pem);
+    }
+
+    /**
+     * RFC 9881 appendix C.4: the two inconsistent expanded keys are refused as any expanded key.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function inconsistentExpandedKeys(): iterable
+    {
+        yield 'tr' => ['inconsistent-expanded-key-tr.pem'];
+        yield 't0' => ['inconsistent-expanded-key-t0.pem'];
+    }
+
+    #[Test]
+    #[DataProvider('inconsistentExpandedKeys')]
+    public function theInconsistentExpandedKeysOfTheRfcAreRefused(string $file): void
+    {
+        $this->expectException(InvalidKeyException::class);
+        $this->expectExceptionMessage('not represented by its seed');
+        AKPKey::loadFromPEM(self::rfc9881Key($file));
+    }
+
+    /**
+     * RFC 9881 appendix C.4: a "both" form whose expanded key is not the one its seed expands to is malformed. The
+     * errors OpenSSL queues while it refuses the key are not left for the next OpenSSL call.
+     */
+    #[Test]
+    public function theInconsistentBothFormOfTheRfcIsRefused(): void
+    {
+        $this->requireMLDSA();
+
+        try {
+            AKPKey::loadFromPEM(self::rfc9881Key('inconsistent-both.pem'));
+            static::fail('The inconsistent key was loaded.');
+        } catch (InvalidKeyException $e) {
+            static::assertSame(
+                'The expanded key of the ML-DSA-44 private key is not the one its seed expands to.',
+                $e->getMessage()
+            );
+        }
+        static::assertFalse(openssl_error_string());
+    }
+
+    /**
+     * An OpenSSL set to load the expanded key instead of the seed accepts the inconsistent "both" form of RFC 9881
+     * appendix C.4: the public key of the loaded key is what refuses it then. The setting comes from a configuration
+     * file, which only a new PHP process reads.
+     */
+    #[Test]
+    public function theInconsistentBothFormIsRefusedWhenOpenSSLPrefersTheExpandedKey(): void
+    {
+        $this->requireMLDSA();
+        $template = <<<'PHP'
+            require %s;
+            $pem = (string) file_get_contents(%s);
+            $accepted = openssl_pkey_get_private($pem) !== false;
+            try {
+                Jose\Component\Core\Util\AKPKey::loadFromPEM($pem);
+                $message = null;
+            } catch (Throwable $e) {
+                $message = $e->getMessage();
+            }
+            echo json_encode([$accepted, $message]);
+            PHP;
+        $script = sprintf(
+            $template,
+            var_export(__DIR__ . '/../../../../vendor/autoload.php', true),
+            var_export(self::RFC9881 . '/inconsistent-both.pem', true)
+        );
+        $process = proc_open(
+            [PHP_BINARY, '-r', $script],
+            [
+                1 => ['pipe', 'w'],
+                2 => ['pipe', 'w'],
+            ],
+            $pipes,
+            null,
+            [
+                'OPENSSL_CONF' => self::RFC9881 . '/openssl-prefer-expanded-key.cnf',
+            ] + getenv()
+        );
+        static::assertTrue(is_resource($process));
+        $output = (string) stream_get_contents($pipes[1]);
+        $errors = (string) stream_get_contents($pipes[2]);
+        proc_close($process);
+
+        $result = json_decode($output, true);
+        static::assertIsArray($result, $output . $errors);
+        static::assertSame([
+            true,
+            'The expanded key of the ML-DSA-44 private key is not the one its seed expands to.',
+        ], $result);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function malformedBothForms(): iterable
+    {
+        $seed = OctetString::create(str_repeat("\x07", 32));
+        $expandedKey = OctetString::create(str_repeat("\x08", 2560));
+
+        yield 'an expanded key one byte short' => [
+            Sequence::create($seed, OctetString::create(str_repeat("\x08", 2559)))->toDER(),
+            'The expanded key of an ML-DSA-44 private key must be 2560 bytes long.',
+        ];
+        yield 'a seed one byte short' => [
+            Sequence::create(OctetString::create(str_repeat("\x07", 31)), $expandedKey)->toDER(),
+            'The seed of an ML-DSA key must be 32 bytes long.',
+        ];
+        yield 'a third element' => [
+            Sequence::create($seed, $expandedKey, $seed)->toDER(),
+            'The ML-DSA private key must hold its seed and its expanded key only.',
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('malformedBothForms')]
+    public function aMalformedBothFormIsRefused(string $both, string $message): void
+    {
+        $this->expectException(InvalidKeyException::class);
+        $this->expectExceptionMessage($message);
+        AKPKey::loadFromPEM(self::privateKeyPem('2.16.840.1.101.3.4.3.17', $both));
     }
 
     #[Test]
@@ -220,6 +393,11 @@ final class AKPKeyTest extends TestCase
         if (! AKPKey::supportsOpenSSL()) {
             static::markTestSkipped('This platform has no ML-DSA: PHP 8.4 and an OpenSSL 3.5 runtime are required.');
         }
+    }
+
+    private static function rfc9881Key(string $file): string
+    {
+        return (string) file_get_contents(self::RFC9881 . '/' . $file);
     }
 
     private static function privateKeyPem(string $oid, string $privateKeyContent): string
