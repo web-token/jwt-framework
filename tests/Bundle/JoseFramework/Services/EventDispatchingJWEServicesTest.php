@@ -114,7 +114,7 @@ final class EventDispatchingJWEServicesTest extends TestCase
     public function theDecrypterDispatchesTheSuccessAndTheFailureEvents(): void
     {
         $dispatcher = new CollectingEventDispatcher();
-        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->algorithms()), $dispatcher);
+        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms()), $dispatcher);
 
         static::assertTrue($decrypter->decrypt($this->token(), $this->key(), 0)->isDecrypted());
         static::assertInstanceOf(JWEDecryptionSuccessEvent::class, $dispatcher->lastEvent());
@@ -127,7 +127,7 @@ final class EventDispatchingJWEServicesTest extends TestCase
     public function theDecrypterForwardsTheCallableUsedToObserveTheDiscardedKeys(): void
     {
         $dispatcher = new CollectingEventDispatcher();
-        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->algorithms()), $dispatcher);
+        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms()), $dispatcher);
         $errors = [];
 
         $decrypter->decrypt(
@@ -149,7 +149,8 @@ final class EventDispatchingJWEServicesTest extends TestCase
         $dispatcher = new CollectingEventDispatcher();
         $loader = new EventDispatchingJWELoader(
             new JWELoader(new JWESerializerManager([new CompactSerializer()]), new JWEDecrypter(
-                $this->algorithms()
+                $this->keyEncryptionAlgorithms(),
+                $this->contentEncryptionAlgorithms()
             ), null),
             $dispatcher
         );
@@ -168,14 +169,19 @@ final class EventDispatchingJWEServicesTest extends TestCase
         static::assertInstanceOf(JWELoadingFailureEvent::class, $dispatcher->lastEvent());
     }
 
-    private function algorithms(): AlgorithmManager
+    private function keyEncryptionAlgorithms(): AlgorithmManager
     {
-        return new AlgorithmManager([new A256KW(), new A256CBCHS512()]);
+        return new AlgorithmManager([new A256KW()]);
+    }
+
+    private function contentEncryptionAlgorithms(): AlgorithmManager
+    {
+        return new AlgorithmManager([new A256CBCHS512()]);
     }
 
     private function builder(): JWEBuilder
     {
-        return new JWEBuilder($this->algorithms());
+        return new JWEBuilder($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms());
     }
 
     private function key(): JWK

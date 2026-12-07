@@ -127,10 +127,10 @@ final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
         $invalidToken = self::rewrite($token, encryptedKey: self::encryptedKeyOf($token) . random_bytes(8));
         [$password] = self::decryptionKeys('PBES2-HS256+A128KW');
         $calls = new ArrayObject();
-        $decrypter = new JWEDecrypter(new AlgorithmManager([
-            new CountingPBES2HS256A128KW($calls, PBES2AESKW::DEFAULT_MAX_COUNT),
-            new A128GCM(),
-        ]));
+        $decrypter = new JWEDecrypter(
+            new AlgorithmManager([new CountingPBES2HS256A128KW($calls, PBES2AESKW::DEFAULT_MAX_COUNT)]),
+            new AlgorithmManager([new A128GCM()])
+        );
 
         static::assertTrue($decrypter->decrypt(self::unserialize($token), $password, 0)->isDecrypted());
         static::assertCount(1, $calls);

@@ -7,6 +7,7 @@ namespace Jose\Bundle\JoseFramework\Services;
 use Jose\Component\Core\AlgorithmManagerFactory;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEBuilderInterface;
+use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 final readonly class JWEBuilderFactory
@@ -25,8 +26,14 @@ final readonly class JWEBuilderFactory
      */
     public function create(array $encryptionAlgorithms): JWEBuilderInterface
     {
-        $algorithmManager = $this->algorithmManagerFactory->create($encryptionAlgorithms);
+        $managers = EncryptionAlgorithmManagers::split(
+            $this->algorithmManagerFactory->create($encryptionAlgorithms),
+            JWEBuilder::class
+        );
 
-        return new EventDispatchingJWEBuilder(new JWEBuilder($algorithmManager), $this->eventDispatcher);
+        return new EventDispatchingJWEBuilder(
+            new JWEBuilder($managers->keyEncryption, $managers->contentEncryption),
+            $this->eventDispatcher
+        );
     }
 }

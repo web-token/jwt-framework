@@ -94,7 +94,7 @@ final class EventDispatchingNestedTokenServicesTest extends TestCase
     private function builder(): NestedTokenBuilder
     {
         return new NestedTokenBuilder(
-            new JWEBuilder($this->encryptionAlgorithms()),
+            new JWEBuilder($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms()),
             new JWESerializerManager([new JWECompactSerializer()]),
             new JWSBuilder($this->signatureAlgorithms()),
             new JWSSerializerManager([new JWSCompactSerializer()])
@@ -105,7 +105,8 @@ final class EventDispatchingNestedTokenServicesTest extends TestCase
     {
         return new NestedTokenLoader(
             new JWELoader(new JWESerializerManager([new JWECompactSerializer()]), new JWEDecrypter(
-                $this->encryptionAlgorithms()
+                $this->keyEncryptionAlgorithms(),
+                $this->contentEncryptionAlgorithms()
             ), null),
             new JWSLoader(new JWSSerializerManager([new JWSCompactSerializer()]), new JWSVerifier(
                 $this->signatureAlgorithms()
@@ -118,9 +119,14 @@ final class EventDispatchingNestedTokenServicesTest extends TestCase
         return new AlgorithmManager([new HS256()]);
     }
 
-    private function encryptionAlgorithms(): AlgorithmManager
+    private function keyEncryptionAlgorithms(): AlgorithmManager
     {
-        return new AlgorithmManager([new A256KW(), new A256CBCHS512()]);
+        return new AlgorithmManager([new A256KW()]);
+    }
+
+    private function contentEncryptionAlgorithms(): AlgorithmManager
+    {
+        return new AlgorithmManager([new A256CBCHS512()]);
     }
 
     private function signatureKey(): JWK
