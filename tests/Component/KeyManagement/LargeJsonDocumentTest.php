@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Throwable;
+use TypeError;
 use function file_get_contents;
 use function json_encode;
 use function restore_error_handler;
@@ -31,7 +32,7 @@ use const JSON_THROW_ON_ERROR;
 
 /**
  * JWKFactory::fromJsonObject() and the factories of the key sets of a URL bound the JSON values they decode: a document
- * of more than 4096 values is decoded with a deprecation, as 5.0.0 refuses it by default, unless the caller chooses.
+ * of more than 4096 values is refused, unless the caller allows it.
  *
  * @internal
  */
@@ -40,10 +41,6 @@ final class LargeJsonDocumentTest extends TestCase
     use ExceptionTraceArgumentsTrait;
 
     private const URL = 'https://keys.example.com/jwks';
-
-    private const DEPRECATION = 'Since web-token/jwt-framework 4.3.0: Decoding a JSON document of more than 4096 values is deprecated and "Jose\Component\KeyManagement\JWKFactory::fromJsonObject()" will refuse it by default in 5.0.0. Pass true as the second argument to keep decoding it, or false to refuse it now.';
-
-    private const URL_DEPRECATION = 'Since web-token/jwt-framework 4.3.0: Loading a key set of more than 4096 JSON values is deprecated and "%s" will refuse it by default in 5.0.0. Pass true as the third argument of the constructor to keep loading it, or false to refuse it now. With the bundle, set the "jose.jku_factory.allow_large_key_sets" option.';
 
     private const REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
 
@@ -75,18 +72,23 @@ final class LargeJsonDocumentTest extends TestCase
             }
         });
 
-        static::assertSame($outcome === 'deprecated' ? [self::DEPRECATION] : [], $deprecations);
+        static::assertSame([], $deprecations);
         match ($outcome) {
-            'created', 'deprecated' => static::assertInstanceOf(JWK::class, $created),
+            'created' => static::assertInstanceOf(JWK::class, $created),
             'refused' => static::assertSame([JsonBoundExceededException::class, self::REFUSED], [
                 $exception::class,
                 $exception->getMessage(),
             ]),
-            'invalid argument' => static::assertSame(
-                'The second argument of "Jose\Component\KeyManagement\JWKFactory::fromJsonObject()" must be a boolean: true decodes a document of any number of values, false refuses one of more than 4096.',
-                $exception->getMessage()
-            ),
         };
+    }
+
+    #[Test]
+    #[DataProvider('invalidBounds')]
+    public function theSecondArgumentOfFromJsonObjectIsABoolean(mixed $unbounded): void
+    {
+        $this->expectException(TypeError::class);
+
+        (new JWKFactory())->fromJsonObject('{"kty":"oct","k":"AAAA"}', $unbounded);
     }
 
     #[Test]
@@ -101,24 +103,6 @@ final class LargeJsonDocumentTest extends TestCase
         $this->expectExceptionMessage('Maximum stack depth exceeded');
 
         (new JWKFactory())->fromJsonObject('{"kty":"oct","k":"AAAA","x":' . self::arrays(511) . '}');
-    }
-
-    /**
-     * The deprecated static factory passes its second argument on.
-     */
-    #[Test]
-    public function theDeprecatedStaticFactoryPassesTheSecondArgumentOn(): void
-    {
-        $exception = null;
-        self::collectDeprecations(static function () use (&$exception): void {
-            try {
-                JWKFactory::createFromJsonObject('{"kty":"oct","k":"AAAA","x":' . self::values(4094) . '}', false);
-            } catch (JsonBoundExceededException $failure) {
-                $exception = $failure;
-            }
-        });
-
-        static::assertInstanceOf(JsonBoundExceededException::class, $exception);
     }
 
     #[Test]
@@ -138,10 +122,10 @@ final class LargeJsonDocumentTest extends TestCase
     }
 
     /**
-     * A key set of a URL is decoded with a deprecation when the factory has no policy for large key sets.
+     * A large key set of a URL is refused unless the factory is told to load it.
      *
      * @param class-string<JKUFactory|X5UFactory> $factory
-     * @param list<mixed> $policy
+     * @param list<bool> $policy
      */
     #[Test]
     #[DataProvider('largeKeySetPolicies')]
@@ -157,7 +141,7 @@ final class LargeJsonDocumentTest extends TestCase
             }
         });
 
-        static::assertSame($outcome === 'deprecated' ? [sprintf(self::URL_DEPRECATION, $factory)] : [], $deprecations);
+        static::assertSame([], $deprecations);
         if ($outcome === 'refused') {
             static::assertInstanceOf(JsonBoundExceededException::class, $exception);
             static::assertSame(self::REFUSED, $exception->getMessage());
@@ -168,7 +152,7 @@ final class LargeJsonDocumentTest extends TestCase
 
     /**
      * @param class-string<JKUFactory|X5UFactory> $factory
-     * @param list<mixed> $policy
+     * @param list<bool> $policy
      */
     #[Test]
     #[DataProvider('smallKeySetPolicies')]
@@ -189,14 +173,11 @@ final class LargeJsonDocumentTest extends TestCase
      */
     #[Test]
     #[DataProvider('factories')]
-    public function thePolicyForLargeKeySetsMustBeABoolean(string $factory): void
+    public function thePolicyForLargeKeySetsIsABoolean(string $factory): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'The policy for large key sets must be a boolean: true loads them, false refuses them.'
-        );
+        $this->expectException(TypeError::class);
 
-        new $factory(self::client('{}'), null, 'false');
+        new $factory(self::client('{}'), false, null);
     }
 
     /**
@@ -206,34 +187,39 @@ final class LargeJsonDocumentTest extends TestCase
     {
         foreach ([
             'without a second argument' => [],
-            'null' => [null],
             'true' => [true],
             'false' => [false],
         ] as $name => $arguments) {
             yield sprintf('%s, 4096 values', $name) => [$arguments, 4096, 'created'];
         }
-        yield 'without a second argument, 4097 values' => [[], 4097, 'deprecated'];
-        yield 'null, 4097 values' => [[null], 4097, 'deprecated'];
+        yield 'without a second argument, 4097 values' => [[], 4097, 'refused'];
         yield 'true, 4097 values' => [[true], 4097, 'created'];
         yield 'false, 4097 values' => [[false], 4097, 'refused'];
-        yield 'a string, 4096 values' => [['true'], 4096, 'invalid argument'];
     }
 
     /**
-     * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, list<mixed>, string}>
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidBounds(): iterable
+    {
+        yield 'null' => [null];
+        yield 'a string' => ['true'];
+    }
+
+    /**
+     * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, list<bool>, string}>
      */
     public static function largeKeySetPolicies(): iterable
     {
         foreach ([JKUFactory::class, X5UFactory::class] as $factory) {
-            yield sprintf('%s, without a third argument', $factory) => [$factory, [], 'deprecated'];
-            yield sprintf('%s, null', $factory) => [$factory, [null, null], 'deprecated'];
-            yield sprintf('%s, true', $factory) => [$factory, [null, true], 'loaded'];
-            yield sprintf('%s, false', $factory) => [$factory, [null, false], 'refused'];
+            yield sprintf('%s, without a third argument', $factory) => [$factory, [], 'refused'];
+            yield sprintf('%s, true', $factory) => [$factory, [false, true], 'loaded'];
+            yield sprintf('%s, false', $factory) => [$factory, [false, false], 'refused'];
         }
     }
 
     /**
-     * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, string, list<mixed>}>
+     * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, string, list<bool>}>
      */
     public static function smallKeySetPolicies(): iterable
     {
@@ -246,9 +232,8 @@ final class LargeJsonDocumentTest extends TestCase
         foreach ($documents as $factory => $document) {
             foreach ([
                 'without a third argument' => [],
-                'null' => [null, null],
-                'true' => [null, true],
-                'false' => [null, false],
+                'true' => [false, true],
+                'false' => [false, false],
             ] as $name => $policy) {
                 yield sprintf('%s, %s', $factory, $name) => [$factory, $document, $policy];
             }

@@ -9,9 +9,7 @@ use Jose\Component\Core\JWK;
 /**
  * The result of the decryption of one recipient of a JWE.
  *
- * It replaces the "JWE &$jwe" and "?JWK &$jwk" output parameters of JWEDecrypter::decryptUsingKeySet(): the
- * decrypted JWE and the key that decrypted it are carried by the result instead of being written into variables of
- * the caller.
+ * The decrypted JWE and the key that decrypted it are carried by the result.
  */
 final readonly class DecryptionResult
 {

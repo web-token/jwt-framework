@@ -136,7 +136,6 @@ final class DecryptedContentInExceptionTraceTest extends TestCase
     private static function sign(string $algorithm, JWK $key, JWSSerializer $serializer): string
     {
         $jws = (new JWSBuilder(self::signatureAlgorithms()))
-            ->create()
             ->withPayload(self::CLAIMS)
             ->addSignature($key, [
                 'alg' => $algorithm,
@@ -149,7 +148,6 @@ final class DecryptedContentInExceptionTraceTest extends TestCase
     private static function encrypt(string $content): string
     {
         $jwe = (new JWEBuilder(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()])))
-            ->create()
             ->withPayload($content)
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',

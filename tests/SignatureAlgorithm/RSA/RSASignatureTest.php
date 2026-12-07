@@ -364,7 +364,7 @@ final class RSASignatureTest extends TestCase
         static::assertSame(2, $result->countSignatures());
         static::assertSame('RS256', $result->getSignature(0)->getProtectedHeaderParameter('alg'));
         static::assertSame('ES256', $result->getSignature(1)->getProtectedHeaderParameter('alg'));
-        $jwsVerifier->verifyWithKeySet(
+        $jwsVerifier->verify(
             $result,
             $this->getPrivateKeySet(),
             0,
@@ -388,7 +388,7 @@ final class RSASignatureTest extends TestCase
         static::assertSame(2, $result->countSignatures());
         static::assertSame('RS256', $result->getSignature(0)->getProtectedHeaderParameter('alg'));
 
-        $jwsVerifier->verifyWithKeySet(
+        $jwsVerifier->verify(
             $result,
             $this->getPrivateKeySet(),
             0,

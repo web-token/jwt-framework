@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\Services;
 
 use Jose\Component\Checker\HeaderChecker;
+use Jose\Component\Checker\HeaderCheckerManager;
+use Jose\Component\Checker\HeaderCheckerManagerInterface;
 use Jose\Component\Checker\TokenTypeSupport;
 use Jose\Component\Core\Util\AliasedRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -27,16 +29,16 @@ final class HeaderCheckerManagerFactory
     }
 
     /**
-     * This method creates a Header Checker Manager and populate it with the header parameter checkers found based on
-     * the alias. If the alias is not supported, an InvalidArgumentException is thrown.
+     * Creates a header checker manager populated with the header parameter checkers registered under the given aliases.
+     * If an alias is not supported, an InvalidArgumentException is thrown. The manager dispatches an event for each
+     * check.
      *
      * @param string[] $aliases
      */
-    public function create(array $aliases): HeaderCheckerManager
+    public function create(array $aliases): HeaderCheckerManagerInterface
     {
-        return new HeaderCheckerManager(
-            $this->select($aliases, 'header checker'),
-            $this->tokenTypes,
+        return new EventDispatchingHeaderCheckerManager(
+            new HeaderCheckerManager($this->select($aliases, 'header checker'), $this->tokenTypes),
             $this->eventDispatcher
         );
     }

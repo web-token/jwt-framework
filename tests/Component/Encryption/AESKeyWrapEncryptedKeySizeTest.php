@@ -181,7 +181,6 @@ final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
     {
         $builder = $this->getJWEBuilderFactory()
             ->create([$alg, $enc])
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => $alg,

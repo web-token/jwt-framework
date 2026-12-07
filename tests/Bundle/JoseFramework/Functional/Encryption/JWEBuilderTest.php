@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Bundle\JoseFramework\Functional\Encryption;
 
-use Jose\Bundle\JoseFramework\Services\JWEBuilder;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingJWEBuilder;
 use Jose\Bundle\JoseFramework\Services\JWEBuilderFactory as JWEBuilderFactoryService;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -45,7 +45,7 @@ final class JWEBuilderTest extends WebTestCase
         static::assertTrue($container->has('jose.jwe_builder.builder1'));
 
         $jwe = $container->get('jose.jwe_builder.builder1');
-        static::assertInstanceOf(JWEBuilder::class, $jwe);
+        static::assertInstanceOf(EventDispatchingJWEBuilder::class, $jwe);
     }
 
     #[Test]
@@ -57,6 +57,6 @@ final class JWEBuilderTest extends WebTestCase
         static::assertTrue($container->has('jose.jwe_builder.builder2'));
 
         $jwe = $container->get('jose.jwe_builder.builder2');
-        static::assertInstanceOf(JWEBuilder::class, $jwe);
+        static::assertInstanceOf(EventDispatchingJWEBuilder::class, $jwe);
     }
 }

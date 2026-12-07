@@ -125,7 +125,9 @@ final class JWEBuilderSenderKeyTest extends EncryptionTestCase
             ->create(['ECDH-ES', 'A128CBC-HS256']);
         $loaded = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_compact', $jwe, 0));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded, $this->getRecipientKey(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getRecipientKey(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $loaded->getPayload());
     }
 
@@ -161,11 +163,11 @@ final class JWEBuilderSenderKeyTest extends EncryptionTestCase
         $loaded = $serializerManager->unserialize($serializerManager->serialize('jwe_compact', $jwe, 0));
         $jweDecrypter = $this->getJWEDecrypterFactory()
             ->create($algorithms);
-        static::assertTrue(
-            $jweDecrypter->decryptUsingKey($loaded, $this->getSenderKey()->toPublic(), 0, $this->getRecipientKey())
-        );
+        $result = $jweDecrypter->decrypt($loaded, $this->getSenderKey()->toPublic(), 0, $this->getRecipientKey());
+        static::assertTrue($result->isDecrypted());
 
-        return $loaded->getPayload();
+        return $result->getJwe()
+            ->getPayload();
     }
 
     private function getSenderKey(): JWK

@@ -54,9 +54,15 @@ final class NestingTest extends NestedTokenTestCase
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($json);
 
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_compact_json, $encryption_key, 0));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_flattened_json, $encryption_key, 0));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $encryption_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_compact_json, $encryption_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_compact_json = $decryption->getJwe();
+        $decryption = $jweDecrypter->decrypt($loaded_flattened_json, $encryption_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_flattened_json = $decryption->getJwe();
+        $decryption = $jweDecrypter->decrypt($loaded_json, $encryption_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertSame($encryption_header, $loaded_compact_json->getSharedProtectedHeader());
         static::assertSame($payload, $loaded_compact_json->getPayload());

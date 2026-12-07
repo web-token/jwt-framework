@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Signature;
 
+use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSVerifier;
 use Jose\Bundle\JoseFramework\Services\JWSVerifierFactory;
-use Jose\Component\Signature\JWSVerifier as JWSVerifierService;
 use Jose\Component\Signature\JWSVerifierInterface;
 use Override;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -26,7 +26,7 @@ final readonly class JWSVerifier extends AbstractSignatureSource
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.jws_verifier.%s', $name);
-            $definition = new Definition(JWSVerifierService::class);
+            $definition = new Definition(EventDispatchingJWSVerifier::class);
             $definition
                 ->setFactory([new Reference(JWSVerifierFactory::class), 'create'])
                 ->setArguments([$itemConfig['signature_algorithms']])
@@ -36,7 +36,6 @@ final readonly class JWSVerifier extends AbstractSignatureSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWSVerifierService::class, $name . 'JwsVerifier');
             $container->registerAliasForArgument($service_id, JWSVerifierInterface::class, $name . 'JwsVerifier');
         }
     }

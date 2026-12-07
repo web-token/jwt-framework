@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Jose\Tests\Component\KeyManagement;
 
 use Jose\Component\Core\JWK;
-use Jose\Component\Core\JWKSet;
 use Jose\Component\KeyManagement\JWKFactory;
 use Jose\Component\KeyManagement\JWKFactoryInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use function method_exists;
 use function restore_error_handler;
 use function set_error_handler;
-use function sprintf;
 use const E_USER_DEPRECATED;
 
 /**
  * The key factory is a service: it can be injected through its interface, decorated and unit tested. The static
- * methods it used to expose are kept as delegations to a default instance and are deprecated.
+ * methods it used to expose are removed.
  *
  * @internal
  */
@@ -44,64 +44,46 @@ final class JWKFactoryServiceTest extends TestCase
     }
 
     #[Test]
-    #[DataProvider('deprecatedStaticMethods')]
-    public function theStaticMethodsAreDeprecatedAndKeepWorking(
-        string $static,
-        string $replacement,
-        callable $call
-    ): void {
-        $result = null;
-        $deprecations = $this->collectDeprecations(static function () use ($call, &$result): void {
-            $result = $call();
-        });
+    public function theFactoryIsFinalAndReadonly(): void
+    {
+        $class = new ReflectionClass(JWKFactory::class);
 
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            sprintf('The method "%s::%s()" is deprecated', JWKFactory::class, $static),
-            $deprecations[0]
-        );
-        static::assertStringContainsString(sprintf('call "%s()" instead', $replacement), $deprecations[0]);
-        static::assertTrue($result instanceof JWK || $result instanceof JWKSet);
+        static::assertTrue($class->isFinal());
+        static::assertTrue($class->isReadOnly());
+    }
+
+    #[Test]
+    #[DataProvider('removedStaticMethods')]
+    public function theStaticMethodsAreGone(string $method): void
+    {
+        static::assertFalse(method_exists(JWKFactory::class, $method));
     }
 
     /**
-     * @return iterable<string, array{string, string, callable}>
+     * @return iterable<string, array{string}>
      */
-    public static function deprecatedStaticMethods(): iterable
+    public static function removedStaticMethods(): iterable
     {
-        yield 'createOctKey' => [
-            'createOctKey',
-            'oct',
-            static fn (): JWK => JWKFactory::createOctKey(128),
-        ];
-        yield 'createNoneKey' => [
-            'createNoneKey',
-            'none',
-            JWKFactory::createNoneKey(...),
-        ];
-        yield 'createECKey' => [
+        foreach ([
+            'createRSAKey',
             'createECKey',
-            'ec',
-            static fn (): JWK => JWKFactory::createECKey('P-256'),
-        ];
-        yield 'createFromSecret' => [
-            'createFromSecret',
-            'fromSecret',
-            static fn (): JWK => JWKFactory::createFromSecret('This is a very secured secret!!!!'),
-        ];
-        yield 'createFromValues' => [
-            'createFromValues',
-            'fromValues',
-            static fn (): JWK|JWKSet => JWKFactory::createFromValues([
-                'kty' => 'oct',
-                'k' => 'GawgguFyGrWKav7AX4VKUg',
-            ]),
-        ];
-        yield 'createFromJsonObject' => [
+            'createOctKey',
+            'createOKPKey',
+            'createNoneKey',
             'createFromJsonObject',
-            'fromJsonObject',
-            static fn (): JWK|JWKSet => JWKFactory::createFromJsonObject('{"kty":"oct","k":"GawgguFyGrWKav7AX4VKUg"}'),
-        ];
+            'createFromValues',
+            'createFromSecret',
+            'createFromCertificateFile',
+            'createFromKeySet',
+            'createFromPKCS12CertificateFile',
+            'createFromCertificate',
+            'createFromX509Resource',
+            'createFromKeyFile',
+            'createFromKey',
+            'createFromX5C',
+        ] as $method) {
+            yield $method => [$method];
+        }
     }
 
     /**
