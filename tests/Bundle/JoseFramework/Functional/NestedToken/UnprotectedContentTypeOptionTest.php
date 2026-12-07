@@ -13,7 +13,6 @@ use Jose\Component\Encryption\Algorithm\ContentEncryption\A128GCM;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\A128KW;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\Serializer\JSONFlattenedSerializer;
-use Jose\Component\NestedToken\NestedTokenLoader;
 use Jose\Component\NestedToken\NestedTokenLoaderInterface;
 use Jose\Component\Signature\Algorithm\HS256;
 use Jose\Component\Signature\JWSBuilder;
@@ -25,13 +24,12 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Filesystem\Filesystem;
 use function restore_error_handler;
 use function set_error_handler;
-use function sprintf;
 use const E_USER_DEPRECATED;
 
 /**
  * The "allow_unprotected_content_type" option of a nested token loader sets what the loader does with a token whose
  * "cty" header parameter is outside the protected header: true loads it, false refuses it. When the option is not set,
- * the token loads with a deprecation, as 5.0.0 refuses it by default.
+ * the token is refused.
  *
  * @internal
  */
@@ -42,8 +40,6 @@ final class UnprotectedContentTypeOptionTest extends TestCase
     private const ENCRYPTION_KEY = 'kek-A128KW-01234';
 
     private const SIGNATURE_KEY = 'the HS256 key of the issuer of the token';
-
-    private const DEPRECATION = 'Since web-token/jwt-library 4.3.0: Loading a nested token whose "cty" header parameter is not in the protected header is deprecated and "%s" will refuse such a token by default in 5.0.0, as the unprotected headers of a JWE are not authenticated. Have the issuer set "cty" in the protected header, or pass true as the third argument of the constructor to keep loading these tokens, or false to refuse them. With the bundle, set the "allow_unprotected_content_type" option of the nested token loader.';
 
     private ?IsolatedKernel $kernel = null;
 
@@ -88,16 +84,15 @@ final class UnprotectedContentTypeOptionTest extends TestCase
     }
 
     #[Test]
-    public function theLoaderLoadsTheTokenWithADeprecationWhenTheOptionIsNotSet(): void
+    public function theLoaderRefusesTheTokenWhenTheOptionIsNotSet(): void
     {
         $loader = $this->getLoader([]);
         $token = self::token();
 
-        $deprecations = $this->collectDeprecations(static function () use ($loader, $token): void {
-            static::assertSame(self::CLAIMS, self::load($loader, $token));
-        });
+        $this->expectException(InvalidHeaderParameterException::class);
+        $this->expectExceptionMessage('The "cty" header parameter must be in the protected header.');
 
-        static::assertSame([sprintf(self::DEPRECATION, NestedTokenLoader::class)], $deprecations);
+        self::load($loader, $token);
     }
 
     /**
