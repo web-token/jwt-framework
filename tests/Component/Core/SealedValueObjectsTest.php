@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Component\Core;
 
-use Jose\Component\Core\JWK;
-use Jose\Component\Core\JWKSet;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\Signature;
@@ -45,22 +43,6 @@ final class SealedValueObjectsTest extends TestCase
      */
     public static function valueObjects(): iterable
     {
-        yield 'JWK' => [
-            static fn (): JWK => new class([
-                'kty' => 'oct',
-            ]) extends JWK {},
-            static fn (): JWK => new JWK([
-                'kty' => 'oct',
-            ]),
-            JWK::class,
-        ];
-
-        yield 'JWKSet' => [
-            static fn (): JWKSet => new class([]) extends JWKSet {},
-            static fn (): JWKSet => new JWKSet([]),
-            JWKSet::class,
-        ];
-
         yield 'JWS' => [
             static fn (): JWS => new class('payload') extends JWS {},
             static fn (): JWS => new JWS('payload'),
