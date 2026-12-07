@@ -89,9 +89,9 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
     {
         foreach ($this->tokenTypes as $tokenType) {
             if ($tokenType->supports($jwt)) {
-                $protected = [];
-                $unprotected = [];
-                $tokenType->retrieveTokenHeaders($jwt, $index, $protected, $unprotected);
+                $headers = $tokenType->retrieveTokenHeaders($jwt, $index);
+                $protected = $headers->getProtectedHeader();
+                $unprotected = $headers->getUnprotectedHeader();
                 HeaderParameterChecker::checkDuplicates($protected, $unprotected);
                 $this->checkMandatoryHeaderParameters($mandatoryHeaderParameters, $protected, $unprotected);
                 $this->checkHeaders($protected, $unprotected);

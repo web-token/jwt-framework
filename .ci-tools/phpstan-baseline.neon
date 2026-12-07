@@ -5963,15 +5963,15 @@ parameters:
 			path: ../src/Library/Encryption/JWELoaderFactory.php
 
 		-
-			rawMessage: 'Parameter &$protectedHeader by-ref type of method Jose\Component\Encryption\JWETokenSupport::retrieveTokenHeaders() expects array<string, mixed>, array given.'
-			identifier: parameterByRef.type
+			rawMessage: 'Parameter #1 $protectedHeader of class Jose\Component\Checker\TokenHeaders constructor expects array<string, mixed>, array given.'
+			identifier: argument.type
 			count: 1
 			path: ../src/Library/Encryption/JWETokenSupport.php
 
 		-
-			rawMessage: 'Parameter &$unprotectedHeader by-ref type of method Jose\Component\Encryption\JWETokenSupport::retrieveTokenHeaders() expects array<string, mixed>, array given.'
-			identifier: parameterByRef.type
-			count: 2
+			rawMessage: 'Parameter #2 $unprotectedHeader of class Jose\Component\Checker\TokenHeaders constructor expects array<string, mixed>, array given.'
+			identifier: argument.type
+			count: 1
 			path: ../src/Library/Encryption/JWETokenSupport.php
 
 		-
