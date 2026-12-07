@@ -116,12 +116,10 @@ final class EventDispatchingJWEServicesTest extends TestCase
         $dispatcher = new CollectingEventDispatcher();
         $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->algorithms()), $dispatcher);
 
-        $jwe = $this->token();
-        static::assertTrue($decrypter->decryptUsingKey($jwe, $this->key(), 0));
+        static::assertTrue($decrypter->decrypt($this->token(), $this->key(), 0)->isDecrypted());
         static::assertInstanceOf(JWEDecryptionSuccessEvent::class, $dispatcher->lastEvent());
 
-        $jwe = $this->token();
-        static::assertFalse($decrypter->decryptUsingKey($jwe, $this->otherKey(), 0));
+        static::assertFalse($decrypter->decrypt($this->token(), $this->otherKey(), 0)->isDecrypted());
         static::assertInstanceOf(JWEDecryptionFailureEvent::class, $dispatcher->lastEvent());
     }
 
@@ -130,15 +128,12 @@ final class EventDispatchingJWEServicesTest extends TestCase
     {
         $dispatcher = new CollectingEventDispatcher();
         $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->algorithms()), $dispatcher);
-        $jwe = $this->token();
-        $jwk = null;
         $errors = [];
 
-        $decrypter->decryptUsingKeySet(
-            $jwe,
+        $decrypter->decrypt(
+            $this->token(),
             new JWKSet([$this->unusableKey()]),
             0,
-            $jwk,
             null,
             static function (Throwable $throwable) use (&$errors): void {
                 $errors[] = $throwable;
@@ -159,14 +154,14 @@ final class EventDispatchingJWEServicesTest extends TestCase
             $dispatcher
         );
         $token = (new CompactSerializer())->serialize($this->token(), 0);
-        $recipient = null;
 
-        $jwe = $loader->loadAndDecryptWithKeySet($token, new JWKSet([$this->key()]), $recipient);
+        $jwe = $loader->loadAndDecrypt($token, new JWKSet([$this->key()]))
+            ->getJwe();
         static::assertSame('Hello World!', $jwe->getPayload());
         static::assertInstanceOf(JWELoadingSuccessEvent::class, $dispatcher->lastEvent());
 
         try {
-            $loader->loadAndDecryptWithKeySet($token, new JWKSet([$this->otherKey()]), $recipient);
+            $loader->loadAndDecrypt($token, new JWKSet([$this->otherKey()]));
             static::fail('The key set cannot decrypt the token: the load was expected to fail.');
         } catch (Throwable) {
         }

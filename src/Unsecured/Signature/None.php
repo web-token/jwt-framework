@@ -16,10 +16,8 @@ use function in_array;
  *
  * This algorithm does not sign anything and verifies nothing: a JWS using it offers no integrity protection at all.
  * It is only shipped for the applications that have to interoperate with unsecured JWT (RFC 7519, section 6).
- *
- * The class is not final because the deprecated Jose\Component\Signature\Algorithm\None extends it until 5.0.0.
  */
-readonly class None implements SignatureAlgorithm
+final readonly class None implements SignatureAlgorithm
 {
     #[Override]
     public function allowedKeyTypes(): array

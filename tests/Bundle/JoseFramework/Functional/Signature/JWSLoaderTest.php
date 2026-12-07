@@ -11,8 +11,8 @@ use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Signature\Algorithm\HS256;
 use Jose\Component\Signature\JWSBuilder;
-use Jose\Component\Signature\JWSLoader;
 use Jose\Component\Signature\JWSLoaderFactory;
+use Jose\Component\Signature\JWSLoaderInterface;
 use Jose\Component\Signature\Serializer\JSONGeneralSerializer;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -56,7 +56,7 @@ final class JWSLoaderTest extends WebTestCase
         static::assertTrue($container->has('jose.jws_loader.jws_loader1'));
 
         $jws = $container->get('jose.jws_loader.jws_loader1');
-        static::assertInstanceOf(JWSLoader::class, $jws);
+        static::assertInstanceOf(JWSLoaderInterface::class, $jws);
     }
 
     #[Test]
@@ -68,7 +68,7 @@ final class JWSLoaderTest extends WebTestCase
         static::assertTrue($container->has('jose.jws_loader.jws_loader2'));
 
         $jws = $container->get('jose.jws_loader.jws_loader2');
-        static::assertInstanceOf(JWSLoader::class, $jws);
+        static::assertInstanceOf(JWSLoaderInterface::class, $jws);
     }
 
     #[Test]
@@ -78,7 +78,7 @@ final class JWSLoaderTest extends WebTestCase
         $client = static::createClient();
         $container = $client->getContainer();
         $jwsLoader = $container->get('jose.jws_loader.jws_loader_limited');
-        static::assertInstanceOf(JWSLoader::class, $jwsLoader);
+        static::assertInstanceOf(JWSLoaderInterface::class, $jwsLoader);
         $key = new JWK([
             'kty' => 'oct',
             'k' => Base64UrlSafe::encodeUnpadded(random_bytes(32)),

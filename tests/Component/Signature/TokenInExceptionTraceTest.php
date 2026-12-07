@@ -11,6 +11,7 @@ use Jose\Component\Signature\Algorithm\HS256;
 use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\JWSLoader;
 use Jose\Component\Signature\JWSVerifier;
+use Jose\Component\Signature\LoadingResult;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Component\Signature\Serializer\JSONFlattenedSerializer;
 use Jose\Component\Signature\Serializer\JSONGeneralSerializer;
@@ -61,7 +62,7 @@ final class TokenInExceptionTraceTest extends TestCase
         ]);
 
         $exception = self::failureOf(
-            static fn (): JWS => $loader->loadAndVerifyWithKey(self::CONTENT, $key, $signature)
+            static fn (): LoadingResult => $loader->loadAndVerify(self::CONTENT, $key)
         );
 
         static::assertTrue(self::argumentsAreRecorded($exception), 'The arguments are not recorded.');

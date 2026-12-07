@@ -47,7 +47,9 @@ final class JWEComputationTest extends WebTestCase
         $token = $serializer->serialize($jwe, 0);
 
         $loaded = $serializer->unserialize($token);
-        static::assertTrue($loader->decryptUsingKey($loaded, $jwk, 0));
+        $decryption = $loader->decrypt($loaded, $jwk, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Hello World!', $loaded->getPayload());
     }
 }

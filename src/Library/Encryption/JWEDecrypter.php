@@ -13,7 +13,6 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\Core\Util\HeaderParameterChecker;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\AbstractECDHAESKW;
@@ -29,30 +28,23 @@ use Jose\Component\Encryption\Algorithm\KeyEncryptionAlgorithm;
 use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use SensitiveParameter;
 use Throwable;
-use function func_num_args;
 use function in_array;
 use function intdiv;
-use function is_callable;
 use function is_int;
 use function is_string;
 use function sprintf;
 use function strlen;
 use function trigger_deprecation;
 
-/**
- * @final The class will be final in 5.0.0: implement JWEDecrypterInterface and decorate the service instead of
- * extending it.
- */
-class JWEDecrypter implements JWEDecrypterInterface
+final readonly class JWEDecrypter implements JWEDecrypterInterface
 {
-    private readonly AlgorithmManager $keyEncryptionAlgorithmManager;
+    private AlgorithmManager $keyEncryptionAlgorithmManager;
 
-    private readonly AlgorithmManager $contentEncryptionAlgorithmManager;
+    private AlgorithmManager $contentEncryptionAlgorithmManager;
 
     public function __construct(AlgorithmManager $algorithmManager)
     {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWEDecrypterInterface::class);
-        $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
+        $managers = EncryptionAlgorithmManagers::split($algorithmManager, self::class);
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
     }
@@ -71,81 +63,6 @@ class JWEDecrypter implements JWEDecrypterInterface
     public function getContentEncryptionAlgorithmManager(): AlgorithmManager
     {
         return $this->contentEncryptionAlgorithmManager;
-    }
-
-    /**
-     * This method will try to decrypt the given JWE and recipient using a JWK.
-     *
-     * @param JWE $jwe A JWE object to decrypt
-     * @param JWK $jwk The key used to decrypt the input
-     * @param int $recipient The index of the recipient to decrypt
-     * @param JWK|null $senderKey With a static key agreement, the public key of the sender, or the private key of the
-     *                             recipient when the key used to decrypt the input is the public key of the sender
-     *
-     * @deprecated since 4.3.0, use "decrypt()" instead. Will be removed in 5.0.0.
-     */
-    public function decryptUsingKey(JWE &$jwe, JWK $jwk, int $recipient, ?JWK $senderKey = null): bool
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::decryptUsingKey()" is deprecated and will be removed in 5.0.0. Please use "%s::decrypt()" instead: it returns a "%s" object that carries the decrypted JWE instead of replacing the variable of the caller.',
-            self::class,
-            self::class,
-            DecryptionResult::class
-        );
-        $jwkset = new JWKSet([$jwk]);
-        $successJwk = null;
-
-        return $this->decryptUsingKeySet($jwe, $jwkset, $recipient, $successJwk, $senderKey);
-    }
-
-    /**
-     * This method will try to decrypt the given JWE and recipient using a JWKSet.
-     *
-     * A callable is accepted as an additional argument to observe the failures met while trying the keys. That argument
-     * is not part of the signature and is read with func_num_args()/func_get_arg(5), so that the objects decorating
-     * this one remain compatible.
-     *
-     * @param JWE $jwe A JWE object to decrypt
-     * @param JWKSet $jwkset The key set used to decrypt the input
-     * @param int $recipient The index of the recipient to decrypt
-     * @param JWK|null $jwk The key used to decrypt the token in case of success
-     * @param JWK|null $senderKey With a static key agreement, the public key of the sender, or the private key of the
-     *                             recipient when the key set holds the public keys of the senders
-     *
-     * @deprecated since 4.3.0, use "decrypt()" instead. Will be removed in 5.0.0.
-     */
-    public function decryptUsingKeySet(
-        JWE &$jwe,
-        JWKSet $jwkset,
-        int $recipient,
-        ?JWK &$jwk = null,
-        ?JWK $senderKey = null
-    ): bool {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::decryptUsingKeySet()" is deprecated and will be removed in 5.0.0. Please use "%s::decrypt()" instead: it returns a "%s" object that carries the decrypted JWE and the key instead of replacing the variables of the caller.',
-            self::class,
-            self::class,
-            DecryptionResult::class
-        );
-        $onError = func_num_args() >= 6 ? func_get_arg(5) : null;
-        if (! is_callable($onError)) {
-            $onError = null;
-        }
-        $result = $this->decrypt($jwe, $jwkset, $recipient, $senderKey, $onError);
-        if (! $result->isDecrypted()) {
-            return false;
-        }
-        $jwe = $result->getJwe();
-        $successJwk = $result->getKey();
-        if ($successJwk !== null) {
-            $jwk = $successJwk;
-        }
-
-        return true;
     }
 
     /**
@@ -265,7 +182,7 @@ class JWEDecrypter implements JWEDecrypterInterface
                 continue;
             }
 
-            return DecryptionResult::success($jwe->withPayload($payload), $i, $recipientKey);
+            return DecryptionResult::success($this->withPayload($jwe, $payload), $i, $recipientKey);
         }
 
         return null;
@@ -476,10 +393,28 @@ class JWEDecrypter implements JWEDecrypterInterface
         return $content_encryption_algorithm->decryptContent(
             $jwe->getCiphertext() ?? '',
             $cek,
-            $jwe->getIV() ?? '',
+            $jwe->getIV(),
             $jwe->getAAD(),
             $jwe->getEncodedSharedProtectedHeader(),
-            $jwe->getTag() ?? ''
+            $jwe->getTag()
+        );
+    }
+
+    /**
+     * The decrypted token is a new JWE, built with every part of the one that was decrypted and with its payload.
+     */
+    private function withPayload(JWE $jwe, #[SensitiveParameter] string $payload): JWE
+    {
+        return new JWE(
+            $jwe->getCiphertext(),
+            $jwe->getIV(),
+            $jwe->getTag(),
+            $jwe->getAAD(),
+            $jwe->getSharedHeader(),
+            $jwe->getSharedProtectedHeader(),
+            $jwe->getEncodedSharedProtectedHeader(),
+            $jwe->getRecipients(),
+            $payload
         );
     }
 

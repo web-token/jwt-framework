@@ -12,9 +12,7 @@ use Jose\Component\Core\Exception\UnsupportedSerializerException;
 use Jose\Component\Signature\JWS;
 use SensitiveParameter;
 use Throwable;
-use function func_num_args;
 use function sprintf;
-use function trigger_deprecation;
 
 /**
  * The set of serializers is fixed at construction time: a manager shared as a service cannot be silently extended by
@@ -66,28 +64,11 @@ final readonly class JWSSerializerManager
      * exception, as unserializeToken() chains it.
      *
      * @param string $input A string that represents a JWS
-     * @param string|null $name the name of the serializer if the input is unserialized. Passing that argument is
-     *                          deprecated since 4.3.0 and it will be removed in 5.0.0: use "unserializeToken()"
-     *                          instead.
-     *
-     * @param-out string $name
      */
-    public function unserialize(#[SensitiveParameter] string $input, ?string &$name = null): JWS
+    public function unserialize(#[SensitiveParameter] string $input): JWS
     {
-        if (func_num_args() >= 2) {
-            trigger_deprecation(
-                'web-token/jwt-framework',
-                '4.3.0',
-                'Passing the "$name" argument to "%s::unserialize()" is deprecated and the argument will be removed in 5.0.0. Please use "%s::unserializeToken()" instead: it returns a "%s" object that carries the name of the serializer instead of writing it into a variable of the caller.',
-                self::class,
-                self::class,
-                UnserializationResult::class
-            );
-        }
-        $result = $this->unserializeToken($input);
-        $name = $result->getSerializerName();
-
-        return $result->getJws();
+        return $this->unserializeToken($input)
+            ->getJws();
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Signature;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSLoader;
 use Jose\Bundle\JoseFramework\Services\JWSLoaderFactory;
 use Jose\Component\Signature\JWSLoader as JWSLoaderService;
 use Jose\Component\Signature\JWSLoaderInterface;
@@ -29,7 +30,7 @@ final readonly class JWSLoader implements Source
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.jws_loader.%s', $name);
-            $definition = new Definition(JWSLoaderService::class);
+            $definition = new Definition(EventDispatchingJWSLoader::class);
             $definition
                 ->setFactory([new Reference(JWSLoaderFactory::class), 'create'])
                 ->setArguments([
@@ -45,7 +46,6 @@ final readonly class JWSLoader implements Source
             }
 
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWSLoaderService::class, $name . 'JwsLoader');
             $container->registerAliasForArgument($service_id, JWSLoaderInterface::class, $name . 'JwsLoader');
         }
     }

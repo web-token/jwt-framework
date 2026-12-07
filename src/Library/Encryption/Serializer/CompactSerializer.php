@@ -48,9 +48,9 @@ final readonly class CompactSerializer implements JWESerializer
             '%s.%s.%s.%s.%s',
             $jwe->getEncodedSharedProtectedHeader(),
             Base64UrlSafe::encodeUnpadded($recipient->getEncryptedKey() ?? ''),
-            Base64UrlSafe::encodeUnpadded($jwe->getIV() ?? ''),
+            Base64UrlSafe::encodeUnpadded($jwe->getIV()),
             Base64UrlSafe::encodeUnpadded($jwe->getCiphertext() ?? ''),
-            Base64UrlSafe::encodeUnpadded($jwe->getTag() ?? '')
+            Base64UrlSafe::encodeUnpadded($jwe->getTag())
         );
     }
 
