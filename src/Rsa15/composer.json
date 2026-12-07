@@ -1,8 +1,8 @@
 {
     "name": "web-token/jwt-rsa15",
     "description": "The RSA1_5 key encryption algorithm for the JWT Framework.",
-    "type": "library",
     "license": "MIT",
+    "type": "library",
     "keywords": [
         "JWS",
         "JWT",
@@ -21,7 +21,6 @@
         "Bundle",
         "Symfony"
     ],
-    "homepage": "https://github.com/web-token",
     "authors": [
         {
             "name": "Florent Morselli",
@@ -32,13 +31,14 @@
             "homepage": "https://github.com/web-token/jwt-framework/contributors"
         }
     ],
+    "homepage": "https://github.com/web-token",
+    "require": {
+        "php": ">=8.2",
+        "web-token/jwt-library": "^4.3"
+    },
     "autoload": {
         "psr-4": {
             "Jose\\Rsa15\\": ""
         }
-    },
-    "require": {
-        "php": ">=8.2",
-        "web-token/jwt-library": "^4.3"
     }
 }
