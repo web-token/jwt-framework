@@ -182,9 +182,10 @@ final class ECDHESKeyDerivationTest extends TestCase
     {
         $cek = random_bytes(32);
         $iv = random_bytes(16);
-        $tag = null;
         $encodedHeader = Base64UrlSafe::encodeUnpadded('{"alg":"ECDH-ES","enc":"A256CBC-HS512"}');
-        $ciphertext = (new A256CBCHS512())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader, $tag);
+        $encryptedContent = (new A256CBCHS512())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         $jwe = (new CompactSerializer())->unserialize(implode('.', [
             $encodedHeader,
             '',

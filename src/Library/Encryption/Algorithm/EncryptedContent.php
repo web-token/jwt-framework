@@ -6,11 +6,7 @@ namespace Jose\Component\Encryption\Algorithm;
 
 /**
  * The ciphertext produced by a content encryption algorithm, together with the authentication tag when the
- * algorithm computes one.
- *
- * It is the return type announced for ContentEncryptionAlgorithm::encryptContent() in 5.0.0, where it replaces
- * the "?string &$tag" output parameter. It is not used by the interface yet: adding it now would break every
- * third-party implementation of the interface.
+ * algorithm computes one. It is returned by ContentEncryptionAlgorithm::encryptContent().
  */
 final readonly class EncryptedContent
 {

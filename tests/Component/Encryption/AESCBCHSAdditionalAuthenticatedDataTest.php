@@ -56,9 +56,10 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
     ): void {
         $cek = $this->contentEncryptionKey($algorithm);
         $iv = hex2bin('1af38c2dc2b96ffdd86694092341bc04');
-        $tag = null;
 
-        $ciphertext = $algorithm->encryptContent(self::PAYLOAD, $cek, $iv, self::AAD, $protectedHeader, $tag);
+        $encryptedContent = $algorithm->encryptContent(self::PAYLOAD, $cek, $iv, self::AAD, $protectedHeader);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
 
         static::assertSame($expectedCiphertext, Base64UrlSafe::encodeUnpadded($ciphertext));
         static::assertSame($expectedTag, Base64UrlSafe::encodeUnpadded((string) $tag));

@@ -123,8 +123,9 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
         $cek = $prefix . $algorithm->decryptKey($privateKey, $capturedEncryptedKey, [], 256) . $suffix;
         $header = Base64UrlSafe::encodeUnpadded('{"alg":"RSA-OAEP-256","enc":"A256CBC-HS512"}');
         $iv = random_bytes(16);
-        $tag = null;
-        $ciphertext = (new A256CBCHS512())->encryptContent('Forged.', $cek, $iv, null, $header, $tag);
+        $encryptedContent = (new A256CBCHS512())->encryptContent('Forged.', $cek, $iv, null, $header);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         $token = implode('.', [
             $header,
             Base64UrlSafe::encodeUnpadded(

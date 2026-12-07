@@ -138,8 +138,9 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
             $header
         )->getKey();
         $iv = random_bytes(12);
-        $tag = null;
-        $ciphertext = (new A256GCM())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader, $tag);
+        $encryptedContent = (new A256GCM())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
 
         return (new CompactSerializer())->unserialize(implode('.', [
             $encodedHeader,

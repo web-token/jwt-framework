@@ -7,6 +7,7 @@ namespace Jose\Experimental\ContentEncryption;
 use Jose\Component\Core\Exception\DecryptionFailedException;
 use Jose\Component\Core\Exception\EncryptionFailedException;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
+use Jose\Component\Encryption\Algorithm\EncryptedContent;
 use Override;
 use SensitiveParameter;
 use function strlen;
@@ -26,9 +27,8 @@ abstract readonly class AESCCM implements ContentEncryptionAlgorithm
         string $cek,
         string $iv,
         ?string $aad,
-        string $encoded_protected_header,
-        ?string &$tag = null
-    ): string {
+        string $encoded_protected_header
+    ): EncryptedContent {
         $calculated_aad = $encoded_protected_header;
         if ($aad !== null) {
             $calculated_aad .= '.' . $aad;
@@ -48,7 +48,7 @@ abstract readonly class AESCCM implements ContentEncryptionAlgorithm
             throw new EncryptionFailedException('Unable to encrypt the content');
         }
 
-        return $result;
+        return new EncryptedContent($result, $tag);
     }
 
     #[Override]
