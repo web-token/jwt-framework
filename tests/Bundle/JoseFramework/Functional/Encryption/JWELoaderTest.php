@@ -88,7 +88,7 @@ final class JWELoaderTest extends WebTestCase
             'kty' => 'oct',
             'k' => Base64UrlSafe::encodeUnpadded(random_bytes(32)),
         ]);
-        $jweBuilder = (new JWEBuilder(new AlgorithmManager([new A256KW(), new A256GCM()])))
+        $jweBuilder = (new JWEBuilder(new AlgorithmManager([new A256KW()]), new AlgorithmManager([new A256GCM()])))
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'A256KW',

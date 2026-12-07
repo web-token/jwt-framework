@@ -148,7 +148,7 @@ final class DecryptedContentInExceptionTraceTest extends TestCase
 
     private static function encrypt(string $content): string
     {
-        $jwe = (new JWEBuilder(new AlgorithmManager([new A128KW(), new A128GCM()])))
+        $jwe = (new JWEBuilder(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()])))
             ->create()
             ->withPayload($content)
             ->withSharedProtectedHeader([
@@ -167,7 +167,7 @@ final class DecryptedContentInExceptionTraceTest extends TestCase
         return new NestedTokenLoader(
             new JWELoader(
                 new JWESerializerManager([new JWECompactSerializer()]),
-                new JWEDecrypter(new AlgorithmManager([new A128KW(), new A128GCM()])),
+                new JWEDecrypter(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()])),
                 null
             ),
             new JWSLoader(

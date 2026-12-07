@@ -233,7 +233,7 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
     {
         $key = new JWK(self::KEY);
         $serializer = new JSONFlattenedSerializer();
-        $token = $serializer->serialize((new JWEBuilder($this->algorithmManager()))
+        $token = $serializer->serialize((new JWEBuilder(...$this->algorithmManagers()))
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',
@@ -307,13 +307,19 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
         return $deprecations;
     }
 
-    private function algorithmManager(): AlgorithmManager
+    /**
+     * @return array{AlgorithmManager, AlgorithmManager}
+     */
+    private function algorithmManagers(): array
     {
-        return new AlgorithmManager([new A128KW(), new A128CBCHS256(), new A192CBCHS384(), new A256CBCHS512()]);
+        return [
+            new AlgorithmManager([new A128KW()]),
+            new AlgorithmManager([new A128CBCHS256(), new A192CBCHS384(), new A256CBCHS512()]),
+        ];
     }
 
     private function decrypter(): JWEDecrypter
     {
-        return new JWEDecrypter($this->algorithmManager());
+        return new JWEDecrypter(...$this->algorithmManagers());
     }
 }

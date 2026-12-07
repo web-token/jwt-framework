@@ -44,14 +44,15 @@ use Jose\Component\Encryption\Serializer\JWESerializerManager;
  */
 abstract class EncryptionBench
 {
-    private AlgorithmManager $algorithmsManager;
+    private AlgorithmManager $keyEncryptionAlgorithmManager;
+
+    private AlgorithmManager $contentEncryptionAlgorithmManager;
 
     private JWESerializerManager $serializerManager;
 
     public function init(): void
     {
-        $this->algorithmsManager = new AlgorithmManager([
-            // Key Encryption
+        $this->keyEncryptionAlgorithmManager = new AlgorithmManager([
             new A128KW(),
             new A192KW(),
             new A256KW(),
@@ -69,8 +70,8 @@ abstract class EncryptionBench
             new RSA15(),
             new RSAOAEP(),
             new RSAOAEP256(),
-
-            // Content Encryption
+        ]);
+        $this->contentEncryptionAlgorithmManager = new AlgorithmManager([
             new A128CBCHS256(),
             new A192CBCHS384(),
             new A256CBCHS512(),
@@ -91,7 +92,7 @@ abstract class EncryptionBench
      */
     public function encryption(array $params): void
     {
-        $jweBuilder = new JWEBuilder($this->getAlgorithmsManager());
+        $jweBuilder = new JWEBuilder($this->keyEncryptionAlgorithmManager, $this->contentEncryptionAlgorithmManager);
         $jweBuilder
             ->withPayload($params['payload'])
             ->withAAD($this->getAAD())
@@ -108,7 +109,7 @@ abstract class EncryptionBench
      */
     public function decryption(array $params): void
     {
-        $jweLoader = new JWEDecrypter($this->getAlgorithmsManager());
+        $jweLoader = new JWEDecrypter($this->keyEncryptionAlgorithmManager, $this->contentEncryptionAlgorithmManager);
         $jwe = $this->serializerManager->unserialize($params['input']);
         $keyset = JWKSet::createFromKeyData($params['recipient_keys']);
         $jweLoader->decryptUsingKeySet($jwe, $keyset, 0);
@@ -128,9 +129,4 @@ abstract class EncryptionBench
     abstract public function dataRecipientPublicKeys(): array;
 
     abstract protected function getAAD(): ?string;
-
-    private function getAlgorithmsManager(): AlgorithmManager
-    {
-        return $this->algorithmsManager;
-    }
 }

@@ -139,7 +139,7 @@ final class UnprotectedContentTypeOptionTest extends TestCase
                 'alg' => 'HS256',
             ])
             ->build();
-        $jwe = (new JWEBuilder(new AlgorithmManager([new A128KW(), new A128GCM()])))
+        $jwe = (new JWEBuilder(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()])))
             ->withPayload((new CompactSerializer())->serialize($jws, 0))
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',
