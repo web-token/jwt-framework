@@ -336,11 +336,14 @@ class JWEDecrypter implements JWEDecrypterInterface
 
     /**
      * The keys of a key set are tried one after the other, and each password is derived with the iteration count of
-     * the token: a recipient at the cap costs as many derivations as the key set holds passwords. From 5.0.0, the
-     * passwords tried for a recipient share its part of the cap, and the ones beyond it are not tried. Only the keys
-     * that are derived are counted: keys of another type, and keys rejected for their usage or their algorithm, are not.
+     * the token: without a bound, a recipient at the cap would cost as many derivations as the key set holds
+     * passwords. The passwords tried for a recipient share its part of the cap, and the ones beyond it are not tried:
+     * raise the maximum iteration count of the algorithm to try more of them. Only the keys that are derived are
+     * counted: keys of another type, and keys rejected for their usage or their algorithm, are not.
      *
      * @param array<mixed> $completeHeader
+     *
+     * @throws InvalidArgumentException if deriving the key would go beyond the share of the cap of the recipient
      */
     private function countIterations(
         KeyEncryptionAlgorithm $keyEncryptionAlgorithm,
@@ -357,14 +360,12 @@ class JWEDecrypter implements JWEDecrypterInterface
             return $iterations;
         }
         $maxCount = intdiv($keyEncryptionAlgorithm->getMaxCount(), $recipientCount);
-        if ($iterations <= $maxCount && $iterations + $count > $maxCount) {
-            trigger_deprecation(
-                'web-token/jwt-library',
-                '4.3.0',
-                'Trying more than %d iterations of "%s" in total with the keys of a key set for one recipient is deprecated: from 5.0.0, the keys share the maximum iteration count of the algorithm and the next ones are not tried. Raise that maximum to keep trying them.',
-                $maxCount,
-                $keyEncryptionAlgorithm->name()
-            );
+        if ($iterations + $count > $maxCount) {
+            throw new InvalidArgumentException(sprintf(
+                'The maximum iteration count of "%s" for one recipient (%d) is reached: the next keys of the key set are not tried.',
+                $keyEncryptionAlgorithm->name(),
+                $maxCount
+            ));
         }
 
         return $iterations + $count;
