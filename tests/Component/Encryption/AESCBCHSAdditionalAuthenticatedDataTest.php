@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Tests\Component\Encryption;
 
 use Jose\Component\Core\AlgorithmManager;
+use Jose\Component\Core\Exception\DecryptionFailedException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\ContentEncryption\A128CBCHS256;
@@ -20,14 +21,14 @@ use Jose\Component\Encryption\Serializer\JWESerializer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 use function chr;
-use function sprintf;
 use const E_USER_DEPRECATED;
 
 /**
  * When a JWE has an "aad" member, the additional authenticated data of AES-CBC-HMAC is the encoded protected header, a
  * period and the encoded "aad" member, and AL is the length of that whole value (RFC 7516 section 5.1, RFC 7518
- * section 5.2.2.1). Versions before 4.3.0 computed AL over the protected header only.
+ * section 5.2.2.1). Versions before 4.3.0 computed AL over the protected header only: those tags are rejected.
  *
  * @internal
  */
@@ -84,7 +85,7 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
      */
     #[Test]
     #[DataProvider('knownAnswers')]
-    public function theTagOfEarlierVersionsIsStillAcceptedButDeprecated(
+    public function theTagOfEarlierVersionsIsRejected(
         AESCBCHS $algorithm,
         string $protectedHeader,
         string $ciphertext,
@@ -94,25 +95,23 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
         $cek = $this->contentEncryptionKey($algorithm);
         $iv = hex2bin('1af38c2dc2b96ffdd86694092341bc04');
 
-        $deprecations = $this->collectDeprecations(static function () use (
-            $algorithm,
-            $ciphertext,
-            $cek,
-            $iv,
-            $protectedHeader,
-            $tagOfEarlierVersions
-        ): void {
-            static::assertSame(self::PAYLOAD, $algorithm->decryptContent(
+        try {
+            $algorithm->decryptContent(
                 Base64UrlSafe::decodeNoPadding($ciphertext),
                 $cek,
                 $iv,
                 self::AAD,
                 $protectedHeader,
                 Base64UrlSafe::decodeNoPadding($tagOfEarlierVersions)
-            ));
-        });
+            );
+        } catch (Throwable $exception) {
+            static::assertSame(DecryptionFailedException::class, $exception::class);
+            static::assertSame('Unable to decrypt or to verify the tag.', $exception->getMessage());
 
-        static::assertSame([$this->deprecationMessage($algorithm->name())], $deprecations);
+            return;
+        }
+
+        static::fail('The tag of earlier versions has been accepted.');
     }
 
     /**
@@ -190,7 +189,7 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
      */
     #[Test]
     #[DataProvider('tokensFromEarlierVersions')]
-    public function aTokenIssuedByAnEarlierVersionIsStillDecryptedButDeprecated(string $enc, string $token): void
+    public function aTokenIssuedByAnEarlierVersionIsRejected(string $enc, string $token): void
     {
         $result = null;
         $deprecations = $this->collectDeprecations(function () use ($token, &$result): void {
@@ -198,9 +197,8 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
                 ->decrypt((new JSONFlattenedSerializer())->unserialize($token), new JWK(self::KEY), 0);
         });
 
-        static::assertTrue($result?->isDecrypted());
-        static::assertSame(self::PAYLOAD, $result->getJwe()->getPayload());
-        static::assertSame([$this->deprecationMessage($enc)], $deprecations);
+        static::assertFalse($result?->isDecrypted(), $enc);
+        static::assertSame([], $deprecations);
     }
 
     /**
@@ -274,14 +272,6 @@ final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
     private function contentEncryptionKey(AESCBCHS $algorithm): string
     {
         return implode('', array_map(chr(...), range(0, $algorithm->getCEKSize() / 8 - 1)));
-    }
-
-    private function deprecationMessage(string $enc): string
-    {
-        return sprintf(
-            'Since web-token/jwt-library 4.3.0: Decrypting a "%s" token whose authentication tag does not cover the length of its additional authenticated data, as versions before 4.3.0 computed it, is deprecated and will not be possible in 5.0.0: encrypt it again.',
-            $enc
-        );
     }
 
     /**
