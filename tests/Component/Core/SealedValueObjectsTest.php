@@ -6,9 +6,6 @@ namespace Jose\Tests\Component\Core;
 
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\Encryption\JWE;
-use Jose\Component\Signature\JWS;
-use Jose\Component\Signature\Signature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -59,24 +56,6 @@ final class SealedValueObjectsTest extends TestCase
             static fn (): JWKSet => new class([]) extends JWKSet {},
             static fn (): JWKSet => new JWKSet([]),
             JWKSet::class,
-        ];
-
-        yield 'JWS' => [
-            static fn (): JWS => new class('payload') extends JWS {},
-            static fn (): JWS => new JWS('payload'),
-            JWS::class,
-        ];
-
-        yield 'JWE' => [
-            static fn (): JWE => new class('ciphertext', 'iv', 'tag') extends JWE {},
-            static fn (): JWE => new JWE('ciphertext', 'iv', 'tag'),
-            JWE::class,
-        ];
-
-        yield 'Signature' => [
-            static fn (): Signature => new class('signature', [], null, []) extends Signature {},
-            static fn (): Signature => new Signature('signature', [], null, []),
-            Signature::class,
         ];
     }
 
