@@ -33,8 +33,6 @@ parameters:
         - { type: classLike, value: '^Psr\\' }
   ruleset:
     Library:
-      - 'Rsa15'
-      - 'Unsecured'
       - 'Vendors'
     SelectiveDisclosure:
       - 'Library'
