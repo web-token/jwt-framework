@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Encryption;
 
+use Jose\Bundle\JoseFramework\Services\EventDispatchingJWEDecrypter;
 use Jose\Bundle\JoseFramework\Services\JWEDecrypterFactory;
-use Jose\Component\Encryption\JWEDecrypter as JWEDecrypterService;
 use Jose\Component\Encryption\JWEDecrypterInterface;
 use Override;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -26,7 +26,7 @@ final readonly class JWEDecrypter extends AbstractEncryptionSource
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.jwe_decrypter.%s', $name);
-            $definition = new Definition(JWEDecrypterService::class);
+            $definition = new Definition(EventDispatchingJWEDecrypter::class);
             $definition
                 ->setFactory([new Reference(JWEDecrypterFactory::class), 'create'])
                 ->setArguments([$itemConfig['encryption_algorithms']])
@@ -36,7 +36,6 @@ final readonly class JWEDecrypter extends AbstractEncryptionSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWEDecrypterService::class, $name . 'JweDecrypter');
             $container->registerAliasForArgument($service_id, JWEDecrypterInterface::class, $name . 'JweDecrypter');
         }
     }

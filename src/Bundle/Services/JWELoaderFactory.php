@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\Services;
 
-use Jose\Component\Encryption\JWELoader as BaseJWELoader;
+use Jose\Component\Encryption\JWELoader;
+use Jose\Component\Encryption\JWELoaderInterface;
 use Jose\Component\Encryption\Serializer\JWESerializerManagerFactory;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -29,18 +30,15 @@ final readonly class JWELoaderFactory
         array $serializers,
         array $encryptionAlgorithms,
         array $headerCheckers = [],
-        int $maxRecipients = BaseJWELoader::DEFAULT_MAX_RECIPIENTS
-    ): JWELoader {
+        int $maxRecipients = JWELoader::DEFAULT_MAX_RECIPIENTS
+    ): JWELoaderInterface {
         $serializerManager = $this->jweSerializerManagerFactory->create($serializers);
         $jweDecrypter = $this->jweDecrypterFactory->create($encryptionAlgorithms);
         $headerCheckerManager = $this->headerCheckerManagerFactory->create($headerCheckers);
 
-        return new JWELoader(
-            $serializerManager,
-            $jweDecrypter,
-            $headerCheckerManager,
-            $this->eventDispatcher,
-            $maxRecipients
+        return new EventDispatchingJWELoader(
+            new JWELoader($serializerManager, $jweDecrypter, $headerCheckerManager, $maxRecipients),
+            $this->eventDispatcher
         );
     }
 }

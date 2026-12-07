@@ -182,17 +182,13 @@ jobs:
       fail-fast: false
       matrix:
         # ml-dsa: whether the ML-DSA algorithms (RFC 9964) must be available on the job's platform, which
-        # tests/SignatureAlgorithm/MLDSA/MLDSASignatureTest.php asserts. The phpqa images ship OpenSSL 3.5, so the
-        # gate is the PHP version alone here: closed below 8.4, open from 8.4 on. The OpenSSL side of the gate is
+        # tests/SignatureAlgorithm/MLDSA/MLDSASignatureTest.php asserts. The phpqa images ship OpenSSL 3.5 and every
+        # supported PHP version is 8.4 or later, so the gate is open on all of them. The OpenSSL side of the gate is
         # exercised by the tests_without_ml_dsa job below.
         include:
-          - php-version: '8.2'
+          - php-version: '8.4'
             lowest-deps: true
-            ml-dsa: 'no'
-          - php-version: '8.2'
-            ml-dsa: 'no'
-          - php-version: '8.3'
-            ml-dsa: 'no'
+            ml-dsa: 'yes'
           - php-version: '8.4'
             ml-dsa: 'yes'
           - php-version: '8.5'

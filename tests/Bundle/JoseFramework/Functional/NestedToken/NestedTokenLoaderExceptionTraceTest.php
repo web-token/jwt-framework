@@ -6,7 +6,7 @@ namespace Jose\Tests\Bundle\JoseFramework\Functional\NestedToken;
 
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\NestedToken\NestedTokenLoader;
+use Jose\Component\NestedToken\NestedTokenLoaderInterface;
 use Jose\Component\Signature\JWS;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use Jose\Tests\Component\Core\ExceptionTraceArgumentsTrait;
@@ -55,7 +55,7 @@ final class NestedTokenLoaderExceptionTraceTest extends WebTestCase
     {
         static::ensureKernelShutdown();
         $loader = static::createClient()->getContainer()->get('jose.nested_token_loader.nested_token_loader_1');
-        static::assertInstanceOf(NestedTokenLoader::class, $loader);
+        static::assertInstanceOf(NestedTokenLoaderInterface::class, $loader);
 
         $exception = self::failureOf(static fn (): JWS => $loader->load(
             self::TOKEN,

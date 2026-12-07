@@ -80,7 +80,7 @@ final class JWESerializerTest extends KernelTestCase
         static::assertInstanceOf(JWEBuilderFactory::class, $jweFactory);
         $jweSerializerManagerFactory = $container->get(JWESerializerManagerFactory::class);
         static::assertInstanceOf(JWESerializerManagerFactory::class, $jweSerializerManagerFactory);
-        $jweSerializerManager = $jweSerializerManagerFactory->create($jweSerializerManagerFactory->names());
+        $jweSerializerManager = $jweSerializerManagerFactory->create($jweSerializerManagerFactory->aliases());
         static::assertInstanceOf(JWESerializerManager::class, $jweSerializerManager);
 
         $builder = $jweFactory->create(['A256KW', 'A256CBC-HS512']);

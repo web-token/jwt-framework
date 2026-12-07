@@ -70,13 +70,7 @@ final class EventDispatchingNestedTokenServicesTest extends TestCase
         static::assertInstanceOf(NestedTokenIssuedEvent::class, $event);
         static::assertSame($token, $event->getNestedToken());
 
-        $signature = null;
-        $jws = $loader->load(
-            $token,
-            new JWKSet([$this->encryptionKey()]),
-            new JWKSet([$this->signatureKey()]),
-            $signature
-        );
+        $jws = $loader->load($token, new JWKSet([$this->encryptionKey()]), new JWKSet([$this->signatureKey()]));
 
         static::assertSame('Hello World!', $jws->getPayload());
         static::assertInstanceOf(NestedTokenLoadingSuccessEvent::class, $dispatcher->lastEvent());
@@ -87,15 +81,9 @@ final class EventDispatchingNestedTokenServicesTest extends TestCase
     {
         $dispatcher = new CollectingEventDispatcher();
         $loader = new EventDispatchingNestedTokenLoader($this->loader(), $dispatcher);
-        $signature = null;
 
         try {
-            $loader->load(
-                'not.a.nested.token',
-                new JWKSet([$this->encryptionKey()]),
-                new JWKSet([$this->signatureKey()]),
-                $signature
-            );
+            $loader->load('not.a.nested.token', new JWKSet([$this->encryptionKey()]), new JWKSet([$this->signatureKey()]));
             static::fail('The token cannot be loaded: the load was expected to fail.');
         } catch (Throwable) {
         }

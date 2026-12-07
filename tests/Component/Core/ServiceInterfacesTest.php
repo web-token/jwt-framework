@@ -8,7 +8,6 @@ use Jose\Component\Checker\ClaimCheckerManager;
 use Jose\Component\Checker\ClaimCheckerManagerInterface;
 use Jose\Component\Checker\HeaderCheckerManager;
 use Jose\Component\Checker\HeaderCheckerManagerInterface;
-use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEBuilderInterface;
 use Jose\Component\Encryption\JWEDecrypter;
@@ -30,14 +29,11 @@ use Jose\Component\Signature\Serializer\JWSSerializerManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use function is_a;
-use function restore_error_handler;
-use function set_error_handler;
-use const E_USER_DEPRECATED;
 
 /**
- * The services of the library are open only because the bundle used to extend them. They now carry an interface, so
- * that they can be decorated instead, and extending them is deprecated.
+ * The services of the library are final: they carry an interface, so that they can be decorated instead.
  *
  * @internal
  */
@@ -50,26 +46,14 @@ final class ServiceInterfacesTest extends TestCase
         static::assertTrue(is_a($service, $interface, true));
     }
 
+    /**
+     * @param class-string $service
+     */
     #[Test]
-    public function extendingAServiceIsDeprecated(): void
+    #[DataProvider('services')]
+    public function theServiceIsFinal(string $service): void
     {
-        $deprecations = $this->collectDeprecations(static fn (): object => new ExtendedJWSBuilder(
-            new AlgorithmManager([])
-        ));
-
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(JWSBuilder::class, $deprecations[0]);
-        static::assertStringContainsString(JWSBuilderInterface::class, $deprecations[0]);
-    }
-
-    #[Test]
-    public function usingAServiceIsNotDeprecated(): void
-    {
-        $deprecations = $this->collectDeprecations(
-            static fn (): object => new JWSBuilder(new AlgorithmManager([]))
-        );
-
-        static::assertSame([], $deprecations);
+        static::assertTrue((new ReflectionClass($service))->isFinal());
     }
 
     /**
@@ -116,28 +100,5 @@ final class ServiceInterfacesTest extends TestCase
 
         static::assertInstanceOf(NestedTokenLoaderInterface::class, $nestedTokenLoader);
         static::assertInstanceOf(NestedTokenBuilderInterface::class, $nestedTokenBuilder);
-    }
-
-    /**
-     * @param callable(): object $callable
-     *
-     * @return string[]
-     */
-    private function collectDeprecations(callable $callable): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $type, string $message) use (&$deprecations): bool {
-            $deprecations[] = $message;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callable();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

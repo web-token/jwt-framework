@@ -177,7 +177,6 @@ final class DetachedPayloadTest extends SignatureTestCase
     {
         return $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload($payload, $isDetached)
             ->addSignature($this->key(), [
                 'alg' => 'HS256',

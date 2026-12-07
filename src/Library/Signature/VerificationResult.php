@@ -9,8 +9,7 @@ use Jose\Component\Core\JWK;
 /**
  * The result of the verification of one signature of a JWS.
  *
- * It replaces the "?JWK &$jwk" output parameter of JWSVerifier::verifyWithKeySet(): the key that verified the
- * signature is carried by the result instead of being written into a variable of the caller.
+ * The key that verified the signature is carried by the result.
  */
 final readonly class VerificationResult
 {

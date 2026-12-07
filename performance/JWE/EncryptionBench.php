@@ -111,7 +111,7 @@ abstract class EncryptionBench
         $jweLoader = new JWEDecrypter($this->getAlgorithmsManager());
         $jwe = $this->serializerManager->unserialize($params['input']);
         $keyset = JWKSet::createFromKeyData($params['recipient_keys']);
-        $jweLoader->decryptUsingKeySet($jwe, $keyset, 0);
+        $jweLoader->decrypt($jwe, $keyset, 0);
     }
 
     public function dataPayloads(): array

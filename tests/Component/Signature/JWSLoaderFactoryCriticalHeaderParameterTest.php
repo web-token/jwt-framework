@@ -24,7 +24,6 @@ final class JWSLoaderFactoryCriticalHeaderParameterTest extends SignatureTestCas
         ]);
         $jws = $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload('Live long and prosper.')
             ->addSignature($key, [
                 'alg' => 'HS256',

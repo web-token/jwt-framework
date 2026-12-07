@@ -10,6 +10,7 @@ use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
 use Jose\Component\Core\Util\JsonConverter;
 use Jose\Component\Signature\JWS;
+use Jose\Component\Signature\Signature;
 use Override;
 use SensitiveParameter;
 use function count;
@@ -94,8 +95,8 @@ final readonly class JSONFlattenedSerializer extends Serializer
             $encodedPayload = null;
         }
 
-        $jws = new JWS($payload, $encodedPayload, $encodedPayload === null);
-
-        return $jws->addSignature($signature, $protectedHeader, $encodedProtectedHeader, $header);
+        return new JWS($payload, $encodedPayload, $encodedPayload === null, [
+            new Signature($signature, $protectedHeader, $encodedProtectedHeader, $header),
+        ]);
     }
 }

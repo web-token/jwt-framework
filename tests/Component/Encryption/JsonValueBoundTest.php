@@ -44,7 +44,6 @@ final class JsonValueBoundTest extends EncryptionTestCase
     {
         $jwe = $this->getJWEBuilderFactory()
             ->create(['A128KW', 'A128GCM'])
-            ->create()
             ->withPayload('{}')
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',
@@ -121,7 +120,6 @@ final class JsonValueBoundTest extends EncryptionTestCase
     ): void {
         $jwe = $this->getJWEBuilderFactory()
             ->create(['A128KW', 'A128GCM'])
-            ->create()
             ->withPayload('{}')
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',
@@ -167,7 +165,6 @@ final class JsonValueBoundTest extends EncryptionTestCase
         $keys = [];
         $builder = $this->getJWEBuilderFactory()
             ->create(['A128KW', 'A128GCM'])
-            ->create()
             ->withPayload('{"foo":"bar"}')
             ->withSharedProtectedHeader([
                 'enc' => 'A128GCM',

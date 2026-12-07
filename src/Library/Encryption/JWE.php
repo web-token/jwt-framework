@@ -7,69 +7,44 @@ namespace Jose\Component\Encryption;
 use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidHeaderParameterException;
 use Jose\Component\Core\JWT;
-use Jose\Component\Core\Util\InheritanceChecker;
-use Jose\Component\Core\Util\InternalCallChecker;
 use Override;
 use function array_key_exists;
 use function count;
 use function sprintf;
 
 /**
- * An encrypted token, as returned by the builder or by a serializer.
+ * An encrypted token, as returned by the builder, by a serializer or by the decrypter.
  *
- * Every part of the token is given to the constructor but the plaintext, which is only known once a recipient has
- * been decrypted: withPayload() is reserved to the decrypter for that reason. The object is otherwise immutable and
- * must be treated as such, since the payload it exposes is the one the decrypter authenticated against the
- * ciphertext, the tag and the additional authenticated data. The class will be final and readonly in 5.0.0, where
- * the decrypted payload is given to the constructor.
- *
- * @final The class will be final and readonly in 5.0.0: build it with its constructor instead of extending it.
+ * The token is built with all its parts and nothing can change it afterwards. The plaintext is only known once a
+ * recipient has been decrypted: the decrypter returns a new token, built with the parts of the one it was given and
+ * with the payload it authenticated against the ciphertext, the tag and the additional authenticated data. A token
+ * built without a payload has not been decrypted. JWE is final and readonly.
  */
-class JWE implements JWT
+final readonly class JWE implements JWT
 {
-    private ?string $payload = null;
-
+    /**
+     * @param array<string, mixed> $sharedHeader
+     * @param array<string, mixed> $sharedProtectedHeader
+     * @param Recipient[]          $recipients
+     * @param string|null          $payload               The plaintext, once a recipient has been decrypted
+     */
     public function __construct(
-        private readonly ?string $ciphertext,
-        private readonly string $iv,
-        private readonly string $tag,
-        private readonly ?string $aad = null,
-        private readonly array $sharedHeader = [],
-        private readonly array $sharedProtectedHeader = [],
-        private readonly ?string $encodedSharedProtectedHeader = null,
-        private readonly array $recipients = []
+        private ?string $ciphertext,
+        private string $iv,
+        private string $tag,
+        private ?string $aad = null,
+        private array $sharedHeader = [],
+        private array $sharedProtectedHeader = [],
+        private ?string $encodedSharedProtectedHeader = null,
+        private array $recipients = [],
+        private ?string $payload = null
     ) {
-        InheritanceChecker::warnIfValueObjectExtended(static::class, self::class);
     }
 
     #[Override]
     public function getPayload(): ?string
     {
         return $this->payload;
-    }
-
-    /**
-     * Set the payload. This method is immutable and a new object will be returned.
-     *
-     * The method is reserved to the JWE decrypter, the only object able to tell that the given plaintext is the one
-     * protected by the token. Calling it from anywhere else is deprecated since 4.3.0 and raises a deprecation
-     * notice: it lets any caller replace the payload of a decrypted token by an arbitrary value, and it will not be
-     * possible in 5.0.0, where the payload is given to the constructor.
-     *
-     * @internal
-     */
-    public function withPayload(string $payload): self
-    {
-        InternalCallChecker::warnIfCalledFromOutside(
-            self::class . '::withPayload',
-            [self::class, JWEDecrypterInterface::class],
-            'The payload of a JWE is set by the decrypter only. In 5.0.0 it is passed to the constructor of the JWE.'
-        );
-
-        $clone = clone $this;
-        $clone->payload = $payload;
-
-        return $clone;
     }
 
     /**
@@ -129,17 +104,17 @@ class JWE implements JWT
     }
 
     /**
-     * Returns the Initialization Vector if available.
+     * Returns the Initialization Vector.
      */
-    public function getIV(): ?string
+    public function getIV(): string
     {
         return $this->iv;
     }
 
     /**
-     * Returns the tag if available.
+     * Returns the authentication tag.
      */
-    public function getTag(): ?string
+    public function getTag(): string
     {
         return $this->tag;
     }
@@ -154,6 +129,8 @@ class JWE implements JWT
 
     /**
      * Returns the shared protected header.
+     *
+     * @return array<string, mixed>
      */
     public function getSharedProtectedHeader(): array
     {
@@ -189,6 +166,8 @@ class JWE implements JWT
 
     /**
      * Returns the shared header.
+     *
+     * @return array<string, mixed>
      */
     public function getSharedHeader(): array
     {

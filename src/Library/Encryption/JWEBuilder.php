@@ -14,7 +14,6 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\HeaderParameterChecker;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\JsonConverter;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
@@ -32,7 +31,6 @@ use function intdiv;
 use function is_string;
 use function sprintf;
 use function strlen;
-use function trigger_deprecation;
 
 /**
  * Builds a JWE.
@@ -43,32 +41,29 @@ use function trigger_deprecation;
  * complete header of each recipient, which is only known once every shared header is set: they are resolved
  * by build(), together with all the checks that involve more than one recipient. The order of the calls is
  * therefore irrelevant.
- *
- * @final The class will be final in 5.0.0: implement JWEBuilderInterface and decorate the service instead of
- * extending it.
  */
-class JWEBuilder implements JWEBuilderInterface
+final class JWEBuilder implements JWEBuilderInterface
 {
-    protected ?JWK $senderKey = null;
+    private ?JWK $senderKey = null;
 
-    protected ?string $payload = null;
+    private ?string $payload = null;
 
-    protected ?string $aad = null;
+    private ?string $aad = null;
 
     /**
      * @var list<RecipientSpec>
      */
-    protected array $recipients = [];
+    private array $recipients = [];
 
     /**
      * @var array<string, mixed>
      */
-    protected array $sharedProtectedHeader = [];
+    private array $sharedProtectedHeader = [];
 
     /**
      * @var array<string, mixed>
      */
-    protected array $sharedHeader = [];
+    private array $sharedHeader = [];
 
     private readonly AlgorithmManager $keyEncryptionAlgorithmManager;
 
@@ -76,37 +71,9 @@ class JWEBuilder implements JWEBuilderInterface
 
     public function __construct(AlgorithmManager $algorithmManager)
     {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWEBuilderInterface::class);
-        $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
+        $managers = EncryptionAlgorithmManagers::split($algorithmManager, self::class);
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
-    }
-
-    /**
-     * Reset the current data.
-     *
-     * @deprecated since 4.3.0 and will be removed in 5.0.0. The builder is immutable, hence there is no state
-     *             to reset: remove the call, or build a new object with "new JWEBuilder($algorithmManager)".
-     */
-    public function create(): self
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::create()" is deprecated and will be removed in 5.0.0. The builder is immutable, hence there is no state to reset: remove the call, or build a new object with "new %s($algorithmManager)".',
-            self::class,
-            self::class
-        );
-
-        $clone = clone $this;
-        $clone->senderKey = null;
-        $clone->payload = null;
-        $clone->aad = null;
-        $clone->recipients = [];
-        $clone->sharedProtectedHeader = [];
-        $clone->sharedHeader = [];
-
-        return $clone;
     }
 
     /**
@@ -283,41 +250,6 @@ class JWEBuilder implements JWEBuilderInterface
         throw new InvalidArgumentException(
             'A "dir" JWE must have a protected header or additional authenticated data: set "alg" and "enc" in the shared protected header.'
         );
-    }
-
-    /**
-     * Returns the recipients in the array shape the builder used before 4.3.0.
-     *
-     * The key encryption algorithm is only present when the headers of the recipient carry a supported "alg"
-     * parameter. It was always present before 4.3.0, where a recipient without a resolvable algorithm was
-     * rejected by addRecipient() instead of build().
-     *
-     * @internal
-     * @return array<array{
-     *     key: JWK,
-     *     header: array<string, mixed>,
-     *     key_encryption_algorithm?: KeyEncryptionAlgorithm
-     * }>
-     */
-    protected function getRecipientsAsArray(): array
-    {
-        $recipients = [];
-        foreach ($this->recipients as $recipient) {
-            $entry = [
-                'key' => $recipient->key,
-                'header' => $recipient->header,
-            ];
-            $alg = $this->getCompleteHeader($recipient)['alg'] ?? null;
-            if (is_string($alg) && $this->keyEncryptionAlgorithmManager->has($alg)) {
-                $algorithm = $this->keyEncryptionAlgorithmManager->get($alg);
-                if ($algorithm instanceof KeyEncryptionAlgorithm) {
-                    $entry['key_encryption_algorithm'] = $algorithm;
-                }
-            }
-            $recipients[] = $entry;
-        }
-
-        return $recipients;
     }
 
     /**
