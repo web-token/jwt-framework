@@ -22,8 +22,6 @@ use Jose\Component\Core\Exception\JsonBoundExceededException;
 use Jose\Component\Core\Exception\LogicException as JoseLogicException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Exception\MissingPayloadException;
-use Jose\Component\Core\Exception\MissingPayloadLogicException;
-use Jose\Component\Core\Exception\MissingPayloadRuntimeException;
 use Jose\Component\Core\Exception\RangeException as JoseRangeException;
 use Jose\Component\Core\Exception\RuntimeException as JoseRuntimeException;
 use Jose\Component\Core\Exception\UnrecognizedSerializationException;
@@ -54,7 +52,9 @@ use function sprintf;
 final class JoseExceptionTest extends TestCase
 {
     /**
-     * The SPL parent of each exception is the class that was thrown before version 4.3.0.
+     * The SPL parent of each exception is the class that was thrown before version 4.3.0, except for
+     * MissingPayloadException: the JWS builder threw a RuntimeException and the JWE builder a LogicException, merged
+     * into a single LogicException in version 5.0.0.
      *
      * @var array<class-string, class-string>
      */
@@ -71,8 +71,7 @@ final class JoseExceptionTest extends TestCase
         JsonBoundExceededException::class => InvalidArgumentException::class,
         JoseLogicException::class => LogicException::class,
         MissingDependencyException::class => RuntimeException::class,
-        MissingPayloadLogicException::class => LogicException::class,
-        MissingPayloadRuntimeException::class => RuntimeException::class,
+        MissingPayloadException::class => LogicException::class,
         JoseRangeException::class => RangeException::class,
         JoseRuntimeException::class => RuntimeException::class,
         UnrecognizedSerializationException::class => InvalidArgumentException::class,
@@ -146,8 +145,7 @@ final class JoseExceptionTest extends TestCase
     }
 
     /**
-     * The JWS and the JWE builders report the missing payload with the same interface, even though they kept
-     * the two distinct SPL parents they used before version 4.3.0.
+     * The JWS and the JWE builders report the missing payload with the same class, a LogicException.
      */
     #[Test]
     public function aMissingPayloadIsReportedTheSameWayByBothBuilders(): void
@@ -155,13 +153,12 @@ final class JoseExceptionTest extends TestCase
         $fromJws = self::capture(static fn () => (new JWSBuilder(new AlgorithmManager([])))->build());
         $fromJwe = self::capture(static fn () => (new JWEBuilder(new AlgorithmManager([])))->build());
 
-        static::assertInstanceOf(MissingPayloadException::class, $fromJws);
-        static::assertInstanceOf(MissingPayloadException::class, $fromJwe);
-
-        static::assertInstanceOf(MissingPayloadRuntimeException::class, $fromJws);
-        static::assertInstanceOf(RuntimeException::class, $fromJws);
-        static::assertInstanceOf(MissingPayloadLogicException::class, $fromJwe);
-        static::assertInstanceOf(LogicException::class, $fromJwe);
+        static::assertSame(MissingPayloadException::class, $fromJws::class);
+        static::assertSame(MissingPayloadException::class, $fromJwe::class);
+        static::assertInstanceOf(LogicException::class, $fromJws);
+        static::assertInstanceOf(JoseException::class, $fromJws);
+        static::assertSame('The payload is not set.', $fromJws->getMessage());
+        static::assertSame('Payload not set.', $fromJwe->getMessage());
     }
 
     #[Test]
