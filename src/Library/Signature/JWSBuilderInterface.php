@@ -12,9 +12,6 @@ use Jose\Component\Core\JWK;
  *
  * The interface is implemented by JWSBuilder and by every object that decorates it. Decoration is the supported way
  * of plugging behaviour into the builder: JWSBuilder is annotated as final and will be final in 5.0.0.
- *
- * The deprecated create() of JWSBuilder is deliberately left out: the builder is immutable, hence there is no state
- * to reset, and the method is removed in 5.0.0.
  */
 interface JWSBuilderInterface
 {

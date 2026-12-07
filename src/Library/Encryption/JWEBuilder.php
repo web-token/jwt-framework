@@ -31,7 +31,6 @@ use function intdiv;
 use function is_string;
 use function sprintf;
 use function strlen;
-use function trigger_deprecation;
 
 /**
  * Builds a JWE.
@@ -79,33 +78,6 @@ class JWEBuilder implements JWEBuilderInterface
         $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
-    }
-
-    /**
-     * Reset the current data.
-     *
-     * @deprecated since 4.3.0 and will be removed in 5.0.0. The builder is immutable, hence there is no state
-     *             to reset: remove the call, or build a new object with "new JWEBuilder($algorithmManager)".
-     */
-    public function create(): self
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::create()" is deprecated and will be removed in 5.0.0. The builder is immutable, hence there is no state to reset: remove the call, or build a new object with "new %s($algorithmManager)".',
-            self::class,
-            self::class
-        );
-
-        $clone = clone $this;
-        $clone->senderKey = null;
-        $clone->payload = null;
-        $clone->aad = null;
-        $clone->recipients = [];
-        $clone->sharedProtectedHeader = [];
-        $clone->sharedHeader = [];
-
-        return $clone;
     }
 
     /**

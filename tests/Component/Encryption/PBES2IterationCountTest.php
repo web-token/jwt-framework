@@ -183,7 +183,6 @@ final class PBES2IterationCountTest extends EncryptionTestCase
     private function createToken(PBES2AESKW $algorithm, array $passwords): string
     {
         $jweBuilder = (new JWEBuilder(new AlgorithmManager([$algorithm, new A128GCM()])))
-            ->create()
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'PBES2-HS256+A128KW',

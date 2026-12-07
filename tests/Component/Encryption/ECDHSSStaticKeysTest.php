@@ -289,7 +289,6 @@ final class ECDHSSStaticKeysTest extends EncryptionTestCase
     {
         $jwe = $this->getJWEBuilderFactory()
             ->create([$alg, 'A128GCM'])
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => $alg,

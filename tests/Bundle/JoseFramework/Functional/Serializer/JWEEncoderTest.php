@@ -198,7 +198,7 @@ final class JWEEncoderTest extends KernelTestCase
         static::assertInstanceOf(JWESerializerManagerFactory::class, $jweSerializerManagerFactory);
         $jweLoaderFactory = $container->get(JWELoaderFactory::class);
         static::assertInstanceOf(JWELoaderFactory::class, $jweLoaderFactory);
-        $loader = $jweLoaderFactory->create($jweSerializerManagerFactory->names(), ['A256KW', 'A256CBC-HS512']);
+        $loader = $jweLoaderFactory->create($jweSerializerManagerFactory->aliases(), ['A256KW', 'A256CBC-HS512']);
 
         return $loader->loadAndDecrypt($jwe, $jwk)
             ->getRecipientIndex();
@@ -211,7 +211,7 @@ final class JWEEncoderTest extends KernelTestCase
         static::assertInstanceOf(JWEBuilderFactory::class, $jweFactory);
         $jweSerializerManagerFactory = $container->get(JWESerializerManagerFactory::class);
         static::assertInstanceOf(JWESerializerManagerFactory::class, $jweSerializerManagerFactory);
-        $jweSerializerManager = $jweSerializerManagerFactory->create($jweSerializerManagerFactory->names());
+        $jweSerializerManager = $jweSerializerManagerFactory->create($jweSerializerManagerFactory->aliases());
         static::assertInstanceOf(JWESerializerManager::class, $jweSerializerManager);
 
         $builder = $jweFactory->create(['A256KW', 'A256CBC-HS512']);

@@ -154,7 +154,6 @@ final class ResultObjectsTest extends SignatureTestCase
     {
         return $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload('Live long and prosper.')
             ->addSignature($this->getKey(), [
                 'alg' => 'HS256',

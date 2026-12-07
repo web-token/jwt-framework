@@ -138,7 +138,6 @@ final class SignatureLimitTest extends SignatureTestCase
     {
         $jwsBuilder = $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload('Live long and prosper.');
         foreach ($keys as $key) {
             $jwsBuilder = $jwsBuilder->addSignature($key, [
