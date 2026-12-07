@@ -8,10 +8,10 @@ use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
 use Jose\Component\Core\Util\JsonConverter;
+use Jose\Component\Core\Util\SerializationFields;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\Recipient;
 use Override;
-use function array_key_exists;
 use function count;
 use function is_array;
 
@@ -70,15 +70,15 @@ final readonly class JSONFlattenedSerializer implements JWESerializer
         }
         $this->checkData($data);
 
-        $ciphertext = Base64UrlSafe::decodeNoPadding($data['ciphertext']);
-        $iv = Base64UrlSafe::decodeNoPadding($data['iv']);
-        $tag = Base64UrlSafe::decodeNoPadding($data['tag']);
-        $aad = array_key_exists('aad', $data) ? Base64UrlSafe::decodeNoPadding($data['aad']) : null;
+        $ciphertext = Base64UrlSafe::decodeNoPadding(SerializationFields::requiredString($data, 'ciphertext'));
+        $iv = Base64UrlSafe::decodeNoPadding(SerializationFields::requiredString($data, 'iv'));
+        $tag = Base64UrlSafe::decodeNoPadding(SerializationFields::requiredString($data, 'tag'));
+        $encodedAad = SerializationFields::string($data, 'aad');
+        $aad = $encodedAad === null ? null : Base64UrlSafe::decodeNoPadding($encodedAad);
         [$encodedSharedProtectedHeader, $sharedProtectedHeader, $sharedHeader] = $this->processHeaders($data, $json);
-        $encryptedKey = array_key_exists('encrypted_key', $data) ? Base64UrlSafe::decodeNoPadding(
-            $data['encrypted_key']
-        ) : null;
-        $header = array_key_exists('header', $data) ? $data['header'] : [];
+        $encodedEncryptedKey = SerializationFields::string($data, 'encrypted_key');
+        $encryptedKey = $encodedEncryptedKey === null ? null : Base64UrlSafe::decodeNoPadding($encodedEncryptedKey);
+        $header = SerializationFields::array($data, 'header');
 
         return new JWE(
             $ciphertext,
@@ -101,11 +101,11 @@ final readonly class JSONFlattenedSerializer implements JWESerializer
 
     private function processHeaders(array $data, BoundedJsonDecoder $json): array
     {
-        $encodedSharedProtectedHeader = array_key_exists('protected', $data) ? $data['protected'] : null;
+        $encodedSharedProtectedHeader = SerializationFields::string($data, 'protected');
         $sharedProtectedHeader = $encodedSharedProtectedHeader ? $json->decode(
             Base64UrlSafe::decodeNoPadding($encodedSharedProtectedHeader)
         ) : [];
-        $sharedHeader = $data['unprotected'] ?? [];
+        $sharedHeader = SerializationFields::array($data, 'unprotected');
 
         return [$encodedSharedProtectedHeader, $sharedProtectedHeader, $sharedHeader];
     }
