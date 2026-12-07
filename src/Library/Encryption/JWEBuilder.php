@@ -8,7 +8,7 @@ use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidHeaderParameterException;
 use Jose\Component\Core\Exception\LogicException;
-use Jose\Component\Core\Exception\MissingPayloadLogicException;
+use Jose\Component\Core\Exception\MissingPayloadException;
 use Jose\Component\Core\Exception\RuntimeException;
 use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
@@ -207,7 +207,7 @@ class JWEBuilder implements JWEBuilderInterface
     public function build(): JWE
     {
         if ($this->payload === null) {
-            throw new MissingPayloadLogicException('Payload not set.');
+            throw new MissingPayloadException('Payload not set.');
         }
         if (count($this->recipients) === 0) {
             throw new LogicException('No recipient.');

@@ -10,7 +10,7 @@ use Jose\Component\Core\Exception\InvalidHeaderParameterException;
 use Jose\Component\Core\Exception\InvalidKeyException;
 use Jose\Component\Core\Exception\InvalidPayloadException;
 use Jose\Component\Core\Exception\LogicException;
-use Jose\Component\Core\Exception\MissingPayloadRuntimeException;
+use Jose\Component\Core\Exception\MissingPayloadException;
 use Jose\Component\Core\Exception\RuntimeException;
 use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
@@ -177,7 +177,7 @@ class JWSBuilder implements JWSBuilderInterface
     public function build(): JWS
     {
         if ($this->payload === null) {
-            throw new MissingPayloadRuntimeException('The payload is not set.');
+            throw new MissingPayloadException('The payload is not set.');
         }
         if (count($this->signatures) === 0) {
             throw new RuntimeException('At least one signature must be set.');
