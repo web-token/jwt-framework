@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Jose\Tests\Bundle\JoseFramework\Functional\Signature;
 
 use Jose\Bundle\JoseFramework\Services\JWSVerifierFactory as JWSVerifierFactoryService;
-use Jose\Component\Signature\JWSVerifier;
+use Jose\Component\Signature\JWSVerifierInterface;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -45,7 +45,7 @@ final class JWSVerifierTest extends WebTestCase
         static::assertTrue($container->has('jose.jws_verifier.loader1'));
 
         $jws = $container->get('jose.jws_verifier.loader1');
-        static::assertInstanceOf(JWSVerifier::class, $jws);
+        static::assertInstanceOf(JWSVerifierInterface::class, $jws);
     }
 
     #[Test]
@@ -57,6 +57,6 @@ final class JWSVerifierTest extends WebTestCase
         static::assertTrue($container->has('jose.jws_verifier.loader2'));
 
         $jws = $container->get('jose.jws_verifier.loader2');
-        static::assertInstanceOf(JWSVerifier::class, $jws);
+        static::assertInstanceOf(JWSVerifierInterface::class, $jws);
     }
 }

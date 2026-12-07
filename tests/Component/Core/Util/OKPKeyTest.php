@@ -16,7 +16,6 @@ use PHPUnit\Framework\TestCase;
 use function extension_loaded;
 use function sprintf;
 use function strlen;
-use const PHP_VERSION_ID;
 
 /**
  * @internal
@@ -24,9 +23,9 @@ use const PHP_VERSION_ID;
 final class OKPKeyTest extends TestCase
 {
     #[Test]
-    public function theOpenSSLBackendNeedsPhp84(): void
+    public function theOpenSSLBackendNeedsTheOpenSSLExtension(): void
     {
-        static::assertSame(PHP_VERSION_ID >= 80400 && extension_loaded('openssl'), OKPKey::supportsOpenSSL());
+        static::assertSame(extension_loaded('openssl'), OKPKey::supportsOpenSSL());
     }
 
     #[Test]

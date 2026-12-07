@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Jose\Component\Checker;
 
 use Jose\Component\Core\Exception\InvalidArgumentException;
-use Jose\Component\Core\Util\InheritanceChecker;
 use function array_key_exists;
 use function count;
 use function get_debug_type;
@@ -17,24 +16,20 @@ use function sprintf;
  * The set of checkers is fixed at construction time: a manager expresses a policy that no consumer is allowed to widen
  * afterwards. It holds one checker per claim, so the rules of a claim belong in a single checker.
  *
- * @final The class will be final in 5.0.0: implement ClaimCheckerManagerInterface and decorate the service instead of
- * extending it.
- *
  * @see \Jose\Tests\Component\Checker\ClaimCheckerManagerTest
  */
-class ClaimCheckerManager implements ClaimCheckerManagerInterface
+final readonly class ClaimCheckerManager implements ClaimCheckerManagerInterface
 {
     /**
      * @var ClaimChecker[]
      */
-    private readonly array $checkers;
+    private array $checkers;
 
     /**
      * @param ClaimChecker[] $checkers
      */
     public function __construct(iterable $checkers)
     {
-        InheritanceChecker::warnIfExtended(static::class, self::class, ClaimCheckerManagerInterface::class);
         $indexedCheckers = [];
         foreach ($checkers as $checker) {
             $claim = $checker->supportedClaim();

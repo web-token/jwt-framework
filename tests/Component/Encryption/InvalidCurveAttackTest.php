@@ -29,7 +29,7 @@ final class InvalidCurveAttackTest extends EncryptionTestCase
             'y' => 'e8lnCO-AlStT-NJVX-crhB7QRYhiix03illJOVAOyck',
             'd' => 'VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw',
         ]);
-        static::assertFalse($jweDecrypter->decryptUsingKey($loaded_compact_json, $privateKey, 0));
+        static::assertFalse($jweDecrypter->decrypt($loaded_compact_json, $privateKey, 0)->isDecrypted());
     }
 
     #[Test]
@@ -49,6 +49,6 @@ final class InvalidCurveAttackTest extends EncryptionTestCase
             'y' => 'e8lnCO-AlStT-NJVX-crhB7QRYhiix03illJOVAOyck',
             'd' => 'VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw',
         ]);
-        static::assertFalse($jweDecrypter->decryptUsingKey($loaded_compact_json, $privateKey, 0));
+        static::assertFalse($jweDecrypter->decrypt($loaded_compact_json, $privateKey, 0)->isDecrypted());
     }
 }

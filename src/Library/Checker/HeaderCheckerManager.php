@@ -7,7 +7,6 @@ namespace Jose\Component\Checker;
 use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\JWT;
 use Jose\Component\Core\Util\HeaderParameterChecker;
-use Jose\Component\Core\Util\InheritanceChecker;
 use function array_key_exists;
 use function count;
 use function get_debug_type;
@@ -24,21 +23,18 @@ use function sprintf;
  * The checkers and the token type supports are fixed at construction time: a manager expresses a policy that no
  * consumer is allowed to widen afterwards. It holds one checker per header parameter, so the rules of a header
  * parameter belong in a single checker.
- *
- * @final The class will be final in 5.0.0: implement HeaderCheckerManagerInterface and decorate the service instead
- * of extending it.
  */
-class HeaderCheckerManager implements HeaderCheckerManagerInterface
+final readonly class HeaderCheckerManager implements HeaderCheckerManagerInterface
 {
     /**
      * @var array<string, HeaderChecker>
      */
-    private readonly array $checkers;
+    private array $checkers;
 
     /**
      * @var TokenTypeSupport[]
      */
-    private readonly array $tokenTypes;
+    private array $tokenTypes;
 
     /**
      * @param HeaderChecker[] $checkers
@@ -46,7 +42,6 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
      */
     public function __construct(iterable $checkers, iterable $tokenTypes)
     {
-        InheritanceChecker::warnIfExtended(static::class, self::class, HeaderCheckerManagerInterface::class);
         $indexedCheckers = [];
         foreach ($checkers as $checker) {
             $headerParameter = $checker->supportedHeader();

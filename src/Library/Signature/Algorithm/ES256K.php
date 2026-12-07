@@ -9,10 +9,9 @@ use Override;
 /**
  * The "ES256K" algorithm of RFC 8812 section 3: ECDSA over the secp256k1 curve with SHA-256.
  *
- * The algorithm lived in the experimental package until 4.3, although RFC 8812 has registered it since 2020. The
- * class is not final because the deprecated Jose\Experimental\Signature\ES256K extends it until 5.0.0.
+ * The algorithm lived in the experimental package until 4.3, although RFC 8812 has registered it since 2020.
  */
-readonly class ES256K extends ECDSA
+final readonly class ES256K extends ECDSA
 {
     #[Override]
     public function name(): string
