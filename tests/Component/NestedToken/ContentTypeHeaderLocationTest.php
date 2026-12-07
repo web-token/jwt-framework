@@ -528,7 +528,7 @@ final class ContentTypeHeaderLocationTest extends TestCase
 
     private static function jweBuilder(): JWEBuilder
     {
-        return new JWEBuilder(new AlgorithmManager([new A128KW(), new A128GCM()]));
+        return new JWEBuilder(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()]));
     }
 
     /**
@@ -543,7 +543,7 @@ final class ContentTypeHeaderLocationTest extends TestCase
                     new JSONFlattenedSerializer(),
                     new JSONGeneralSerializer(),
                 ]),
-                new JWEDecrypter(new AlgorithmManager([new A128KW(), new A128GCM()])),
+                new JWEDecrypter(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()])),
                 null
             ),
             new JWSLoader(

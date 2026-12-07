@@ -79,11 +79,12 @@ final class RSA15ExpectedCekSizeTest extends TestCase
     public function theJweDecrypterProvidesTheExpectedCekSize(): void
     {
         $jwk = $this->createKey();
-        $algorithmManager = new AlgorithmManager([new RSA15(), new A128GCM()]);
-        $token = $this->createToken($algorithmManager, $jwk);
+        $keyEncryptionAlgorithms = new AlgorithmManager([new RSA15()]);
+        $contentEncryptionAlgorithms = new AlgorithmManager([new A128GCM()]);
+        $token = $this->createToken($keyEncryptionAlgorithms, $contentEncryptionAlgorithms, $jwk);
 
         $jwe = (new CompactSerializer())->unserialize($token);
-        $decrypter = new JWEDecrypter($algorithmManager);
+        $decrypter = new JWEDecrypter($keyEncryptionAlgorithms, $contentEncryptionAlgorithms);
 
         $result = $decrypter->decrypt($jwe, $jwk, 0);
         static::assertTrue($result->isDecrypted());
@@ -98,9 +99,12 @@ final class RSA15ExpectedCekSizeTest extends TestCase
         ]);
     }
 
-    private function createToken(AlgorithmManager $algorithmManager, JWK $jwk): string
-    {
-        $jwe = (new JWEBuilder($algorithmManager))
+    private function createToken(
+        AlgorithmManager $keyEncryptionAlgorithms,
+        AlgorithmManager $contentEncryptionAlgorithms,
+        JWK $jwk
+    ): string {
+        $jwe = (new JWEBuilder($keyEncryptionAlgorithms, $contentEncryptionAlgorithms))
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'RSA1_5',

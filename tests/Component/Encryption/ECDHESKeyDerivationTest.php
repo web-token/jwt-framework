@@ -95,11 +95,10 @@ final class ECDHESKeyDerivationTest extends TestCase
     public function aTokenProducedByAnotherImplementationIsDecrypted(string $enc, string $token): void
     {
         $jwe = (new CompactSerializer())->unserialize($token);
-        $decrypter = new JWEDecrypter(new AlgorithmManager([
-            new ECDHES(),
-            new A192CBCHS384(),
-            new A256CBCHS512(),
-        ]), null);
+        $decrypter = new JWEDecrypter(
+            new AlgorithmManager([new ECDHES()]),
+            new AlgorithmManager([new A192CBCHS384(), new A256CBCHS512()])
+        );
 
         static::assertSame($enc, $jwe->getSharedProtectedHeaderParameter('enc'));
         $decryption = $decrypter->decrypt($jwe, new JWK(self::RECIPIENT_KEY), 0);
@@ -126,8 +125,9 @@ final class ECDHESKeyDerivationTest extends TestCase
     #[Test]
     public function theContentCannotBeDecryptedWithAnAllZeroKey(): void
     {
-        $algorithmManager = new AlgorithmManager([new ECDHES(), new A256CBCHS512()]);
-        $jwe = (new JWEBuilder($algorithmManager))
+        $keyEncryptionAlgorithms = new AlgorithmManager([new ECDHES()]);
+        $contentEncryptionAlgorithms = new AlgorithmManager([new A256CBCHS512()]);
+        $jwe = (new JWEBuilder($keyEncryptionAlgorithms, $contentEncryptionAlgorithms))
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',
@@ -146,7 +146,7 @@ final class ECDHESKeyDerivationTest extends TestCase
         static::assertNotSame(self::PAYLOAD, $withZeroKey);
 
         $loaded = (new CompactSerializer())->unserialize((new CompactSerializer())->serialize($jwe, 0));
-        $decryption = (new JWEDecrypter($algorithmManager, null))->decrypt($loaded, new JWK(self::RECIPIENT_KEY), 0);
+        $decryption = (new JWEDecrypter($keyEncryptionAlgorithms, $contentEncryptionAlgorithms))->decrypt($loaded, new JWK(self::RECIPIENT_KEY), 0);
         static::assertTrue($decryption->isDecrypted());
         $loaded = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $loaded->getPayload());
@@ -155,10 +155,10 @@ final class ECDHESKeyDerivationTest extends TestCase
     #[Test]
     public function theBuilderRejectsAnAgreementKeyOfTheWrongLength(): void
     {
-        $builder = new JWEBuilder(new AlgorithmManager([
-            self::keyAgreementReturning(random_bytes(32)),
-            new A256CBCHS512(),
-        ]));
+        $builder = new JWEBuilder(
+            new AlgorithmManager([self::keyAgreementReturning(random_bytes(32))]),
+            new AlgorithmManager([new A256CBCHS512()])
+        );
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid CEK size');
@@ -193,10 +193,10 @@ final class ECDHESKeyDerivationTest extends TestCase
             Base64UrlSafe::encodeUnpadded($ciphertext),
             Base64UrlSafe::encodeUnpadded($tag ?? ''),
         ]));
-        $decrypter = new JWEDecrypter(new AlgorithmManager([
-            self::keyAgreementReturning($cek),
-            new A256CBCHS512(),
-        ]), null);
+        $decrypter = new JWEDecrypter(
+            new AlgorithmManager([self::keyAgreementReturning($cek)]),
+            new AlgorithmManager([new A256CBCHS512()])
+        );
 
         static::assertFalse($decrypter->decrypt($jwe, new JWK(self::RECIPIENT_KEY), 0)->isDecrypted());
     }

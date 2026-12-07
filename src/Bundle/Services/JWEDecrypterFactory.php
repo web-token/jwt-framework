@@ -7,6 +7,7 @@ namespace Jose\Bundle\JoseFramework\Services;
 use Jose\Component\Core\AlgorithmManagerFactory;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\JWEDecrypterInterface;
+use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 final readonly class JWEDecrypterFactory
@@ -24,8 +25,14 @@ final readonly class JWEDecrypterFactory
      */
     public function create(array $encryptionAlgorithms): JWEDecrypterInterface
     {
-        $algorithmManager = $this->algorithmManagerFactory->create($encryptionAlgorithms);
+        $managers = EncryptionAlgorithmManagers::split(
+            $this->algorithmManagerFactory->create($encryptionAlgorithms),
+            JWEDecrypter::class
+        );
 
-        return new EventDispatchingJWEDecrypter(new JWEDecrypter($algorithmManager), $this->eventDispatcher);
+        return new EventDispatchingJWEDecrypter(
+            new JWEDecrypter($managers->keyEncryption, $managers->contentEncryption),
+            $this->eventDispatcher
+        );
     }
 }

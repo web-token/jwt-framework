@@ -308,17 +308,10 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
 
     private static function decrypter(): JWEDecrypter
     {
-        return new JWEDecrypter(new AlgorithmManager([
-            new Dir(),
-            new A128KW(),
-            new PBES2HS256A128KW(),
-            new ECDHES(),
-            new ECDHESA128KW(),
-            new ECDHSSA128KW(),
-            new A128GCM(),
-            new A256GCM(),
-            new A128CBCHS256(),
-        ]));
+        return new JWEDecrypter(
+            new AlgorithmManager([new Dir(), new A128KW(), new PBES2HS256A128KW(), new ECDHES(), new ECDHESA128KW(), new ECDHSSA128KW()]),
+            new AlgorithmManager([new A128GCM(), new A256GCM(), new A128CBCHS256()])
+        );
     }
 
     /**

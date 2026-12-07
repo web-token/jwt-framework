@@ -153,7 +153,7 @@ final class JoseExceptionTest extends TestCase
     public function aMissingPayloadIsReportedTheSameWayByBothBuilders(): void
     {
         $fromJws = self::capture(static fn () => (new JWSBuilder(new AlgorithmManager([])))->build());
-        $fromJwe = self::capture(static fn () => (new JWEBuilder(new AlgorithmManager([])))->build());
+        $fromJwe = self::capture(static fn () => (new JWEBuilder(new AlgorithmManager([]), new AlgorithmManager([])))->build());
 
         static::assertInstanceOf(MissingPayloadException::class, $fromJws);
         static::assertInstanceOf(MissingPayloadException::class, $fromJwe);
