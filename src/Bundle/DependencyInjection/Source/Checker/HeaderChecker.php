@@ -6,7 +6,7 @@ namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Checker;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
-use Jose\Bundle\JoseFramework\Services\HeaderCheckerManager;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingHeaderCheckerManager;
 use Jose\Bundle\JoseFramework\Services\HeaderCheckerManagerFactory;
 use Jose\Component\Checker\HeaderCheckerManagerInterface;
 use Jose\Component\Checker\TypeChecker;
@@ -44,7 +44,7 @@ final readonly class HeaderChecker implements Source
             if (is_array($types) && count($types) !== 0) {
                 $aliases[] = $this->registerTypeChecker(sprintf('typ.%s', $name), array_values($types), $container);
             }
-            $definition = new Definition(HeaderCheckerManager::class);
+            $definition = new Definition(EventDispatchingHeaderCheckerManager::class);
             $definition
                 ->setFactory([new Reference(HeaderCheckerManagerFactory::class), 'create'])
                 ->setArguments([$aliases])
@@ -54,11 +54,6 @@ final readonly class HeaderChecker implements Source
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
-                $service_id,
-                HeaderCheckerManager::class,
-                $name . 'HeaderCheckerManager'
-            );
             $container->registerAliasForArgument(
                 $service_id,
                 HeaderCheckerManagerInterface::class,

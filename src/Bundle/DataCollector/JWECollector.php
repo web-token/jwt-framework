@@ -8,9 +8,9 @@ use Jose\Bundle\JoseFramework\Event\JWEBuiltFailureEvent;
 use Jose\Bundle\JoseFramework\Event\JWEBuiltSuccessEvent;
 use Jose\Bundle\JoseFramework\Event\JWEDecryptionFailureEvent;
 use Jose\Bundle\JoseFramework\Event\JWEDecryptionSuccessEvent;
-use Jose\Component\Encryption\JWEBuilder;
-use Jose\Component\Encryption\JWEDecrypter;
-use Jose\Component\Encryption\JWELoader;
+use Jose\Component\Encryption\JWEBuilderInterface;
+use Jose\Component\Encryption\JWEDecrypterInterface;
+use Jose\Component\Encryption\JWELoaderInterface;
 use Jose\Component\Encryption\Serializer\JWESerializerManagerFactory;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -43,17 +43,17 @@ final class JWECollector implements Collector, EventSubscriberInterface
     private array $jweBuiltFailures = [];
 
     /**
-     * @var array<JWEBuilder>
+     * @var array<JWEBuilderInterface>
      */
     private array $jweBuilders = [];
 
     /**
-     * @var array<JWEDecrypter>
+     * @var array<JWEDecrypterInterface>
      */
     private array $jweDecrypters = [];
 
     /**
-     * @var array<JWELoader>
+     * @var array<JWELoaderInterface>
      */
     private array $jweLoaders = [];
 
@@ -75,17 +75,17 @@ final class JWECollector implements Collector, EventSubscriberInterface
         $this->collectEvents($data);
     }
 
-    public function addJWEBuilder(string $id, JWEBuilder $jweBuilder): void
+    public function addJWEBuilder(string $id, JWEBuilderInterface $jweBuilder): void
     {
         $this->jweBuilders[$id] = $jweBuilder;
     }
 
-    public function addJWEDecrypter(string $id, JWEDecrypter $jweDecrypter): void
+    public function addJWEDecrypter(string $id, JWEDecrypterInterface $jweDecrypter): void
     {
         $this->jweDecrypters[$id] = $jweDecrypter;
     }
 
-    public function addJWELoader(string $id, JWELoader $jweLoader): void
+    public function addJWELoader(string $id, JWELoaderInterface $jweLoader): void
     {
         $this->jweLoaders[$id] = $jweLoader;
     }

@@ -257,41 +257,6 @@ class JWEBuilder implements JWEBuilderInterface
     }
 
     /**
-     * Returns the recipients in the array shape the builder used before 4.3.0.
-     *
-     * The key encryption algorithm is only present when the headers of the recipient carry a supported "alg"
-     * parameter. It was always present before 4.3.0, where a recipient without a resolvable algorithm was
-     * rejected by addRecipient() instead of build().
-     *
-     * @internal
-     * @return array<array{
-     *     key: JWK,
-     *     header: array<string, mixed>,
-     *     key_encryption_algorithm?: KeyEncryptionAlgorithm
-     * }>
-     */
-    protected function getRecipientsAsArray(): array
-    {
-        $recipients = [];
-        foreach ($this->recipients as $recipient) {
-            $entry = [
-                'key' => $recipient->key,
-                'header' => $recipient->header,
-            ];
-            $alg = $this->getCompleteHeader($recipient)['alg'] ?? null;
-            if (is_string($alg) && $this->keyEncryptionAlgorithmManager->has($alg)) {
-                $algorithm = $this->keyEncryptionAlgorithmManager->get($alg);
-                if ($algorithm instanceof KeyEncryptionAlgorithm) {
-                    $entry['key_encryption_algorithm'] = $algorithm;
-                }
-            }
-            $recipients[] = $entry;
-        }
-
-        return $recipients;
-    }
-
-    /**
      * Returns the header of a recipient merged with the shared headers.
      *
      * @return array<string, mixed>
