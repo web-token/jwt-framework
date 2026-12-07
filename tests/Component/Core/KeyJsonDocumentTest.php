@@ -20,18 +20,14 @@ use const E_USER_DEPRECATED;
 use const JSON_ERROR_SYNTAX;
 
 /**
- * JWK::createFromJson() and JWKSet::createFromJson() bound the values of the document they decode as
- * JsonConverter::decode() does. They keep the JsonException of json_decode(), without the key in its trace.
+ * JWK::createFromJson() and JWKSet::createFromJson() refuse a document of more than 4096 values unless their second
+ * argument is true. They keep the JsonException of json_decode(), without the key in its trace.
  *
  * @internal
  */
 final class KeyJsonDocumentTest extends TestCase
 {
     use ExceptionTraceArgumentsTrait;
-
-    private const DEPRECATION = 'Since web-token/jwt-framework 4.3.0: Decoding a JSON document of more than 4096 values is deprecated and "%s()" will refuse it by default in 5.0.0. Pass true as the second argument to keep decoding it, or false to refuse it now.';
-
-    private const INVALID_ARGUMENT = 'The second argument of "%s()" must be a boolean: true decodes a document of any number of values, false refuses one of more than 4096.';
 
     private const REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
 
@@ -66,18 +62,13 @@ final class KeyJsonDocumentTest extends TestCase
             }
         });
 
-        $method = $class . '::createFromJson';
-        static::assertSame($outcome === 'deprecated' ? [sprintf(self::DEPRECATION, $method)] : [], $deprecations);
+        static::assertSame([], $deprecations);
         match ($outcome) {
-            'created', 'deprecated' => static::assertInstanceOf($class, $created),
+            'created' => static::assertInstanceOf($class, $created),
             'refused' => static::assertSame([JsonBoundExceededException::class, self::REFUSED], [
                 $exception::class,
                 $exception->getMessage(),
             ]),
-            'invalid argument' => static::assertSame(
-                [InvalidArgumentException::class, sprintf(self::INVALID_ARGUMENT, $method)],
-                [$exception::class, $exception->getMessage()]
-            ),
         };
     }
 
@@ -146,17 +137,14 @@ final class KeyJsonDocumentTest extends TestCase
         foreach ([JWK::class, JWKSet::class] as $class) {
             foreach ([
                 'without a second argument' => [],
-                'null' => [null],
                 'true' => [true],
                 'false' => [false],
             ] as $name => $arguments) {
                 yield sprintf('%s, %s, 4096 values', $class, $name) => [$class, $arguments, 4096, 'created'];
             }
-            yield sprintf('%s, without a second argument, 4097 values', $class) => [$class, [], 4097, 'deprecated'];
-            yield sprintf('%s, null, 4097 values', $class) => [$class, [null], 4097, 'deprecated'];
+            yield sprintf('%s, without a second argument, 4097 values', $class) => [$class, [], 4097, 'refused'];
             yield sprintf('%s, true, 4097 values', $class) => [$class, [true], 4097, 'created'];
             yield sprintf('%s, false, 4097 values', $class) => [$class, [false], 4097, 'refused'];
-            yield sprintf('%s, a string, 4096 values', $class) => [$class, ['true'], 4096, 'invalid argument'];
         }
     }
 
