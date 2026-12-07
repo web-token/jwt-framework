@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Component\Signature;
 
+use Jose\Component\Checker\TokenHeaders;
 use Jose\Component\Checker\TokenTypeSupport;
 use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\JWT;
@@ -17,23 +18,18 @@ final class JWSTokenSupport implements TokenTypeSupport
         return $jwt instanceof JWS;
     }
 
-    /**
-     * @param array<string, mixed> $protectedHeader
-     * @param array<string, mixed> $unprotectedHeader
-     */
     #[Override]
-    public function retrieveTokenHeaders(JWT $jwt, int $index, array &$protectedHeader, array &$unprotectedHeader): void
+    public function retrieveTokenHeaders(JWT $jwt, int $index): TokenHeaders
     {
         if (! $jwt instanceof JWS) {
-            return;
+            return new TokenHeaders();
         }
 
         if ($index > $jwt->countSignatures()) {
             throw new InvalidArgumentException('Unknown signature index.');
         }
-        $protectedHeader = $jwt->getSignature($index)
-            ->getProtectedHeader();
-        $unprotectedHeader = $jwt->getSignature($index)
-            ->getHeader();
+        $signature = $jwt->getSignature($index);
+
+        return new TokenHeaders($signature->getProtectedHeader(), $signature->getHeader());
     }
 }

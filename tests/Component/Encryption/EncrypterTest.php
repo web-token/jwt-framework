@@ -43,7 +43,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('RSA-OAEP-256', $loaded->getSharedProtectedHeaderParameter('alg'));
         static::assertSame('A256CBC-HS512', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertSame('FOO', $loaded->getPayload());
     }
@@ -95,7 +97,9 @@ final class EncrypterTest extends EncryptionTestCase
             ->unserialize($token);
 
         static::assertSame('text/plain', $loaded->getSharedHeaderParameter('cty'));
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('FOO', $loaded->getPayload());
     }
 
@@ -175,7 +179,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('A256CBC-HS512', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertSame('FOO', $loaded->getPayload());
     }
@@ -215,7 +221,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('ploc', $loaded->getRecipient(0)->getHeaderParameter('plic'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertSame('FOO', $loaded->getPayload());
     }
@@ -247,7 +255,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('A256CBC-HS512', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertEqualsCanonicalizing(
             $this->getKeyToEncrypt(),
@@ -423,7 +433,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('A128CBC-HS256', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getSymmetricKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertEqualsCanonicalizing(
             $this->getKeyToEncrypt(),
@@ -462,7 +474,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('A192CBC-HS384', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertSame($payload, $loaded->getPayload());
     }
@@ -494,7 +508,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('A256CBC-HS512', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertIsString($loaded->getPayload());
         static::assertSame('Live long and Prosper.', $loaded->getPayload());
@@ -528,7 +544,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('A256GCM', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertIsString($loaded->getPayload());
         static::assertSame('Live long and Prosper.', $loaded->getPayload());
@@ -570,7 +588,9 @@ final class EncrypterTest extends EncryptionTestCase
         static::assertSame('RSA-OAEP-256', $loaded->getRecipient(1)->getHeaderParameter('alg'));
         static::assertNull($loaded->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
 
         static::assertIsString($loaded->getPayload());
         static::assertSame('Live long and Prosper.', $loaded->getPayload());

@@ -44,6 +44,7 @@ use Jose\Component\Signature\Serializer\JWSSerializerManagerFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Throwable;
 use function sprintf;
 use const E_USER_DEPRECATED;
@@ -52,10 +53,10 @@ use const E_USER_DEPRECATED;
  * A JWE carries a nested token when its "cty" header parameter is "JWT". The authentication tag covers the protected
  * header only: a "cty" in the shared unprotected header or in a recipient header of a JSON serialization can be added
  * to a token without any key. The third argument of the loader sets what happens to such a token: true loads it, false
- * refuses it. Without that argument, or with null, the token loads with a deprecation, as 5.0.0 refuses it by default.
+ * refuses it before its payload is read. Without that argument, the token is refused.
  *
  * Each policy is written as the list of the arguments passed after the two loaders, so that passing no third argument
- * at all is tested as well as passing null.
+ * at all is tested as well as passing false.
  *
  * @internal
  */
@@ -71,12 +72,10 @@ final class ContentTypeHeaderLocationTest extends TestCase
 
     private const OTHER_SIGNATURE_KEY = 'the HS256 key of someone else entirely';
 
-    private const DEPRECATION = 'Since web-token/jwt-library 4.3.0: Loading a nested token whose "cty" header parameter is not in the protected header is deprecated and "%s" will refuse such a token by default in 5.0.0, as the unprotected headers of a JWE are not authenticated. Have the issuer set "cty" in the protected header, or pass true as the third argument of the constructor to keep loading these tokens, or false to refuse them. With the bundle, set the "allow_unprotected_content_type" option of the nested token loader.';
-
     private const REFUSAL = 'The "cty" header parameter must be in the protected header.';
 
     /**
-     * @param list<bool|null> $policy
+     * @param list<bool> $policy
      */
     #[Test]
     #[DataProvider('protectedContentTypesAndPolicies')]
@@ -90,7 +89,7 @@ final class ContentTypeHeaderLocationTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, list<bool|null>}>
+     * @return iterable<string, array{string, list<bool>}>
      */
     public static function protectedContentTypesAndPolicies(): iterable
     {
@@ -98,34 +97,6 @@ final class ContentTypeHeaderLocationTest extends TestCase
             foreach (self::policies() as $policyName => $policy) {
                 yield sprintf('%s, %s', $name, $policyName) => [$token, $policy];
             }
-        }
-    }
-
-    /**
-     * Without the third argument, or with null, a "cty" outside the protected header still marks a nested token: the
-     * token loads as before, with a deprecation.
-     *
-     * @param list<bool|null> $policy
-     */
-    #[Test]
-    #[DataProvider('unprotectedContentTypesAndDefaultPolicies')]
-    public function aTokenMarkedOutsideTheProtectedHeaderIsDeprecatedByDefault(string $token, array $policy): void
-    {
-        $deprecations = $this->collectDeprecations(static function () use ($token, $policy): void {
-            static::assertSame(self::CLAIMS, self::load($token, $policy)->getPayload());
-        });
-
-        static::assertSame([sprintf(self::DEPRECATION, NestedTokenLoader::class)], $deprecations);
-    }
-
-    /**
-     * @return iterable<string, array{string, list<bool|null>}>
-     */
-    public static function unprotectedContentTypesAndDefaultPolicies(): iterable
-    {
-        foreach (self::unprotectedContentTypes() as $name => $token) {
-            yield sprintf('%s, no argument', $name) => [$token, []];
-            yield sprintf('%s, null', $name) => [$token, [null]];
         }
     }
 
@@ -141,15 +112,17 @@ final class ContentTypeHeaderLocationTest extends TestCase
     }
 
     /**
-     * The token is refused before its payload is read.
+     * Without the third argument, or with false, the token is refused before its payload is read.
+     *
+     * @param list<bool> $policy
      */
     #[Test]
-    #[DataProvider('unprotectedContentTypesAlone')]
-    public function aTokenMarkedOutsideTheProtectedHeaderIsRefusedWhenNotAllowed(string $token): void
+    #[DataProvider('unprotectedContentTypesAndRefusingPolicies')]
+    public function aTokenMarkedOutsideTheProtectedHeaderIsRefusedUnlessAllowed(string $token, array $policy): void
     {
         $error = null;
-        $deprecations = $this->collectDeprecations(function () use ($token, &$error): void {
-            $error = $this->loadingError($token, [false]);
+        $deprecations = $this->collectDeprecations(function () use ($token, $policy, &$error): void {
+            $error = $this->loadingError($token, $policy);
         });
 
         static::assertInstanceOf(Throwable::class, $error);
@@ -158,6 +131,17 @@ final class ContentTypeHeaderLocationTest extends TestCase
             [$error::class, $error->getMessage()]
         );
         static::assertSame([], $deprecations);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<bool>}>
+     */
+    public static function unprotectedContentTypesAndRefusingPolicies(): iterable
+    {
+        foreach (self::unprotectedContentTypes() as $name => $token) {
+            yield sprintf('%s, no argument', $name) => [$token, []];
+            yield sprintf('%s, false', $name) => [$token, [false]];
+        }
     }
 
     /**
@@ -172,22 +156,21 @@ final class ContentTypeHeaderLocationTest extends TestCase
 
     /**
      * The issuer did not mark the token as a nested token, and the token is refused. The "unprotected" member is not
-     * covered by the authentication tag: adding one takes no key, and the token then loads.
+     * covered by the authentication tag: adding one takes no key, and the token is still refused.
      */
     #[Test]
-    public function aContentTypeAddedToAnIssuedTokenIsDeprecated(): void
+    public function aContentTypeAddedToAnIssuedTokenIsRefusedByDefault(): void
     {
         $issued = self::encrypt(new JSONFlattenedSerializer());
         $tampered = self::addUnprotectedContentType($issued);
 
-        $error = $this->loadingError($issued, []);
-        $deprecations = $this->collectDeprecations(static function () use ($tampered): void {
-            static::assertSame(self::CLAIMS, self::load($tampered, [])->getPayload());
-        });
+        $issuedError = $this->loadingError($issued, []);
+        $tamperedError = $this->loadingError($tampered, []);
 
-        static::assertInstanceOf(InvalidArgumentException::class, $error);
-        static::assertSame('The token is not a nested token.', $error->getMessage());
-        static::assertSame([sprintf(self::DEPRECATION, NestedTokenLoader::class)], $deprecations);
+        static::assertInstanceOf(InvalidArgumentException::class, $issuedError);
+        static::assertSame('The token is not a nested token.', $issuedError->getMessage());
+        static::assertInstanceOf(InvalidHeaderParameterException::class, $tamperedError);
+        static::assertSame(self::REFUSAL, $tamperedError->getMessage());
     }
 
     #[Test]
@@ -203,7 +186,7 @@ final class ContentTypeHeaderLocationTest extends TestCase
 
     /**
      * @param class-string<Throwable> $exception
-     * @param list<bool|null> $policy
+     * @param list<bool> $policy
      */
     #[Test]
     #[DataProvider('refusedTokensAndPolicies')]
@@ -225,9 +208,9 @@ final class ContentTypeHeaderLocationTest extends TestCase
 
     /**
      * A token refused today is refused with the same exception whatever the policy, except a token marked outside the
-     * protected header around a JWS that does not verify: false refuses it before the JWS is verified.
+     * protected header around a JWS that does not verify: unless allowed, it is refused before the JWS is verified.
      *
-     * @return iterable<string, array{string, class-string<Throwable>, string, list<bool|null>}>
+     * @return iterable<string, array{string, class-string<Throwable>, string, list<bool>}>
      */
     public static function refusedTokensAndPolicies(): iterable
     {
@@ -240,39 +223,44 @@ final class ContentTypeHeaderLocationTest extends TestCase
             'cty' => 'JWT',
         ], [], self::OTHER_SIGNATURE_KEY);
         foreach (self::policies() as $policyName => $policy) {
-            yield sprintf('an unprotected "cty" around a JWS that does not verify, %s', $policyName) => $policy === [false]
-                ? [$unverified, InvalidHeaderParameterException::class, self::REFUSAL, $policy]
-                : [$unverified, InvalidTokenException::class, 'Unable to load and verify the token.', $policy];
+            yield sprintf('an unprotected "cty" around a JWS that does not verify, %s', $policyName) => $policy === [true]
+                ? [$unverified, InvalidTokenException::class, 'Unable to load and verify the token.', $policy]
+                : [$unverified, InvalidHeaderParameterException::class, self::REFUSAL, $policy];
         }
     }
 
+    /**
+     * The policy is a declared boolean argument of the loader and of the factory, false when it is not given.
+     *
+     * @param class-string $class
+     */
     #[Test]
-    #[DataProvider('invalidPolicies')]
-    public function aPolicyThatIsNotABooleanIsRejected(mixed $policy): void
+    #[DataProvider('declaredPolicies')]
+    public function thePolicyIsADeclaredBooleanThatDefaultsToFalse(string $class, string $method, int $position): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'The policy for a "cty" header parameter outside the protected header must be a boolean: true accepts it, false refuses it.'
-        );
+        $parameters = (new ReflectionMethod($class, $method))->getParameters();
 
-        self::loader([$policy]);
+        static::assertArrayHasKey($position, $parameters);
+        $parameter = $parameters[$position];
+        static::assertSame('allowUnprotectedContentType', $parameter->getName());
+        static::assertSame('bool', (string) $parameter->getType());
+        static::assertTrue($parameter->isDefaultValueAvailable());
+        static::assertFalse($parameter->getDefaultValue());
     }
 
     /**
-     * @return iterable<string, array{mixed}>
+     * @return iterable<string, array{class-string, string, int}>
      */
-    public static function invalidPolicies(): iterable
+    public static function declaredPolicies(): iterable
     {
-        yield 'string' => ['false'];
-        yield 'zero' => [0];
-        yield 'one' => [1];
-        yield 'array' => [[]];
+        yield 'loader' => [NestedTokenLoader::class, '__construct', 2];
+        yield 'factory' => [NestedTokenLoaderFactory::class, 'create', 6];
     }
 
     /**
      * The seventh argument of the factory is passed to the loader it creates.
      *
-     * @param list<bool|null> $policy
+     * @param list<bool> $policy
      * @param list<string> $expectedDeprecations
      */
     #[Test]
@@ -304,25 +292,22 @@ final class ContentTypeHeaderLocationTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{list<bool|null>, list<string>, string|null}>
+     * @return iterable<string, array{list<bool>, list<string>, string|null}>
      */
     public static function factoryPolicies(): iterable
     {
-        $deprecation = sprintf(self::DEPRECATION, NestedTokenLoader::class);
-        yield 'no argument' => [[], [$deprecation], null];
-        yield 'null' => [[null], [$deprecation], null];
+        yield 'no argument' => [[], [], self::REFUSAL];
         yield 'true' => [[true], [], null];
         yield 'false' => [[false], [], self::REFUSAL];
     }
 
     /**
-     * @return array<string, list<bool|null>>
+     * @return array<string, list<bool>>
      */
     private static function policies(): array
     {
         return [
             'no argument' => [],
-            'null' => [null],
             'true' => [true],
             'false' => [false],
         ];
@@ -543,7 +528,7 @@ final class ContentTypeHeaderLocationTest extends TestCase
 
     private static function jweBuilder(): JWEBuilder
     {
-        return new JWEBuilder(new AlgorithmManager([new A128KW(), new A128GCM()]));
+        return new JWEBuilder(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()]));
     }
 
     /**
@@ -558,7 +543,7 @@ final class ContentTypeHeaderLocationTest extends TestCase
                     new JSONFlattenedSerializer(),
                     new JSONGeneralSerializer(),
                 ]),
-                new JWEDecrypter(new AlgorithmManager([new A128KW(), new A128GCM()])),
+                new JWEDecrypter(new AlgorithmManager([new A128KW()]), new AlgorithmManager([new A128GCM()])),
                 null
             ),
             new JWSLoader(

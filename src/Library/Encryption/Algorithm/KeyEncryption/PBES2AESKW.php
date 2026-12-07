@@ -48,10 +48,9 @@ abstract readonly class PBES2AESKW implements KeyWrapping
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     #[Override]
-    public function wrapKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string
+    public function wrapKey(JWK $key, string $cek, array $completeHeader): WrappedKey
     {
         $password = $this->getKey($key);
         $this->checkHeaderAlgorithm($completeHeader);
@@ -59,10 +58,6 @@ abstract readonly class PBES2AESKW implements KeyWrapping
         $hash_algorithm = $this->getHashAlgorithm();
         $key_size = $this->getKeySize();
         $salt = random_bytes($this->salt_size);
-
-        // We set header parameters
-        $additionalHeader['p2s'] = Base64UrlSafe::encodeUnpadded($salt);
-        $additionalHeader['p2c'] = $this->nb_count;
 
         $derived_key = hash_pbkdf2(
             $hash_algorithm,
@@ -73,15 +68,22 @@ abstract readonly class PBES2AESKW implements KeyWrapping
             true
         );
 
-        return $wrapper::wrap($derived_key, $cek);
+        return new WrappedKey($wrapper::wrap($derived_key, $cek), [
+            'p2s' => Base64UrlSafe::encodeUnpadded($salt),
+            'p2c' => $this->nb_count,
+        ]);
     }
 
     /**
      * @param array<string, mixed> $completeHeader
      */
     #[Override]
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string
-    {
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string {
         $password = $this->getKey($key);
         $this->checkHeaderAlgorithm($completeHeader);
         $this->checkHeaderAdditionalParameters($completeHeader);

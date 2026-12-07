@@ -10,8 +10,7 @@ use Jose\Component\Core\JWT;
  * Checks the header parameters of a token.
  *
  * The interface is implemented by HeaderCheckerManager and by every object that decorates it. Decoration is the
- * supported way of plugging behaviour into the manager: HeaderCheckerManager is annotated as final and will be final
- * in 5.0.0.
+ * supported way of plugging behaviour into the manager: HeaderCheckerManager is final.
  */
 interface HeaderCheckerManagerInterface
 {

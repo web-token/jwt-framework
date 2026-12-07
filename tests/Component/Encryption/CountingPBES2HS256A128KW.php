@@ -31,11 +31,15 @@ final readonly class CountingPBES2HS256A128KW extends PBES2AESKW
         return 'PBES2-HS256+A128KW';
     }
 
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string
-    {
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string {
         $this->calls->append(true);
 
-        return parent::unwrapKey($key, $encrypted_cek, $completeHeader);
+        return parent::unwrapKey($key, $encrypted_cek, $completeHeader, $encryptionKeyLength);
     }
 
     protected function getWrapper(): Wrapper

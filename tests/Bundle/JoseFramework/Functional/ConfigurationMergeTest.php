@@ -8,7 +8,7 @@ use Jose\Bundle\JoseFramework\DependencyInjection\JoseFrameworkExtension;
 use Jose\Bundle\JoseFramework\Helper\ConfigurationHelper;
 use Jose\Bundle\JoseFramework\JoseFrameworkBundle;
 use Jose\Component\Checker\AudienceChecker;
-use Jose\Component\Checker\ClaimCheckerManager;
+use Jose\Component\Checker\ClaimCheckerManagerInterface;
 use Jose\Component\Checker\InvalidClaimException;
 use Jose\Tests\Component\Checker\Stub\MockClock;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -421,7 +421,7 @@ final class ConfigurationMergeTest extends TestCase
             ]);
         $container->compile(true);
         $manager = $container->get('jose.claim_checker.api');
-        static::assertInstanceOf(ClaimCheckerManager::class, $manager);
+        static::assertInstanceOf(ClaimCheckerManagerInterface::class, $manager);
 
         $this->expectException(InvalidClaimException::class);
         $this->expectExceptionMessage('The token expired.');

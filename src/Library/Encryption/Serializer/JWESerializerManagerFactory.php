@@ -6,7 +6,6 @@ namespace Jose\Component\Encryption\Serializer;
 
 use Jose\Component\Core\Exception\UnsupportedSerializerException;
 use Jose\Component\Core\Util\AliasedRegistry;
-use function trigger_deprecation;
 
 final class JWESerializerManagerFactory
 {
@@ -25,25 +24,6 @@ final class JWESerializerManagerFactory
         return new JWESerializerManager(
             $this->select($names, 'JWE serializer', UnsupportedSerializerException::class)
         );
-    }
-
-    /**
-     * Returns the serializer names supported by this factory.
-     *
-     * @deprecated since 4.3.0, will be removed in 5.0.0. Please use "aliases()" instead.
-     *
-     * @return string[]
-     */
-    public function names(): array
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::names()" is deprecated and will be removed in 5.0.0. Please use "aliases()" instead.',
-            self::class
-        );
-
-        return $this->aliases();
     }
 
     /**

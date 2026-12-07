@@ -292,6 +292,52 @@ final class JWKSetTest extends TestCase
         static::assertFalse($jwkset->has('k1'));
     }
 
+    /**
+     * The key set is readonly: with() and without() return a new key set in which the other keys keep their index.
+     */
+    #[Test]
+    public function addingAndRemovingAKeyKeepsTheIndexOfTheOtherKeys(): void
+    {
+        $first = new JWK([
+            'kty' => 'oct',
+            'k' => 'AAAA',
+        ]);
+        $second = new JWK([
+            'kty' => 'oct',
+            'k' => 'BBBB',
+        ]);
+        $identified = new JWK([
+            'kty' => 'oct',
+            'kid' => 5,
+            'k' => 'CCCC',
+        ]);
+        $added = new JWK([
+            'kty' => 'oct',
+            'k' => 'DDDD',
+        ]);
+        $jwkset = new JWKSet([$first, $second, $identified]);
+
+        $without = $jwkset->without(0);
+        $with = $without->with($added);
+
+        static::assertSame([
+            0 => $first,
+            1 => $second,
+            5 => $identified,
+        ], $jwkset->all());
+        static::assertSame([
+            1 => $second,
+            5 => $identified,
+        ], $without->all());
+        static::assertSame([
+            1 => $second,
+            5 => $identified,
+            6 => $added,
+        ], $with->all());
+        static::assertSame($second, $with->get(1));
+        static::assertFalse($with->has(0));
+    }
+
     #[Test]
     public function aKeySharingTheKidOfAnUnusableKeyCanStillBeSelected(): void
     {

@@ -12,6 +12,7 @@ use Jose\Component\Encryption\Algorithm\ContentEncryption\A192CBCHS384;
 use Jose\Component\Encryption\Algorithm\ContentEncryption\A256CBCHS512;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\ECDHES;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyAgreement;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\Serializer\CompactSerializer;
@@ -56,14 +57,13 @@ final class ECDHESKeyDerivationTest extends TestCase
         int $size,
         string $expectedKey
     ): void {
-        $additionalHeaderValues = [];
         $key = (new ECDHES())->getAgreementKey($size, $enc, new JWK(self::RECIPIENT_KEY), null, [
             'alg' => 'ECDH-ES',
             'enc' => $enc,
             'apu' => 'QWxpY2U',
             'apv' => 'Qm9i',
             'epk' => self::EPHEMERAL_PUBLIC_KEY,
-        ], $additionalHeaderValues);
+        ])->getKey();
 
         static::assertSame($expectedKey, Base64UrlSafe::encodeUnpadded($key));
     }
@@ -95,14 +95,15 @@ final class ECDHESKeyDerivationTest extends TestCase
     public function aTokenProducedByAnotherImplementationIsDecrypted(string $enc, string $token): void
     {
         $jwe = (new CompactSerializer())->unserialize($token);
-        $decrypter = new JWEDecrypter(new AlgorithmManager([
-            new ECDHES(),
-            new A192CBCHS384(),
-            new A256CBCHS512(),
-        ]), null);
+        $decrypter = new JWEDecrypter(
+            new AlgorithmManager([new ECDHES()]),
+            new AlgorithmManager([new A192CBCHS384(), new A256CBCHS512()])
+        );
 
         static::assertSame($enc, $jwe->getSharedProtectedHeaderParameter('enc'));
-        static::assertTrue($decrypter->decryptUsingKey($jwe, new JWK(self::RECIPIENT_KEY), 0));
+        $decryption = $decrypter->decrypt($jwe, new JWK(self::RECIPIENT_KEY), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $jwe->getPayload());
     }
 
@@ -124,9 +125,9 @@ final class ECDHESKeyDerivationTest extends TestCase
     #[Test]
     public function theContentCannotBeDecryptedWithAnAllZeroKey(): void
     {
-        $algorithmManager = new AlgorithmManager([new ECDHES(), new A256CBCHS512()]);
-        $jwe = (new JWEBuilder($algorithmManager))
-            ->create()
+        $keyEncryptionAlgorithms = new AlgorithmManager([new ECDHES()]);
+        $contentEncryptionAlgorithms = new AlgorithmManager([new A256CBCHS512()]);
+        $jwe = (new JWEBuilder($keyEncryptionAlgorithms, $contentEncryptionAlgorithms))
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',
@@ -140,30 +141,29 @@ final class ECDHESKeyDerivationTest extends TestCase
             'aes-256-cbc',
             str_repeat("\0", 32),
             OPENSSL_RAW_DATA,
-            $jwe->getIV() ?? ''
+            $jwe->getIV()
         );
         static::assertNotSame(self::PAYLOAD, $withZeroKey);
 
         $loaded = (new CompactSerializer())->unserialize((new CompactSerializer())->serialize($jwe, 0));
-        static::assertTrue(
-            (new JWEDecrypter($algorithmManager, null))->decryptUsingKey($loaded, new JWK(self::RECIPIENT_KEY), 0)
-        );
+        $decryption = (new JWEDecrypter($keyEncryptionAlgorithms, $contentEncryptionAlgorithms))->decrypt($loaded, new JWK(self::RECIPIENT_KEY), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $loaded->getPayload());
     }
 
     #[Test]
     public function theBuilderRejectsAnAgreementKeyOfTheWrongLength(): void
     {
-        $builder = new JWEBuilder(new AlgorithmManager([
-            self::keyAgreementReturning(random_bytes(32)),
-            new A256CBCHS512(),
-        ]));
+        $builder = new JWEBuilder(
+            new AlgorithmManager([self::keyAgreementReturning(random_bytes(32))]),
+            new AlgorithmManager([new A256CBCHS512()])
+        );
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid CEK size');
 
         $builder
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',
@@ -182,9 +182,10 @@ final class ECDHESKeyDerivationTest extends TestCase
     {
         $cek = random_bytes(32);
         $iv = random_bytes(16);
-        $tag = null;
         $encodedHeader = Base64UrlSafe::encodeUnpadded('{"alg":"ECDH-ES","enc":"A256CBC-HS512"}');
-        $ciphertext = (new A256CBCHS512())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader, $tag);
+        $encryptedContent = (new A256CBCHS512())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         $jwe = (new CompactSerializer())->unserialize(implode('.', [
             $encodedHeader,
             '',
@@ -192,12 +193,12 @@ final class ECDHESKeyDerivationTest extends TestCase
             Base64UrlSafe::encodeUnpadded($ciphertext),
             Base64UrlSafe::encodeUnpadded($tag ?? ''),
         ]));
-        $decrypter = new JWEDecrypter(new AlgorithmManager([
-            self::keyAgreementReturning($cek),
-            new A256CBCHS512(),
-        ]), null);
+        $decrypter = new JWEDecrypter(
+            new AlgorithmManager([self::keyAgreementReturning($cek)]),
+            new AlgorithmManager([new A256CBCHS512()])
+        );
 
-        static::assertFalse($decrypter->decryptUsingKey($jwe, new JWK(self::RECIPIENT_KEY), 0));
+        static::assertFalse($decrypter->decrypt($jwe, new JWK(self::RECIPIENT_KEY), 0)->isDecrypted());
     }
 
     private static function keyAgreementReturning(string $key): KeyAgreement
@@ -228,10 +229,9 @@ final class ECDHESKeyDerivationTest extends TestCase
                 string $algorithm,
                 JWK $recipientKey,
                 ?JWK $senderKey,
-                array $completeHeader = [],
-                array &$additionalHeaderValues = []
-            ): string {
-                return $this->key;
+                array $completeHeader = []
+            ): WrappedKey {
+                return new WrappedKey($this->key);
             }
         };
     }

@@ -46,7 +46,6 @@ final class JsonValueBoundTest extends SignatureTestCase
         $members = array_fill_keys(range(0, (BoundedJsonDecoder::MAX_VALUES - 1) * 131072, 131072), 0);
         $jws = $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload('{}')
             ->addSignature($key, [
                 'alg' => 'HS256',
@@ -144,7 +143,6 @@ final class JsonValueBoundTest extends SignatureTestCase
         $members = array_fill_keys(range(0, 99 * 131072, 131072), 0);
         $builder = $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload('{}');
         for ($i = 0; $i < 50; ++$i) {
             $builder = $builder->addSignature($key, [
@@ -168,7 +166,6 @@ final class JsonValueBoundTest extends SignatureTestCase
         $payload = str_repeat('[{,"\\', BoundedJsonDecoder::MAX_VALUES);
         $jws = $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload($payload)
             ->addSignature($key, [
                 'alg' => 'HS256',
@@ -189,7 +186,6 @@ final class JsonValueBoundTest extends SignatureTestCase
         $key = self::createKey();
         $builder = $this->getJWSBuilderFactory()
             ->create(['HS256'])
-            ->create()
             ->withPayload('{}');
         for ($i = 0; $i < 100; ++$i) {
             $builder = $builder->addSignature($key, [

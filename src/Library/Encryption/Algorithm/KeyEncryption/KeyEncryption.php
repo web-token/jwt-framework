@@ -15,27 +15,21 @@ interface KeyEncryption extends KeyEncryptionAlgorithm
      * @param JWK $key The key used to wrap the CEK
      * @param string $cek The CEK to encrypt
      * @param array<string, mixed> $completeHeader The complete header of the JWT
-     * @param array<string, mixed> $additionalHeader
      *
-     * BC NOTE: in 5.0, this method will return a "WrappedKey" object - the encrypted CEK and the header parameters
-     * to add to the token - and the "array &$additionalHeader" output parameter will be removed. The change cannot
-     * be made now without breaking every implementation of this interface. Implementations are encouraged to
-     * prepare for it: the object is already available as
-     * Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey.
+     * @return WrappedKey The encrypted CEK and the header parameters to add to the token
      */
-    public function encryptKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string;
+    public function encryptKey(JWK $key, string $cek, array $completeHeader): WrappedKey;
 
     /**
-     * Decrypt de CEK.
+     * Decrypt the CEK.
      *
      * @param JWK $key The key used to wrap the CEK
      * @param string $encrypted_cek The CEK to decrypt
      * @param array<string, mixed> $header The complete header of the JWT
+     * @param int $encryptionKeyLength The size (in bits) of the key expected by the content encryption algorithm,
+     *                                 as returned by ContentEncryptionAlgorithm::getCEKSize()
      *
-     * BC NOTE: since 4.2, the JWEDecrypter calls this method with an additional argument
-     * "int $encryptionKeyLength": the size (in bits) of the key expected by the content encryption algorithm,
-     * as returned by ContentEncryptionAlgorithm::getCEKSize(). As it is not declared yet, implementations that
-     * need it can read it with func_num_args()/func_get_arg(3). It will be declared and required in 5.0.
+     * @return string The decrypted CEK
      */
-    public function decryptKey(JWK $key, string $encrypted_cek, array $header): string;
+    public function decryptKey(JWK $key, string $encrypted_cek, array $header, int $encryptionKeyLength): string;
 }

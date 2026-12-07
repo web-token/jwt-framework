@@ -40,8 +40,10 @@ abstract readonly class AbstractECDH implements KeyAgreement
     }
 
     /**
+     * With the public key of the recipient, the sender key - or an ephemeral key generated for the token - is the
+     * private key of the agreement, and its public part is returned as the "epk" header parameter.
+     *
      * @param array<string, mixed> $complete_header
-     * @param array<string, mixed> $additional_header_values
      */
     #[Override]
     public function getAgreementKey(
@@ -49,17 +51,15 @@ abstract readonly class AbstractECDH implements KeyAgreement
         string $algorithm,
         JWK $recipientKey,
         ?JWK $senderKey,
-        array $complete_header = [],
-        array &$additional_header_values = []
-    ): string {
+        array $complete_header = []
+    ): WrappedKey {
+        $additionalHeader = [];
         if ($recipientKey->has('d')) {
             [$public_key, $private_key] = $this->getKeysFromPrivateKeyAndHeader($recipientKey, $complete_header);
         } else {
-            [$public_key, $private_key] = $this->getKeysFromPublicKey(
-                $recipientKey,
-                $senderKey,
-                $additional_header_values
-            );
+            [$public_key, $private_key] = $this->getKeysFromPublicKey($recipientKey, $senderKey);
+            $additionalHeader['epk'] = $private_key->toPublic()
+                ->all();
         }
 
         $agreed_key = $this->calculateAgreementKey($private_key, $public_key);
@@ -69,7 +69,10 @@ abstract readonly class AbstractECDH implements KeyAgreement
         $apv = array_key_exists('apv', $complete_header) ? $complete_header['apv'] : '';
         is_string($apv) || throw new InvalidHeaderParameterException('Invalid APU.');
 
-        return ConcatKDF::generate($agreed_key, $algorithm, $encryptionKeyLength, $apu, $apv);
+        return new WrappedKey(
+            ConcatKDF::generate($agreed_key, $algorithm, $encryptionKeyLength, $apu, $apv),
+            $additionalHeader
+        );
     }
 
     #[Override]
@@ -136,14 +139,10 @@ abstract readonly class AbstractECDH implements KeyAgreement
     }
 
     /**
-     * @param array<string, mixed> $additional_header_values
      * @return JWK[]
      */
-    protected function getKeysFromPublicKey(
-        JWK $recipient_key,
-        ?JWK $senderKey,
-        array &$additional_header_values
-    ): array {
+    protected function getKeysFromPublicKey(JWK $recipient_key, ?JWK $senderKey): array
+    {
         $this->checkKey($recipient_key, false);
         $public_key = $recipient_key;
 
@@ -159,9 +158,6 @@ abstract readonly class AbstractECDH implements KeyAgreement
             OKPKey::CURVE_X25519, OKPKey::CURVE_X448 => $senderKey ?? OKPKey::generate($crv),
             default => throw new UnsupportedCurveException(sprintf('The curve "%s" is not supported', $crv)),
         };
-        $epk = $private_key->toPublic()
-            ->all();
-        $additional_header_values['epk'] = $epk;
 
         return [$public_key, $private_key];
     }

@@ -16,75 +16,46 @@ use Jose\Rsa15\KeyEncryption\RSA15;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use function mb_strlen;
-use const E_USER_DEPRECATED;
 
 /**
- * The expected CEK size is passed by the JWEDecrypter as an additional argument of the decryptKey method.
- * Until that argument is part of the KeyEncryption interface (5.0), RSA1_5 falls back to a hardcoded table
- * and triggers a deprecation.
+ * The size of the key expected by the content encryption algorithm is the fourth argument of decryptKey(). RSA1_5
+ * relies on it for its implicit rejection, whatever the "enc" header parameter says.
  *
  * @internal
  */
 final class RSA15ExpectedCekSizeTest extends TestCase
 {
     #[Test]
-    public function aDeprecationIsTriggeredWhenTheExpectedCekSizeIsNotProvided(): void
+    public function theCekIsDecryptedWhenItHasTheExpectedSize(): void
     {
         $jwk = $this->createKey();
         $algorithm = new RSA15();
-        $cek = random_bytes(16); // A128GCM CEK
+        $cek = random_bytes(16);
         $header = [
             'alg' => 'RSA1_5',
             'enc' => 'A128GCM',
         ];
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
 
-        $decrypted = null;
-        $deprecations = $this->collectDeprecations(static function () use (
-            $algorithm,
-            $jwk,
-            $encrypted,
-            $header,
-            &$decrypted
-        ): void {
-            $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
-        });
-
-        static::assertSame($cek, $decrypted);
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            'Calling "Jose\Rsa15\KeyEncryption\RSA15::decryptKey()" without the size of the key expected by the content encryption algorithm as fourth argument is deprecated.',
-            $deprecations[0]
-        );
+        static::assertSame($cek, $algorithm->decryptKey($jwk, $encrypted, $header, 128));
     }
 
     #[Test]
-    public function noDeprecationIsTriggeredWhenTheExpectedCekSizeIsProvided(): void
+    public function aCekOfAnotherSizeIsImplicitlyRejected(): void
     {
         $jwk = $this->createKey();
         $algorithm = new RSA15();
-        $cek = random_bytes(16); // A128GCM CEK
+        $cek = random_bytes(16);
         $header = [
             'alg' => 'RSA1_5',
-            'enc' => 'A128GCM',
+            'enc' => 'A256GCM',
         ];
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
 
-        $decrypted = null;
-        $deprecations = $this->collectDeprecations(static function () use (
-            $algorithm,
-            $jwk,
-            $encrypted,
-            $header,
-            &$decrypted
-        ): void {
-            $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header, 128);
-        });
+        $result = $algorithm->decryptKey($jwk, $encrypted, $header, 256);
 
-        static::assertSame($cek, $decrypted);
-        static::assertSame([], $deprecations);
+        static::assertSame(32, mb_strlen($result, '8bit'));
+        static::assertNotSame($cek, $result);
     }
 
     #[Test]
@@ -94,7 +65,6 @@ final class RSA15ExpectedCekSizeTest extends TestCase
         $algorithm = new RSA15();
         $key = RSAKey::createFromJWK($jwk);
         $garbage = "\x00" . random_bytes($key->getModulusLength() - 1);
-        // The content encryption algorithm is unknown to the hardcoded table.
         $header = [
             'alg' => 'RSA1_5',
             'enc' => 'FOO-256',
@@ -109,38 +79,16 @@ final class RSA15ExpectedCekSizeTest extends TestCase
     public function theJweDecrypterProvidesTheExpectedCekSize(): void
     {
         $jwk = $this->createKey();
-        $algorithmManager = new AlgorithmManager([new RSA15(), new A128GCM()]);
-        $token = $this->createToken($algorithmManager, $jwk, 'RSA1_5');
+        $keyEncryptionAlgorithms = new AlgorithmManager([new RSA15()]);
+        $contentEncryptionAlgorithms = new AlgorithmManager([new A128GCM()]);
+        $token = $this->createToken($keyEncryptionAlgorithms, $contentEncryptionAlgorithms, $jwk);
 
         $jwe = (new CompactSerializer())->unserialize($token);
-        $decrypter = new JWEDecrypter($algorithmManager);
-
-        $deprecations = $this->collectDeprecations(static function () use ($decrypter, $jwe, $jwk): void {
-            $result = $decrypter->decrypt($jwe, $jwk, 0);
-            static::assertTrue($result->isDecrypted());
-            static::assertSame('Live long and prosper.', $result->getJwe()->getPayload());
-        });
-
-        static::assertSame([], $deprecations);
-    }
-
-    #[Test]
-    public function algorithmsThatDoNotExpectTheCekSizeStillWork(): void
-    {
-        $jwk = (new JWKFactory())->oct(256, [
-            'use' => 'enc',
-        ]);
-        $algorithm = new LegacyKeyEncryptionAlgorithm();
-        $algorithmManager = new AlgorithmManager([$algorithm, new A128GCM()]);
-        $token = $this->createToken($algorithmManager, $jwk, $algorithm->name());
-
-        $jwe = (new CompactSerializer())->unserialize($token);
-        $decrypter = new JWEDecrypter($algorithmManager);
+        $decrypter = new JWEDecrypter($keyEncryptionAlgorithms, $contentEncryptionAlgorithms);
 
         $result = $decrypter->decrypt($jwe, $jwk, 0);
         static::assertTrue($result->isDecrypted());
         static::assertSame('Live long and prosper.', $result->getJwe()->getPayload());
-        static::assertSame(4, $algorithm->receivedArgumentCount);
     }
 
     private function createKey(): JWK
@@ -151,40 +99,20 @@ final class RSA15ExpectedCekSizeTest extends TestCase
         ]);
     }
 
-    private function createToken(AlgorithmManager $algorithmManager, JWK $jwk, string $algorithm): string
-    {
-        $jwe = (new JWEBuilder($algorithmManager))
+    private function createToken(
+        AlgorithmManager $keyEncryptionAlgorithms,
+        AlgorithmManager $contentEncryptionAlgorithms,
+        JWK $jwk
+    ): string {
+        $jwe = (new JWEBuilder($keyEncryptionAlgorithms, $contentEncryptionAlgorithms))
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
-                'alg' => $algorithm,
+                'alg' => 'RSA1_5',
                 'enc' => 'A128GCM',
             ])
             ->addRecipient($jwk)
             ->build();
 
         return (new CompactSerializer())->serialize($jwe, 0);
-    }
-
-    /**
-     * @param callable(): void $callback
-     *
-     * @return list<string>
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
-            $deprecations[] = $errstr;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

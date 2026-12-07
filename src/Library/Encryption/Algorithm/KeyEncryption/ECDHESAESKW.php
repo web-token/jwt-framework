@@ -12,7 +12,6 @@ abstract readonly class ECDHESAESKW extends AbstractECDHAESKW
 {
     /**
      * @param array<string, mixed> $complete_header
-     * @param array<string, mixed> $additional_header_values
      */
     #[Override]
     public function wrapAgreementKey(
@@ -20,21 +19,19 @@ abstract readonly class ECDHESAESKW extends AbstractECDHAESKW
         ?JWK $senderKey,
         string $cek,
         int $encryption_key_length,
-        array $complete_header,
-        array &$additional_header_values
-    ): string {
+        array $complete_header
+    ): WrappedKey {
         $ecdh_es = new ECDHES();
-        $agreement_key = $ecdh_es->getAgreementKey(
+        $agreement = $ecdh_es->getAgreementKey(
             $this->getKeyLength(),
             $this->name(),
             $recipientKey->toPublic(),
             $senderKey,
-            $complete_header,
-            $additional_header_values
+            $complete_header
         );
         $wrapper = $this->getWrapper();
 
-        return $wrapper::wrap($agreement_key, $cek);
+        return new WrappedKey($wrapper::wrap($agreement->getKey(), $cek), $agreement->getAdditionalHeader());
     }
 
     /**
@@ -49,7 +46,7 @@ abstract readonly class ECDHESAESKW extends AbstractECDHAESKW
         array $complete_header
     ): string {
         $ecdh_es = new ECDHES();
-        $agreement_key = $ecdh_es->getAgreementKey(
+        $agreement = $ecdh_es->getAgreementKey(
             $this->getKeyLength(),
             $this->name(),
             $recipientKey,
@@ -58,6 +55,6 @@ abstract readonly class ECDHESAESKW extends AbstractECDHAESKW
         );
         $wrapper = $this->getWrapper();
 
-        return AESKeyWrap::unwrap($wrapper, $agreement_key, $encrypted_cek);
+        return AESKeyWrap::unwrap($wrapper, $agreement->getKey(), $encrypted_cek);
     }
 }

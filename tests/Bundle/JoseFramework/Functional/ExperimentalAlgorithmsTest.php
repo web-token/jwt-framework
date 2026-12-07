@@ -6,7 +6,7 @@ namespace Jose\Tests\Bundle\JoseFramework\Functional;
 
 use Jose\Component\Core\AlgorithmManagerFactory;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
-use Jose\Component\Signature\Algorithm\ES256K as StandardES256K;
+use Jose\Component\Signature\Algorithm\ES256K;
 use Jose\Experimental\ContentEncryption\A128CCM_16_128;
 use Jose\Experimental\ContentEncryption\A128CCM_16_64;
 use Jose\Experimental\ContentEncryption\A128CCM_64_128;
@@ -16,12 +16,9 @@ use Jose\Experimental\ContentEncryption\A256CCM_16_64;
 use Jose\Experimental\ContentEncryption\A256CCM_64_128;
 use Jose\Experimental\ContentEncryption\A256CCM_64_64;
 use Jose\Experimental\KeyEncryption\A128CTR;
-use Jose\Experimental\Signature\ES256K;
 use Jose\Experimental\Signature\HS1;
-use Jose\Tests\Bundle\JoseFramework\TestBundle\Service\DeprecatedES256KConsumer;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use function extension_loaded;
 
@@ -57,12 +54,10 @@ final class ExperimentalAlgorithmsTest extends WebTestCase
     }
 
     /**
-     * "ES256K" is a standard algorithm (RFC 8812) and moved to the library in 4.3: the "ES256K" alias is served by
-     * the library class, and the experimental class survives as a deprecated service until 5.0.0.
+     * "ES256K" is a standard algorithm (RFC 8812): the "ES256K" alias is served by the library class.
      */
     #[Test]
-    #[IgnoreDeprecations]
-    public function es256kIsServedByTheLibraryClassAndTheExperimentalServiceIsDeprecated(): void
+    public function es256kIsServedByTheLibraryClass(): void
     {
         static::ensureKernelShutdown();
         $container = static::createClient()
@@ -71,12 +66,7 @@ final class ExperimentalAlgorithmsTest extends WebTestCase
         /** @var AlgorithmManagerFactory $factory */
         $factory = $container->get(AlgorithmManagerFactory::class);
         $algorithm = $factory->create(['ES256K'])->get('ES256K');
-        static::assertSame(StandardES256K::class, $algorithm::class);
-
-        $consumer = $container->get(DeprecatedES256KConsumer::class);
-        static::assertInstanceOf(DeprecatedES256KConsumer::class, $consumer);
-        static::assertInstanceOf(ES256K::class, $consumer->algorithm);
-        static::assertSame('ES256K', $consumer->algorithm->name());
+        static::assertSame(ES256K::class, $algorithm::class);
     }
 
     /**

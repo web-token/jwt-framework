@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Jose\Tests\Bundle\JoseFramework\Functional;
 
 use Jose\Bundle\JoseFramework\JoseFrameworkBundle;
-use Jose\Bundle\JoseFramework\Services\ClaimCheckerManager;
-use Jose\Bundle\JoseFramework\Services\HeaderCheckerManager;
+use Jose\Component\Checker\ClaimCheckerManager;
 use Jose\Component\Checker\ClaimCheckerManagerInterface;
+use Jose\Component\Checker\HeaderCheckerManager;
 use Jose\Component\Checker\HeaderCheckerManagerInterface;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEBuilderInterface;
@@ -43,7 +43,8 @@ use function substr;
 /**
  * The bundle registers an autowiring alias for every service it creates from the configuration. The nested token
  * sources used to alias their own class - the class of the configuration source - instead of the class of the service
- * they create, so nothing could ever be autowired through those aliases.
+ * they create, so nothing could ever be autowired through those aliases. The services are the event dispatching
+ * decorators, which only implement the interface of the library service: they are aliased with that interface only.
  *
  * @internal
  */
@@ -63,29 +64,32 @@ final class AutowiringAliasesTest extends TestCase
     }
 
     #[Test]
-    public function theNestedTokenServicesAreAliasedWithTheClassOfTheServiceTheyCreate(): void
+    public function theNestedTokenServicesAreAliasedWithTheInterfaceOfTheServiceTheyCreate(): void
     {
         $aliases = iterator_to_array(self::autowiringAliases());
 
         static::assertArrayHasKey(
-            NestedTokenLoader::class . ' $nestedTokenLoader1NestedTokenLoader',
+            NestedTokenLoaderInterface::class . ' $nestedTokenLoader1NestedTokenLoader',
             $aliases
         );
         static::assertArrayHasKey(
-            NestedTokenBuilder::class . ' $nestedTokenBuilder1NestedTokenBuilder',
+            NestedTokenBuilderInterface::class . ' $nestedTokenBuilder1NestedTokenBuilder',
             $aliases
         );
     }
 
     #[Test]
     #[DataProvider('services')]
-    public function theServiceIsAlsoAliasedWithItsInterface(string $class, string $interface): void
+    public function theServiceIsAliasedWithItsInterfaceOnly(string $class, string $interface): void
     {
         $aliases = array_keys(iterator_to_array(self::autowiringAliases()));
 
-        $arguments = self::argumentsAliasedWith($aliases, $class);
-        static::assertNotSame([], $arguments, sprintf('No service is aliased with "%s".', $class));
-        static::assertSame($arguments, self::argumentsAliasedWith($aliases, $interface));
+        static::assertNotSame(
+            [],
+            self::argumentsAliasedWith($aliases, $interface),
+            sprintf('No service is aliased with "%s".', $interface)
+        );
+        static::assertSame([], self::argumentsAliasedWith($aliases, $class));
     }
 
     /**

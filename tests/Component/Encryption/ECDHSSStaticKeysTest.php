@@ -90,14 +90,15 @@ final class ECDHSSStaticKeysTest extends EncryptionTestCase
         ];
 
         static::assertSame(
-            $ecdhss->getAgreementKey(128, 'A128GCM', self::key($crv, 'recipient')->toPublic(), self::key($crv, 'sender')),
+            $ecdhss->getAgreementKey(128, 'A128GCM', self::key($crv, 'recipient')->toPublic(), self::key($crv, 'sender'))
+                ->getKey(),
             $ecdhss->getAgreementKey(
                 128,
                 'A128GCM',
                 self::key($crv, 'recipient'),
                 self::key($crv, 'sender')->toPublic(),
                 $header
-            )
+            )->getKey()
         );
     }
 
@@ -289,7 +290,6 @@ final class ECDHSSStaticKeysTest extends EncryptionTestCase
     {
         $jwe = $this->getJWEBuilderFactory()
             ->create([$alg, 'A128GCM'])
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => $alg,
@@ -308,11 +308,10 @@ final class ECDHSSStaticKeysTest extends EncryptionTestCase
      */
     private function decrypt(string $alg, JWE $jwe, array $keys, JWK $senderKey): ?string
     {
-        $jwk = null;
-        $decrypted = $this->getJWEDecrypterFactory()
+        $result = $this->getJWEDecrypterFactory()
             ->create([$alg, 'A128GCM'])
-            ->decryptUsingKeySet($jwe, new JWKSet($keys), 0, $jwk, $senderKey);
+            ->decrypt($jwe, new JWKSet($keys), 0, $senderKey);
 
-        return $decrypted ? $jwe->getPayload() : null;
+        return $result->isDecrypted() ? $result->getJwe()->getPayload() : null;
     }
 }

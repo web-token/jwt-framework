@@ -29,7 +29,9 @@ final class RSAEncryptionTest extends EncryptionTestCase
         static::assertSame('RSA1_5', $loaded->getSharedProtectedHeaderParameter('alg'));
         static::assertSame('A128CBC-HS256', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $loaded->getPayload());
     }
 
@@ -52,7 +54,9 @@ final class RSAEncryptionTest extends EncryptionTestCase
         static::assertSame('RSA1_5', $loaded->getRecipient(0)->getHeaderParameter('alg'));
         static::assertSame('A128KW', $loaded->getRecipient(1)->getHeaderParameter('alg'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $loaded->getPayload());
     }
 
