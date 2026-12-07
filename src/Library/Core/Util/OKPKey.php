@@ -33,7 +33,6 @@ use function ord;
 use function sprintf;
 use function strlen;
 use function strrev;
-use const PHP_VERSION_ID;
 
 /**
  * Octet Key Pair keys (RFC 8037): conversion into the PEM structures defined by RFC 8410, key generation and
@@ -115,7 +114,7 @@ final readonly class OKPKey
      */
     public static function supportsOpenSSL(): bool
     {
-        return PHP_VERSION_ID >= 80400 && extension_loaded('openssl');
+        return extension_loaded('openssl');
     }
 
     /**
