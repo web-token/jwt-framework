@@ -5,9 +5,6 @@ declare(strict_types=1);
 use Jose\Component\Checker\CallableChecker;
 use Jose\Tests\Bundle\JoseFramework\TestBundle\Checker\CustomChecker;
 use Jose\Tests\Bundle\JoseFramework\TestBundle\Checker\MaximumLifetime;
-use Jose\Tests\Bundle\JoseFramework\TestBundle\Service\DeprecatedES256KConsumer;
-use Jose\Tests\Bundle\JoseFramework\TestBundle\Service\DeprecatedNoneConsumer;
-use Jose\Tests\Bundle\JoseFramework\TestBundle\Service\DeprecatedRSA15Consumer;
 use Jose\Tests\Bundle\JoseFramework\TestBundle\Service\NestedTokenServiceConsumer;
 use Jose\Tests\Bundle\JoseFramework\TestBundle\Service\SelectiveDisclosureServiceConsumer;
 use Psr\Clock\ClockInterface;
@@ -47,18 +44,6 @@ return function (ContainerConfigurator $container) {
     ;
 
     $container->set(SelectiveDisclosureServiceConsumer::class)
-        ->public()
-    ;
-
-    $container->set(DeprecatedES256KConsumer::class)
-        ->public()
-    ;
-
-    $container->set(DeprecatedNoneConsumer::class)
-        ->public()
-    ;
-
-    $container->set(DeprecatedRSA15Consumer::class)
         ->public()
     ;
 };

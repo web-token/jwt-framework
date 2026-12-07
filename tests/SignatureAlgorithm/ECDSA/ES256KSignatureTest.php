@@ -18,14 +18,14 @@ use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Component\Signature\Serializer\JSONFlattenedSerializer;
 use Jose\Component\Signature\Serializer\JSONGeneralSerializer;
 use Jose\Component\Signature\Serializer\JWSSerializer;
-use Jose\Experimental\Signature\ES256K as ExperimentalES256K;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use function class_exists;
 
 /**
- * The "ES256K" algorithm of RFC 8812, in the library since 4.3; the experimental class is a deprecated subclass.
+ * The "ES256K" algorithm of RFC 8812, in the library since 4.3.
  *
  * @internal
  */
@@ -89,14 +89,10 @@ final class ES256KSignatureTest extends TestCase
     }
 
     #[Test]
-    #[IgnoreDeprecations]
-    public function theExperimentalClassIsADeprecatedSubclassOfTheLibraryOne(): void
+    public function theExperimentalClassIsGoneAndTheLibraryOneIsFinal(): void
     {
-        $algorithm = new ExperimentalES256K();
-
-        static::assertInstanceOf(ES256K::class, $algorithm);
-        static::assertSame('ES256K', $algorithm->name());
-        static::assertTrue($algorithm->verify($this->getKey(), 'Hello', (new ES256K())->sign($this->getKey(), 'Hello')));
+        static::assertFalse(class_exists('Jose\\Experimental\\Signature\\ES256K'));
+        static::assertTrue((new ReflectionClass(ES256K::class))->isFinal());
     }
 
     #[Test]
