@@ -18,9 +18,8 @@ use Throwable;
  * Dispatches an event whenever a JWE is built, without extending the builder it decorates.
  *
  * The decorator keeps the arguments it is given so that the failure event can be populated: the state of the decorated
- * builder is private and, unlike the deprecated JWEBuilder of this namespace, a decorator cannot read it. The
- * recipients it reports therefore describe the key and the header that were passed, and not the key encryption
- * algorithm the builder resolved from them.
+ * builder is private and a decorator cannot read it. The recipients it reports therefore describe the key and the
+ * header that were passed, and not the key encryption algorithm the builder resolved from them.
  */
 final readonly class EventDispatchingJWEBuilder implements JWEBuilderInterface
 {

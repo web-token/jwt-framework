@@ -40,14 +40,12 @@ abstract readonly class AESGCMKW implements KeyWrapping
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     #[Override]
-    public function wrapKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string
+    public function wrapKey(JWK $key, string $cek, array $completeHeader): WrappedKey
     {
         $kek = $this->getKey($key);
         $iv = random_bytes(96 / 8);
-        $additionalHeader['iv'] = Base64UrlSafe::encodeUnpadded($iv);
 
         $mode = sprintf('aes-%d-gcm', $this->getKeySize());
         $tag = '';
@@ -55,17 +53,23 @@ abstract readonly class AESGCMKW implements KeyWrapping
         if ($encrypted_cek === false) {
             throw new EncryptionFailedException('Unable to encrypt the CEK');
         }
-        $additionalHeader['tag'] = Base64UrlSafe::encodeUnpadded($tag);
 
-        return $encrypted_cek;
+        return new WrappedKey($encrypted_cek, [
+            'iv' => Base64UrlSafe::encodeUnpadded($iv),
+            'tag' => Base64UrlSafe::encodeUnpadded($tag),
+        ]);
     }
 
     /**
      * @param array<string, mixed> $completeHeader
      */
     #[Override]
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string
-    {
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string {
         $kek = $this->getKey($key);
         (isset($completeHeader['iv']) && is_string($completeHeader['iv'])) || throw new InvalidHeaderParameterException(
             'Parameter "iv" is missing.'

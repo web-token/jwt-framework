@@ -34,8 +34,8 @@
         }
     },
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4",
         "psr/clock": "^1.0",
-        "web-token/jwt-library": "^4.3"
+        "web-token/jwt-library": "^5.0"
     }
 }

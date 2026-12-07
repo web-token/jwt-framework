@@ -37,7 +37,7 @@ final class JWSLoaderTest extends SignatureTestCase
         ]);
 
         $this->getJWSLoader()
-            ->loadAndVerifyWithKey($token, $key, $signature);
+            ->loadAndVerify($token, $key);
     }
 
     #[Test]
@@ -56,7 +56,7 @@ final class JWSLoaderTest extends SignatureTestCase
         ]);
 
         $this->getJWSLoader()
-            ->loadAndVerifyWithKey($token, $key, $signature);
+            ->loadAndVerify($token, $key);
     }
 
     #[Test]
@@ -75,7 +75,7 @@ final class JWSLoaderTest extends SignatureTestCase
         ]);
 
         $this->getJWSLoader()
-            ->loadAndVerifyWithKey($token, $key, $signature);
+            ->loadAndVerify($token, $key);
     }
 
     #[Test]
@@ -175,19 +175,20 @@ final class JWSLoaderTest extends SignatureTestCase
             'k' => 'hJtXIZ2uSN5kbQfbtTNWbpdmhkV8FJG-Onbc6mxCcYg',
         ]);
 
-        $jws = $this->getJWSLoader()
-            ->loadAndVerifyWithKey($token, $key, $signature);
+        $result = $this->getJWSLoader()
+            ->loadAndVerify($token, $key);
+        $jws = $result->getJws();
         static::assertSame(
             "It\xe2\x80\x99s a dangerous business, Frodo, going out your door. You step onto the road, and if you don't keep your feet, there\xe2\x80\x99s no knowing where you might be swept off to.",
             $jws->getPayload()
         );
-        static::assertSame(0, $signature);
+        static::assertSame(0, $result->getSignatureIndex());
     }
 
     private function loadAndCatch(JWSLoader $jwsLoader, string $token, JWK $key): Exception
     {
         try {
-            $jwsLoader->loadAndVerifyWithKey($token, $key, $signature);
+            $jwsLoader->loadAndVerify($token, $key);
         } catch (Exception $exception) {
             return $exception;
         }

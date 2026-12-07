@@ -14,26 +14,17 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\Core\Util\Base64UrlSafe;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Signature\Algorithm\MacAlgorithm;
 use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 use Throwable;
-use function func_num_args;
-use function is_callable;
 use function sprintf;
-use function trigger_deprecation;
 
-/**
- * @final The class will be final in 5.0.0: implement JWSVerifierInterface and decorate the service instead of
- * extending it.
- */
-class JWSVerifier implements JWSVerifierInterface
+final readonly class JWSVerifier implements JWSVerifierInterface
 {
     public function __construct(
-        private readonly AlgorithmManager $signatureAlgorithmManager
+        private AlgorithmManager $signatureAlgorithmManager
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWSVerifierInterface::class);
     }
 
     /**
@@ -87,51 +78,6 @@ class JWSVerifier implements JWSVerifierInterface
         $this->checkPayload($jws, $detachedPayload);
 
         return $this->verifySignature($jws, $jwkset, $signatureIndex, $detachedPayload, $onError);
-    }
-
-    /**
-     * This method will try to verify the JWS object using the given key set and for the given signature. It returns
-     * true if the signature is verified, otherwise false.
-     *
-     * A callable is accepted as an additional argument to observe the failures met while trying the keys. That argument
-     * is not part of the signature and is read with func_num_args()/func_get_arg(5), so that the objects decorating
-     * this one remain compatible.
-     *
-     * @param JWS $jws A JWS object
-     * @param JWKSet $jwkset The signature will be verified using keys in the key set
-     * @param int $signatureIndex The index of the signature to verify
-     * @param string|null $detachedPayload If not null, the value must be the detached payload encoded in Base64 URL safe. If the input contains a payload, throws an exception.
-     * @param JWK|null $jwk The key used to verify the signature in case of success
-     *
-     * @return bool true if the verification of the signature succeeded, else false
-     *
-     * @deprecated since 4.3.0, use "verify()" instead. Will be removed in 5.0.0.
-     */
-    public function verifyWithKeySet(
-        JWS $jws,
-        JWKSet $jwkset,
-        int $signatureIndex,
-        ?string $detachedPayload = null,
-        ?JWK &$jwk = null
-    ): bool {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::verifyWithKeySet()" is deprecated and will be removed in 5.0.0. Please use "%s::verify()" instead: it returns a "%s" object that carries the key instead of writing it into a variable of the caller.',
-            self::class,
-            self::class,
-            VerificationResult::class
-        );
-        $onError = func_num_args() >= 6 ? func_get_arg(5) : null;
-        if (! is_callable($onError)) {
-            $onError = null;
-        }
-        $result = $this->verify($jws, $jwkset, $signatureIndex, $detachedPayload, $onError);
-        if ($result->isVerified()) {
-            $jwk = $result->getKey();
-        }
-
-        return $result->isVerified();
     }
 
     /**

@@ -72,10 +72,14 @@ final class ECDH_ES_AndA128CBC_HS256EncryptionTest extends EncryptionTestCase
         static::assertSame($expected_iv, Base64UrlSafe::encodeUnpadded($loaded_json->getIV()));
         static::assertSame($expected_tag, Base64UrlSafe::encodeUnpadded($loaded_json->getTag()));
 
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_compact_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_compact_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_compact_json = $decryption->getJwe();
         static::assertSame($expected_payload, $loaded_compact_json->getPayload());
 
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
         static::assertSame($expected_payload, $loaded_json->getPayload());
     }
 
@@ -125,7 +129,9 @@ final class ECDH_ES_AndA128CBC_HS256EncryptionTest extends EncryptionTestCase
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_general', $jwe));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertArrayHasKey('epk', $loaded_json->getSharedProtectedHeader());
 

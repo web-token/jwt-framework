@@ -19,7 +19,6 @@ use SpomkyLabs\Pki\ASN1\Type\Primitive\OctetString;
 use function chr;
 use function strlen;
 use const JSON_THROW_ON_ERROR;
-use const PHP_VERSION_ID;
 
 /**
  * The OpenSSL plumbing of the AKP keys: the PEM forms of RFC 9881, key generation and PEM loading.
@@ -29,13 +28,11 @@ use const PHP_VERSION_ID;
 final class AKPKeyTest extends TestCase
 {
     #[Test]
-    public function theGateNeedsPhp84AndAnOpenSSLRuntimeProvidingMLDSA(): void
+    public function theGateNeedsAnOpenSSLRuntimeProvidingMLDSA(): void
     {
-        static::assertSame(PHP_VERSION_ID >= 80400 && AKPKey::isProvidedByOpenSSL(), AKPKey::supportsOpenSSL());
+        static::assertSame(AKPKey::isProvidedByOpenSSL(), AKPKey::supportsOpenSSL());
         static::assertSame(AKPKey::isProvidedByOpenSSL(), AKPKey::isProvidedByOpenSSL());
-        if (PHP_VERSION_ID < 80400) {
-            static::assertStringContainsString('PHP 8.4', AKPKey::missingDependency());
-        }
+        static::assertStringContainsString('OpenSSL 3.5 or later', AKPKey::missingDependency());
     }
 
     /**

@@ -115,11 +115,8 @@ final class RSAKeyTest extends TestCase
             static fn (JWK $key): bool => (new PS256())->verify($key, 'input', str_repeat("\1", 2048)),
         ];
         yield 'RSA-OAEP-256' => [
-            static function (JWK $key): string {
-                $additionalHeader = [];
-
-                return (new RSAOAEP256())->encryptKey($key, str_repeat("\1", 32), [], $additionalHeader);
-            },
+            static fn (JWK $key): string => (new RSAOAEP256())->encryptKey($key, str_repeat("\1", 32), [])
+                ->getKey(),
         ];
     }
 
@@ -266,12 +263,11 @@ final class RSAKeyTest extends TestCase
     {
         [$key] = self::generateKey(4096);
         $cek = random_bytes(32);
-        $additionalHeader = [];
-        $encryptedKey = (new RSAOAEP256())->encryptKey($key->toPublic(), $cek, [], $additionalHeader);
+        $encryptedKey = (new RSAOAEP256())->encryptKey($key->toPublic(), $cek, [])->getKey();
         self::useCalculator(new NativeCalculator());
         $start = self::cpuTime();
 
-        $decrypted = (new RSAOAEP256())->decryptKey($key, $encryptedKey, []);
+        $decrypted = (new RSAOAEP256())->decryptKey($key, $encryptedKey, [], 256);
         $elapsed = self::cpuTime() - $start;
         self::useCalculator(null);
 
@@ -304,14 +300,13 @@ final class RSAKeyTest extends TestCase
         $start = self::cpuTime();
 
         $verified = (new PS256())->verify($key->toPublic(), 'input', $signature);
-        $additionalHeader = [];
-        $encryptedKey = (new RSAOAEP256())->encryptKey($key->toPublic(), $cek, [], $additionalHeader);
+        $encryptedKey = (new RSAOAEP256())->encryptKey($key->toPublic(), $cek, [])->getKey();
         $elapsed = self::cpuTime() - $start;
         self::useCalculator(null);
 
         static::assertTrue($verified);
         static::assertLessThan(1, $elapsed);
-        static::assertSame($cek, (new RSAOAEP256())->decryptKey($key, $encryptedKey, []));
+        static::assertSame($cek, (new RSAOAEP256())->decryptKey($key, $encryptedKey, [], 256));
     }
 
     private static function key(int $modulusLength, int $exponentLength): JWK

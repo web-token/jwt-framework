@@ -9,8 +9,7 @@ use Jose\Component\Core\JWK;
 /**
  * The result of the loading and the verification of a token by the JWSLoader.
  *
- * It replaces the "?int &$signature" output parameter of JWSLoader::loadAndVerifyWithKeySet(): the index of the
- * verified signature is carried by the result instead of being written into a variable of the caller.
+ * The index of the verified signature and the key that verified it are carried by the result.
  */
 final readonly class LoadingResult
 {

@@ -11,6 +11,7 @@ use JsonException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use function restore_error_handler;
 use function set_error_handler;
 use function sprintf;
@@ -26,11 +27,7 @@ use const JSON_ERROR_UTF8;
  */
 final class JsonConverterTest extends TestCase
 {
-    private const DEPRECATION = 'Since web-token/jwt-framework 4.3.0: Decoding a JSON document of more than 4096 values is deprecated and "Jose\Component\Core\Util\JsonConverter::decode()" will refuse it by default in 5.0.0. Pass true as the second argument to keep decoding it, or false to refuse it now.';
-
     private const REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
-
-    private const INVALID_ARGUMENT = 'The second argument of "Jose\Component\Core\Util\JsonConverter::decode()" must be a boolean: true decodes a document of any number of values, false refuses one of more than 4096.';
 
     #[Test]
     public function iCanConvertAnObjectIntoAJsonString(): void
@@ -73,42 +70,53 @@ final class JsonConverterTest extends TestCase
     }
 
     /**
-     * Without a second argument, or with null, a document of more than 4096 values is decoded with a deprecation, as
-     * 5.0.0 refuses it by default. True decodes it silently, false refuses it.
+     * A document of more than 4096 values is refused, unless the second argument is true. No deprecation is raised.
      *
-     * @param list<mixed> $arguments
+     * @param list<bool> $arguments
      */
     #[Test]
     #[DataProvider('bounds')]
-    public function theValuesOfADocumentAreBoundedAsTheSecondArgumentSays(
+    public function theValuesOfADocumentAreBoundedUnlessTheSecondArgumentIsTrue(
         array $arguments,
         int $values,
-        string $outcome
+        bool $decoded
     ): void {
         $document = '[' . str_repeat('0,', $values - 1) . '0]';
-        $decoded = null;
+        $result = null;
         $exception = null;
-        $deprecations = self::collectDeprecations(static function () use ($document, $arguments, &$decoded, &$exception): void {
+        $deprecations = self::collectDeprecations(static function () use ($document, $arguments, &$result, &$exception): void {
             try {
-                $decoded = JsonConverter::decode($document, ...$arguments);
+                $result = JsonConverter::decode($document, ...$arguments);
             } catch (InvalidArgumentException $failure) {
                 $exception = $failure;
             }
         });
 
-        static::assertSame($outcome === 'deprecated' ? [self::DEPRECATION] : [], $deprecations);
-        match ($outcome) {
-            'decoded', 'deprecated' => static::assertCount($values, $decoded),
-            'refused' => static::assertSame([JsonBoundExceededException::class, self::REFUSED, 0], [
-                $exception::class,
-                $exception->getMessage(),
-                $exception->getCode(),
-            ]),
-            'invalid argument' => static::assertSame([InvalidArgumentException::class, self::INVALID_ARGUMENT], [
-                $exception::class,
-                $exception->getMessage(),
-            ]),
-        };
+        static::assertSame([], $deprecations);
+        if ($decoded) {
+            static::assertNull($exception);
+            static::assertCount($values, $result);
+
+            return;
+        }
+        static::assertNull($result);
+        static::assertSame([JsonBoundExceededException::class, self::REFUSED, 0], [
+            $exception::class,
+            $exception->getMessage(),
+            $exception->getCode(),
+        ]);
+    }
+
+    #[Test]
+    public function theBoundIsADeclaredBooleanArgumentThatRefusesByDefault(): void
+    {
+        $parameters = (new ReflectionMethod(JsonConverter::class, 'decode'))->getParameters();
+
+        static::assertCount(2, $parameters);
+        static::assertSame('unbounded', $parameters[1]->getName());
+        static::assertSame('bool', (string) $parameters[1]->getType());
+        static::assertTrue($parameters[1]->isDefaultValueAvailable());
+        static::assertFalse($parameters[1]->getDefaultValue());
     }
 
     /**
@@ -122,25 +130,21 @@ final class JsonConverterTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{list<mixed>, int, string}>
+     * @return iterable<string, array{list<bool>, int, bool}>
      */
     public static function bounds(): iterable
     {
         $arguments = [
             'without a second argument' => [],
-            'null' => [null],
             'true' => [true],
             'false' => [false],
         ];
         foreach ($arguments as $name => $argument) {
-            yield sprintf('%s, 4096 values', $name) => [$argument, 4096, 'decoded'];
+            yield sprintf('%s, 4096 values', $name) => [$argument, 4096, true];
         }
-        yield 'without a second argument, 4097 values' => [[], 4097, 'deprecated'];
-        yield 'null, 4097 values' => [[null], 4097, 'deprecated'];
-        yield 'true, 4097 values' => [[true], 4097, 'decoded'];
-        yield 'false, 4097 values' => [[false], 4097, 'refused'];
-        yield 'a string, 4096 values' => [['false'], 4096, 'invalid argument'];
-        yield 'an integer, 4097 values' => [[0], 4097, 'invalid argument'];
+        yield 'without a second argument, 4097 values' => [[], 4097, false];
+        yield 'true, 4097 values' => [[true], 4097, true];
+        yield 'false, 4097 values' => [[false], 4097, false];
     }
 
     /**

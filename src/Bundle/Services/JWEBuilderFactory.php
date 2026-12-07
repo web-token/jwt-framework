@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\Services;
 
 use Jose\Component\Core\AlgorithmManagerFactory;
+use Jose\Component\Encryption\JWEBuilder;
+use Jose\Component\Encryption\JWEBuilderInterface;
+use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
 final readonly class JWEBuilderFactory
@@ -16,14 +19,21 @@ final readonly class JWEBuilderFactory
     }
 
     /**
-     * This method creates a JWEBuilder using the given algorithm aliases.
+     * Creates a JWE builder using the given algorithm aliases. The builder dispatches an event for each token it builds
+     * or fails to build.
      *
      * @param string[] $encryptionAlgorithms
      */
-    public function create(array $encryptionAlgorithms): JWEBuilder
+    public function create(array $encryptionAlgorithms): JWEBuilderInterface
     {
-        $algorithmManager = $this->algorithmManagerFactory->create($encryptionAlgorithms);
+        $managers = EncryptionAlgorithmManagers::split(
+            $this->algorithmManagerFactory->create($encryptionAlgorithms),
+            JWEBuilder::class
+        );
 
-        return new JWEBuilder($algorithmManager, $this->eventDispatcher);
+        return new EventDispatchingJWEBuilder(
+            new JWEBuilder($managers->keyEncryption, $managers->contentEncryption),
+            $this->eventDispatcher
+        );
     }
 }

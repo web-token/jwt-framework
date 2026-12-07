@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Component\Encryption;
 
 use Jose\Component\Core\AlgorithmManagerFactory;
+use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 
 class JWEBuilderFactory
 {
@@ -18,8 +19,11 @@ class JWEBuilderFactory
      */
     public function create(array $encryptionAlgorithms): JWEBuilder
     {
-        $algorithmManager = $this->algorithmManagerFactory->create($encryptionAlgorithms);
+        $managers = EncryptionAlgorithmManagers::split(
+            $this->algorithmManagerFactory->create($encryptionAlgorithms),
+            JWEBuilder::class
+        );
 
-        return new JWEBuilder($algorithmManager);
+        return new JWEBuilder($managers->keyEncryption, $managers->contentEncryption);
     }
 }

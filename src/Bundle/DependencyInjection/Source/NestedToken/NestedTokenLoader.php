@@ -6,8 +6,8 @@ namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\NestedToken;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingNestedTokenLoader;
 use Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory;
-use Jose\Component\NestedToken\NestedTokenLoader as NestedTokenLoaderService;
 use Jose\Component\NestedToken\NestedTokenLoaderInterface;
 use Override;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
@@ -29,7 +29,7 @@ final readonly class NestedTokenLoader implements Source
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.nested_token_loader.%s', $name);
-            $definition = new Definition(NestedTokenLoaderService::class);
+            $definition = new Definition(EventDispatchingNestedTokenLoader::class);
             $definition
                 ->setFactory([new Reference(NestedTokenLoaderFactory::class), 'create'])
                 ->setArguments([
@@ -39,21 +39,14 @@ final readonly class NestedTokenLoader implements Source
                     $itemConfig['jws_serializers'],
                     $itemConfig['signature_algorithms'],
                     $itemConfig['jws_header_checkers'],
+                    $itemConfig['allow_unprotected_content_type'] ?? false,
                 ])
                 ->addTag('jose.nested_token_loader')
                 ->setPublic($itemConfig['is_public']);
-            if (isset($itemConfig['allow_unprotected_content_type'])) {
-                $definition->addArgument($itemConfig['allow_unprotected_content_type']);
-            }
             foreach ($itemConfig['tags'] as $id => $attributes) {
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
-                $service_id,
-                NestedTokenLoaderService::class,
-                $name . 'NestedTokenLoader'
-            );
             $container->registerAliasForArgument(
                 $service_id,
                 NestedTokenLoaderInterface::class,
@@ -170,7 +163,7 @@ final readonly class NestedTokenLoader implements Source
             ->end()
             ->booleanNode('allow_unprotected_content_type')
             ->info(
-                'True loads a nested token whose "cty" header parameter is outside the protected header, false refuses it. When it is not set, such a token loads with a deprecation, as 5.0.0 refuses it by default.'
+                'True loads a nested token whose "cty" header parameter is outside the protected header. False, or no value, refuses it.'
             )
             ->end()
             ->arrayNode('tags')

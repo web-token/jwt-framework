@@ -113,7 +113,9 @@ final class AESCBC_HSContentEncryptionTest extends TestCase
             [83, 73, 191, 98, 104, 205, 211, 128, 201, 189, 199, 133, 32, 38, 194, 85]
         );
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $K, $iv, null, $header, $T);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $K, $iv, null, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $T = $encryptedContent->getTag();
 
         static::assertSame($expected_cyphertext, $cyphertext);
         static::assertSame($plaintext, $algorithm->decryptContent($cyphertext, $K, $iv, null, $header, $T));
@@ -234,7 +236,9 @@ final class AESCBC_HSContentEncryptionTest extends TestCase
         $expected_T = hex2bin('652c3fa36b0a7c5b3219fab3a30bc1c4');
         $aad = hex2bin('546865207365636f6e64207072696e6369706c65206f662041756775737465204b6572636b686f666673');
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $K, $iv, $aad, $header, $T);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $K, $iv, $aad, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $T = $encryptedContent->getTag();
 
         static::assertSame($expected_cyphertext, $cyphertext);
 
@@ -269,7 +273,9 @@ final class AESCBC_HSContentEncryptionTest extends TestCase
         $expected_T = hex2bin('8490ac0e58949bfe51875d733f93ac2075168039ccc733d7');
         $aad = hex2bin('546865207365636f6e64207072696e6369706c65206f662041756775737465204b6572636b686f666673');
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $K, $iv, $aad, $header, $T);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $K, $iv, $aad, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $T = $encryptedContent->getTag();
 
         static::assertSame($expected_cyphertext, $cyphertext);
 
@@ -304,7 +310,9 @@ final class AESCBC_HSContentEncryptionTest extends TestCase
         $expected_T = hex2bin('4dd3b4c088a7f45c216839645b2012bf2e6269a8c56a816dbc1b267761955bc5');
         $aad = hex2bin('546865207365636f6e64207072696e6369706c65206f662041756775737465204b6572636b686f666673');
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $K, $iv, $aad, $header, $T);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $K, $iv, $aad, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $T = $encryptedContent->getTag();
 
         static::assertSame($expected_cyphertext, $cyphertext);
 

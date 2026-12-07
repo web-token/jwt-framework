@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Component\Encryption;
 
-use InvalidArgumentException;
 use Jose\Component\Core\Util\RSAKey;
-use Jose\Component\Encryption\Algorithm\KeyEncryption\Util\RSACrypt;
+use Jose\Component\Encryption\Algorithm\ContentEncryption\A128CBCHS256;
+use Jose\Component\Encryption\Algorithm\ContentEncryption\A128GCM;
+use Jose\Component\Encryption\Algorithm\ContentEncryption\A192CBCHS384;
+use Jose\Component\Encryption\Algorithm\ContentEncryption\A192GCM;
+use Jose\Component\Encryption\Algorithm\ContentEncryption\A256CBCHS512;
+use Jose\Component\Encryption\Algorithm\ContentEncryption\A256GCM;
 use Jose\Component\KeyManagement\JWKFactory;
 use Jose\Rsa15\KeyEncryption\RSA15;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,15 +30,14 @@ final class RSA15ImplicitRejectionTest extends TestCase
             'use' => 'enc',
         ]);
         $algorithm = new RSA15();
-        $cek = random_bytes(16); // A128GCM CEK
+        $cek = random_bytes(16);
         $header = [
             'alg' => 'RSA1_5',
             'enc' => 'A128GCM',
         ];
 
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
-        $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
+        $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header, 128);
 
         static::assertSame($cek, $decrypted);
     }
@@ -54,14 +57,13 @@ final class RSA15ImplicitRejectionTest extends TestCase
             'enc' => 'A128GCM',
         ];
 
-        $result = $algorithm->decryptKey($jwk, $garbage, $header);
+        $result = $algorithm->decryptKey($jwk, $garbage, $header, 128);
 
-        // 16 bytes for A128GCM, and (overwhelmingly) not a valid recovery.
         static::assertSame(16, mb_strlen($result, '8bit'));
     }
 
     #[Test]
-    public function implicitRejectionRespectsEncCekLength(): void
+    public function implicitRejectionReturnsAKeyOfTheSizeExpectedByTheContentEncryptionAlgorithm(): void
     {
         $jwk = (new JWKFactory())->rsa(2048, [
             'alg' => 'RSA1_5',
@@ -71,35 +73,19 @@ final class RSA15ImplicitRejectionTest extends TestCase
         $key = RSAKey::createFromJWK($jwk);
         $garbage = "\x00" . random_bytes($key->getModulusLength() - 1);
 
-        $lengths = [
-            'A128GCM' => 16,
-            'A192GCM' => 24,
-            'A256GCM' => 32,
-            'A128CBC-HS256' => 32,
-            'A192CBC-HS384' => 48,
-            'A256CBC-HS512' => 64,
-        ];
-        foreach ($lengths as $enc => $expected) {
+        foreach ([
+            [new A128GCM(), 16],
+            [new A192GCM(), 24],
+            [new A256GCM(), 32],
+            [new A128CBCHS256(), 32],
+            [new A192CBCHS384(), 48],
+            [new A256CBCHS512(), 64],
+        ] as [$contentEncryptionAlgorithm, $expected]) {
             $result = $algorithm->decryptKey($jwk, $garbage, [
                 'alg' => 'RSA1_5',
-                'enc' => $enc,
-            ]);
-            static::assertSame($expected, mb_strlen($result, '8bit'), $enc);
+                'enc' => $contentEncryptionAlgorithm->name(),
+            ], $contentEncryptionAlgorithm->getCEKSize());
+            static::assertSame($expected, mb_strlen($result, '8bit'), $contentEncryptionAlgorithm->name());
         }
-    }
-
-    #[Test]
-    public function legacyDirectDecryptStillThrowsOnGarbage(): void
-    {
-        $jwk = (new JWKFactory())->rsa(2048, [
-            'alg' => 'RSA1_5',
-            'use' => 'enc',
-        ]);
-        $key = RSAKey::createFromJWK($jwk);
-        $garbage = "\x00" . random_bytes($key->getModulusLength() - 1);
-
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unable to decrypt');
-        RSACrypt::decrypt($key, $garbage, RSACrypt::ENCRYPTION_PKCS1);
     }
 }
