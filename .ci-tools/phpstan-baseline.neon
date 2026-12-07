@@ -5873,6 +5873,15 @@ parameters:
 			path: ../src/Library/Encryption/JWE.php
 
 		-
+			rawMessage: '''
+				Instantiation of deprecated class Jose\Component\Core\Exception\MissingPayloadLogicException:
+				since 4.4.0, merged into MissingPayloadException in 5.0.0. Catch MissingPayloadException instead.
+			'''
+			identifier: new.deprecatedClass
+			count: 1
+			path: ../src/Library/Encryption/JWEBuilder.php
+
+		-
 			rawMessage: 'Parameter #1 $length of function random_bytes expects int<1, max>, int given.'
 			identifier: argument.type
 			count: 2
@@ -6319,6 +6328,15 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: ../src/Library/Signature/Algorithm/Util/RSA.php
+
+		-
+			rawMessage: '''
+				Instantiation of deprecated class Jose\Component\Core\Exception\MissingPayloadRuntimeException:
+				since 4.4.0, merged into MissingPayloadException in 5.0.0. Catch MissingPayloadException instead.
+			'''
+			identifier: new.deprecatedClass
+			count: 1
+			path: ../src/Library/Signature/JWSBuilder.php
 
 		-
 			rawMessage: 'Parameter #1 $algorithm of method Jose\Component\Core\AlgorithmManager::get() expects string, mixed given.'
