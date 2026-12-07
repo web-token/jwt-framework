@@ -1,8 +1,8 @@
 {
     "name": "web-token/jwt-library",
     "description": "JWT library",
-    "type": "library",
     "license": "MIT",
+    "type": "library",
     "keywords": [
         "JWS",
         "JWT",
@@ -21,7 +21,6 @@
         "Bundle",
         "Symfony"
     ],
-    "homepage": "https://github.com/web-token",
     "authors": [
         {
             "name": "Florent Morselli",
@@ -32,17 +31,13 @@
             "homepage": "https://github.com/web-token/jwt-framework/contributors"
         }
     ],
-    "autoload": {
-        "psr-4": {
-            "Jose\\Component\\": ""
-        }
-    },
+    "homepage": "https://github.com/web-token",
     "require": {
         "php": ">=8.2",
-        "brick/math": "^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
+        "brick/math": "^0.12 || ^0.13 || ^0.14 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",
         "psr/clock": "^1.0",
         "spomky-labs/pki-framework": "^1.2.1",
-        "symfony/deprecation-contracts": "^2.5|^3.0",
+        "symfony/deprecation-contracts": "^2.5 || ^3.0",
         "web-token/jwt-rsa15": "^4.3",
         "web-token/jwt-unsecured": "^4.3"
     },
@@ -50,13 +45,18 @@
         "spomky-labs/jose": "*"
     },
     "suggest": {
-        "ext-openssl": "For key management (creation, optimization, etc.) and some algorithms (AES, RSA, ECDSA, etc.)",
-        "ext-gmp": "GMP or BCMath is highly recommended to improve the library performance",
         "ext-bcmath": "GMP or BCMath is highly recommended to improve the library performance",
+        "ext-gmp": "GMP or BCMath is highly recommended to improve the library performance",
+        "ext-openssl": "For key management (creation, optimization, etc.) and some algorithms (AES, RSA, ECDSA, etc.)",
         "ext-sodium": "Sodium is required for OKP key creation, EdDSA signature algorithm and ECDH-ES key encryption with OKP keys",
         "paragonie/sodium_compat": "Sodium is required for OKP key creation, EdDSA signature algorithm and ECDH-ES key encryption with OKP keys",
+        "spomky-labs/aes-key-wrap": "For all Key Wrapping algorithms (AxxxKW, AxxxGCMKW, PBES2-HSxxx+AyyyKW...)",
         "symfony/console": "Needed to use console commands",
-        "symfony/http-client": "To enable JKU/X5U support.",
-        "spomky-labs/aes-key-wrap": "For all Key Wrapping algorithms (AxxxKW, AxxxGCMKW, PBES2-HSxxx+AyyyKW...)"
+        "symfony/http-client": "To enable JKU/X5U support."
+    },
+    "autoload": {
+        "psr-4": {
+            "Jose\\Component\\": ""
+        }
     }
 }

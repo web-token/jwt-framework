@@ -1,8 +1,8 @@
 {
     "name": "web-token/jwt-experimental",
     "description": "Experimental Algorithms the JWT Framework.",
-    "type": "library",
     "license": "MIT",
+    "type": "library",
     "keywords": [
         "JWS",
         "JWT",
@@ -21,7 +21,6 @@
         "Bundle",
         "Symfony"
     ],
-    "homepage": "https://github.com/web-token",
     "authors": [
         {
             "name": "Florent Morselli",
@@ -32,14 +31,15 @@
             "homepage": "https://github.com/web-token/jwt-framework/contributors"
         }
     ],
-    "autoload": {
-        "psr-4": {
-            "Jose\\Experimental\\": ""
-        }
-    },
+    "homepage": "https://github.com/web-token",
     "require": {
         "php": ">=8.2",
         "ext-openssl": "*",
         "web-token/jwt-library": "^4.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Jose\\Experimental\\": ""
+        }
     }
 }
