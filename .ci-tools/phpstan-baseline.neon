@@ -5441,6 +5441,12 @@ parameters:
 			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
 
 		-
+			rawMessage: Class Jose\Experimental\Signature\ES256K extends @final class Jose\Component\Signature\Algorithm\ES256K.
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: ../src/Experimental/Signature/ES256K.php
+
+		-
 			rawMessage: Invalid type object to throw.
 			identifier: throw.notThrowable
 			count: 3
@@ -5805,6 +5811,12 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: ../src/Library/Encryption/Algorithm/KeyEncryption/PBES2AESKW.php
+
+		-
+			rawMessage: Class Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15 extends @final class Jose\Rsa15\KeyEncryption\RSA15.
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: ../src/Library/Encryption/Algorithm/KeyEncryption/RSA15.php
 
 		-
 			rawMessage: 'Parameter #3 $hash of static method Jose\Component\Encryption\Algorithm\KeyEncryption\Util\RSACrypt::getRSAESOAEP() expects Jose\Component\Core\Util\Hash, mixed given.'
@@ -6307,6 +6319,12 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Signature/Algorithm/ECDSA.php
+
+		-
+			rawMessage: Class Jose\Component\Signature\Algorithm\None extends @final class Jose\Unsecured\Signature\None.
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: ../src/Library/Signature/Algorithm/None.php
 
 		-
 			rawMessage: 'Method Jose\Component\Signature\Algorithm\RSAPKCS1::sign() should return string but returns mixed.'

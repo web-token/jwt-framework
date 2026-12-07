@@ -18,6 +18,8 @@ use function in_array;
  * It is only shipped for the applications that have to interoperate with unsecured JWT (RFC 7519, section 6).
  *
  * The class is not final because the deprecated Jose\Component\Signature\Algorithm\None extends it until 5.0.0.
+ *
+ * @final The class will be final in 5.0.0: implement SignatureAlgorithm instead of extending it.
  */
 readonly class None implements SignatureAlgorithm
 {

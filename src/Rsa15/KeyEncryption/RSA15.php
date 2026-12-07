@@ -24,6 +24,8 @@ use function trigger_deprecation;
  *
  * The class is not final because the deprecated Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15 extends it
  * until 5.0.0.
+ *
+ * @final The class will be final in 5.0.0: implement KeyEncryption instead of extending it.
  */
 readonly class RSA15 extends RSA
 {
