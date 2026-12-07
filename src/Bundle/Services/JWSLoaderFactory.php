@@ -38,6 +38,9 @@ final readonly class JWSLoaderFactory
      *
      * A fourth argument sets the maximum number of signatures of a token, passed to the loader. It is read with
      * func_num_args()/func_get_arg(3) until 5.0.0.
+     *
+     * From 5.0.0, the method returns a JWSLoaderInterface, implemented by EventDispatchingJWSLoader, which does not
+     * extend the class returned today: type the result with the interface.
      */
     public function create(array $serializers, array $algorithms, array $headerCheckers = []): JWSLoader
     {

@@ -20,6 +20,9 @@ final readonly class NestedTokenLoaderFactory
     /**
      * A seventh argument sets what the loader does with a token whose "cty" header parameter is outside the protected
      * header, and is passed to the loader. It is read with func_num_args()/func_get_arg(6) until 5.0.0.
+     *
+     * From 5.0.0, the method returns a NestedTokenLoaderInterface, implemented by EventDispatchingNestedTokenLoader,
+     * which does not extend the class returned today: type the result with the interface.
      */
     public function create(
         array $jweSerializers,

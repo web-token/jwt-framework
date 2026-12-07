@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Signature;
 
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\Services\JWSVerifierFactory;
 use Jose\Component\Signature\JWSVerifier as JWSVerifierService;
 use Jose\Component\Signature\JWSVerifierInterface;
@@ -36,8 +37,13 @@ final readonly class JWSVerifier extends AbstractSignatureSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWSVerifierService::class, $name . 'JwsVerifier');
-            $container->registerAliasForArgument($service_id, JWSVerifierInterface::class, $name . 'JwsVerifier');
+            ServiceAutowiringAliases::register(
+                $container,
+                $service_id,
+                JWSVerifierService::class,
+                JWSVerifierInterface::class,
+                $name . 'JwsVerifier'
+            );
         }
     }
 }

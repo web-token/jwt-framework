@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Signature;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
 use Jose\Bundle\JoseFramework\Services\JWSLoaderFactory;
 use Jose\Component\Signature\JWSLoader as JWSLoaderService;
@@ -45,8 +46,13 @@ final readonly class JWSLoader implements Source
             }
 
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWSLoaderService::class, $name . 'JwsLoader');
-            $container->registerAliasForArgument($service_id, JWSLoaderInterface::class, $name . 'JwsLoader');
+            ServiceAutowiringAliases::register(
+                $container,
+                $service_id,
+                JWSLoaderService::class,
+                JWSLoaderInterface::class,
+                $name . 'JwsLoader'
+            );
         }
     }
 
