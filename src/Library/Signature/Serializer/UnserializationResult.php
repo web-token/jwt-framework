@@ -9,9 +9,7 @@ use Jose\Component\Signature\JWS;
 /**
  * The result of the conversion of a string into a JWS by the JWSSerializerManager.
  *
- * It replaces the "?string &$name" output parameter of JWSSerializerManager::unserialize(): the name of the
- * serializer that converted the input is carried by the result instead of being written into a variable of the
- * caller.
+ * The name of the serializer that converted the input is carried by the result.
  */
 final readonly class UnserializationResult
 {

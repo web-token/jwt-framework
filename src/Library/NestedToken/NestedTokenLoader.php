@@ -52,29 +52,12 @@ class NestedTokenLoader implements NestedTokenLoaderInterface
 
     /**
      * This method will try to load, decrypt and verify the token. In case of failure, an exception is thrown, otherwise
-     * returns the JWS and populates the $signature variable.
-     *
-     * @param int|null $signature the index of the verified signature. Passing that argument is deprecated since 4.3.0
-     *                            and it will be removed in 5.0.0: use "loadAndVerify()" instead.
-     *
-     * @param-out int $signature
+     * returns the JWS.
      */
-    public function load(string $token, JWKSet $encryptionKeySet, JWKSet $signatureKeySet, ?int &$signature = null): JWS
+    public function load(string $token, JWKSet $encryptionKeySet, JWKSet $signatureKeySet): JWS
     {
-        if (func_num_args() >= 4) {
-            trigger_deprecation(
-                'web-token/jwt-framework',
-                '4.3.0',
-                'Passing the "$signature" argument to "%s::load()" is deprecated and the argument will be removed in 5.0.0. Please use "%s::loadAndVerify()" instead: it returns a "%s" object that carries the index of the verified signature instead of writing it into a variable of the caller.',
-                self::class,
-                self::class,
-                LoadingResult::class
-            );
-        }
-        $result = $this->loadAndVerify($token, $encryptionKeySet, $signatureKeySet);
-        $signature = $result->getSignatureIndex();
-
-        return $result->getJws();
+        return $this->loadAndVerify($token, $encryptionKeySet, $signatureKeySet)
+            ->getJws();
     }
 
     /**

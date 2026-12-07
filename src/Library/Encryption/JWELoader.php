@@ -13,7 +13,6 @@ use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Encryption\Serializer\JWESerializerManager;
 use Throwable;
 use function sprintf;
-use function trigger_deprecation;
 
 /**
  * @final The class will be final in 5.0.0: implement JWELoaderInterface and decorate the service instead of
@@ -65,53 +64,6 @@ class JWELoader implements JWELoaderInterface
     public function getSerializerManager(): JWESerializerManager
     {
         return $this->serializerManager;
-    }
-
-    /**
-     * This method will try to load and decrypt the given token using a JWK. If succeeded, the methods will populate the
-     * $recipient variable and returns the JWE.
-     *
-     * @param-out int $recipient
-     *
-     * @deprecated since 4.3.0, use "loadAndDecrypt()" instead. Will be removed in 5.0.0.
-     */
-    public function loadAndDecryptWithKey(string $token, JWK $key, ?int &$recipient): JWE
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::loadAndDecryptWithKey()" is deprecated and will be removed in 5.0.0. Please use "%s::loadAndDecrypt()" instead: it returns a "%s" object that carries the index of the decrypted recipient instead of writing it into a variable of the caller.',
-            self::class,
-            self::class,
-            LoadingResult::class
-        );
-        $keyset = new JWKSet([$key]);
-
-        return $this->loadAndDecryptWithKeySet($token, $keyset, $recipient);
-    }
-
-    /**
-     * This method will try to load and decrypt the given token using a JWKSet. If succeeded, the methods will populate
-     * the $recipient variable and returns the JWE.
-     *
-     * @param-out int $recipient
-     *
-     * @deprecated since 4.3.0, use "loadAndDecrypt()" instead. Will be removed in 5.0.0.
-     */
-    public function loadAndDecryptWithKeySet(string $token, JWKSet $keyset, ?int &$recipient): JWE
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::loadAndDecryptWithKeySet()" is deprecated and will be removed in 5.0.0. Please use "%s::loadAndDecrypt()" instead: it returns a "%s" object that carries the index of the decrypted recipient instead of writing it into a variable of the caller.',
-            self::class,
-            self::class,
-            LoadingResult::class
-        );
-        $result = $this->loadAndDecrypt($token, $keyset);
-        $recipient = $result->getRecipientIndex();
-
-        return $result->getJwe();
     }
 
     /**

@@ -95,6 +95,7 @@ final class AuthenticationTagLengthTest extends EncryptionTestCase
         $jwe = $this->getJWESerializerManager()
             ->unserialize($token);
 
-        return $decrypter->decryptUsingKey($jwe, $key, 0);
+        return $decrypter->decrypt($jwe, $key, 0)
+            ->isDecrypted();
     }
 }

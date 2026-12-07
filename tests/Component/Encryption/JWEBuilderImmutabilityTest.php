@@ -33,11 +33,10 @@ final class JWEBuilderImmutabilityTest extends EncryptionTestCase
             ])
             ->build();
 
-        static::assertTrue(
-            $this->getJWEDecrypterFactory()
-                ->create(['A128KW', 'A128CBC-HS256'])
-                ->decryptUsingKey($jwe, $this->getKey(), 0)
-        );
+        $decryption = $this->getJWEDecrypterFactory()
+            ->create(['A128KW', 'A128CBC-HS256'])->decrypt($jwe, $this->getKey(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $jwe->getPayload());
     }
 
@@ -67,11 +66,10 @@ final class JWEBuilderImmutabilityTest extends EncryptionTestCase
         static::assertCount(1, $jwe->getRecipients());
         static::assertNull($jwe->getAAD());
         static::assertFalse($jwe->hasSharedProtectedHeaderParameter('cty'));
-        static::assertTrue(
-            $this->getJWEDecrypterFactory()
-                ->create(['A128KW', 'A128CBC-HS256'])
-                ->decryptUsingKey($jwe, $this->getKey(), 0)
-        );
+        $decryption = $this->getJWEDecrypterFactory()
+            ->create(['A128KW', 'A128CBC-HS256'])->decrypt($jwe, $this->getKey(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame('Another payload.', $jwe->getPayload());
     }
 

@@ -15,10 +15,6 @@ use Jose\Component\Encryption\JWEDecrypterInterface;
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
-use function func_get_arg;
-use function func_num_args;
-use function is_callable;
-use function trigger_deprecation;
 
 /**
  * Dispatches an event whenever a recipient is decrypted, without extending the decrypter it decorates.
@@ -69,65 +65,5 @@ final readonly class EventDispatchingJWEDecrypter implements JWEDecrypterInterfa
         }
 
         return $result;
-    }
-
-    /**
-     * @deprecated since 4.3.0, use "decrypt()" instead. Will be removed in 5.0.0.
-     */
-    public function decryptUsingKey(JWE &$jwe, JWK $jwk, int $recipient, ?JWK $senderKey = null): bool
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::decryptUsingKey()" is deprecated and will be removed in 5.0.0. Please use "%s::decrypt()" instead: it returns a "%s" object that carries the decrypted JWE instead of replacing the variable of the caller.',
-            self::class,
-            self::class,
-            DecryptionResult::class
-        );
-        $jwkset = new JWKSet([$jwk]);
-        $successJwk = null;
-
-        return $this->decryptUsingKeySet($jwe, $jwkset, $recipient, $successJwk, $senderKey);
-    }
-
-    /**
-     * The callable used by the loaders to observe the keys that were discarded is not part of the signature: it is
-     * read with func_num_args()/func_get_arg(5) and forwarded to "decrypt()", otherwise the reason of a failure would
-     * be lost as soon as the decrypter is decorated.
-     *
-     * @param-out JWK|null $jwk
-     *
-     * @deprecated since 4.3.0, use "decrypt()" instead. Will be removed in 5.0.0.
-     */
-    public function decryptUsingKeySet(
-        JWE &$jwe,
-        JWKSet $jwkset,
-        int $recipient,
-        ?JWK &$jwk = null,
-        ?JWK $senderKey = null
-    ): bool {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::decryptUsingKeySet()" is deprecated and will be removed in 5.0.0. Please use "%s::decrypt()" instead: it returns a "%s" object that carries the decrypted JWE and the key instead of replacing the variables of the caller.',
-            self::class,
-            self::class,
-            DecryptionResult::class
-        );
-        $onError = func_num_args() >= 6 ? func_get_arg(5) : null;
-        if (! is_callable($onError)) {
-            $onError = null;
-        }
-        $result = $this->decrypt($jwe, $jwkset, $recipient, $senderKey, $onError);
-        if (! $result->isDecrypted()) {
-            return false;
-        }
-        $jwe = $result->getJwe();
-        $successJwk = $result->getKey();
-        if ($successJwk !== null) {
-            $jwk = $successJwk;
-        }
-
-        return true;
     }
 }

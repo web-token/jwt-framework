@@ -279,7 +279,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         static::assertSame('RSA-OAEP', $loaded->getSharedProtectedHeaderParameter('alg'));
         static::assertSame('A256GCM', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('The true sign of intelligence is not knowledge but imagination.', $loaded->getPayload());
     }
 
@@ -298,7 +300,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
             );
 
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $loaded->getPayload());
     }
 
@@ -319,7 +323,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         static::assertSame('A128KW', $loaded->getSharedProtectedHeaderParameter('alg'));
         static::assertSame('A128CBC-HS256', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getSymmetricKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $loaded->getPayload());
     }
 

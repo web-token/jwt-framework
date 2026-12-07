@@ -15,10 +15,6 @@ use Jose\Component\Signature\VerificationResult;
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
-use function func_get_arg;
-use function func_num_args;
-use function is_callable;
-use function trigger_deprecation;
 
 /**
  * Dispatches an event whenever a signature is verified, without extending the verifier it decorates.
@@ -67,41 +63,5 @@ final readonly class EventDispatchingJWSVerifier implements JWSVerifierInterface
     {
         return $this->verify($jws, $jwk, $signature, $detachedPayload)
             ->isVerified();
-    }
-
-    /**
-     * The callable used by the loaders to observe the keys that were discarded is not part of the signature: it is
-     * read with func_num_args()/func_get_arg(5) and forwarded to "verify()", otherwise the reason of a failure would
-     * be lost as soon as the verifier is decorated.
-     *
-     * @param-out JWK|null $jwk
-     *
-     * @deprecated since 4.3.0, use "verify()" instead. Will be removed in 5.0.0.
-     */
-    public function verifyWithKeySet(
-        JWS $jws,
-        JWKSet $jwkset,
-        int $signatureIndex,
-        ?string $detachedPayload = null,
-        ?JWK &$jwk = null
-    ): bool {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::verifyWithKeySet()" is deprecated and will be removed in 5.0.0. Please use "%s::verify()" instead: it returns a "%s" object that carries the key instead of writing it into a variable of the caller.',
-            self::class,
-            self::class,
-            VerificationResult::class
-        );
-        $onError = func_num_args() >= 6 ? func_get_arg(5) : null;
-        if (! is_callable($onError)) {
-            $onError = null;
-        }
-        $result = $this->verify($jws, $jwkset, $signatureIndex, $detachedPayload, $onError);
-        if ($result->isVerified()) {
-            $jwk = $result->getKey();
-        }
-
-        return $result->isVerified();
     }
 }

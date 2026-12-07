@@ -23,18 +23,8 @@ interface NestedTokenLoaderInterface
     public function loadAndVerify(string $token, JWKSet $encryptionKeySet, JWKSet $signatureKeySet): LoadingResult;
 
     /**
-     * Loads, decrypts and verifies the token. In case of failure, an exception is thrown, otherwise the JWS is returned
-     * and the $signature variable is populated.
-     *
-     * @param int|null $signature the index of the verified signature. Passing that argument is deprecated since 4.3.0
-     *                            and it will be removed in 5.0.0: use "loadAndVerify()" instead.
-     *
-     * @param-out int $signature
+     * Loads, decrypts and verifies the token. In case of failure, an exception is thrown, otherwise the JWS is
+     * returned.
      */
-    public function load(
-        string $token,
-        JWKSet $encryptionKeySet,
-        JWKSet $signatureKeySet,
-        ?int &$signature = null
-    ): JWS;
+    public function load(string $token, JWKSet $encryptionKeySet, JWKSet $signatureKeySet): JWS;
 }

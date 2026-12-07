@@ -52,11 +52,15 @@ final class A128KWAndA128GCMEncryptionWithAdditionalAuthenticatedDataTest extend
 
         $loaded_flattened_json = $this->getJWESerializerManager()
             ->unserialize($expected_flattened_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_flattened_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_flattened_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_flattened_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($expected_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertSame(
             $expected_ciphertext,
@@ -120,11 +124,15 @@ final class A128KWAndA128GCMEncryptionWithAdditionalAuthenticatedDataTest extend
 
         $loaded_flattened_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_flattened', $jwe, 0));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_flattened_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_flattened_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_flattened_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_general', $jwe));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertSame($protectedHeader, $loaded_flattened_json->getSharedProtectedHeader());
 
