@@ -13,7 +13,6 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\Core\Util\HeaderParameterChecker;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\AbstractECDHAESKW;
@@ -37,20 +36,15 @@ use function sprintf;
 use function strlen;
 use function trigger_deprecation;
 
-/**
- * @final The class will be final in 5.0.0: implement JWEDecrypterInterface and decorate the service instead of
- * extending it.
- */
-class JWEDecrypter implements JWEDecrypterInterface
+final readonly class JWEDecrypter implements JWEDecrypterInterface
 {
-    private readonly AlgorithmManager $keyEncryptionAlgorithmManager;
+    private AlgorithmManager $keyEncryptionAlgorithmManager;
 
-    private readonly AlgorithmManager $contentEncryptionAlgorithmManager;
+    private AlgorithmManager $contentEncryptionAlgorithmManager;
 
     public function __construct(AlgorithmManager $algorithmManager)
     {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWEDecrypterInterface::class);
-        $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
+        $managers = EncryptionAlgorithmManagers::split($algorithmManager, self::class);
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
     }

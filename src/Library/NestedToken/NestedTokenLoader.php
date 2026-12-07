@@ -8,7 +8,6 @@ use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidHeaderParameterException;
 use Jose\Component\Core\Exception\InvalidPayloadException;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWELoaderInterface;
 use Jose\Component\Signature\JWS;
@@ -16,11 +15,7 @@ use Jose\Component\Signature\JWSLoaderInterface;
 use Jose\Component\Signature\LoadingResult;
 use function is_string;
 
-/**
- * @final The class will be final in 5.0.0: implement NestedTokenLoaderInterface and decorate the service instead of
- * extending it.
- */
-class NestedTokenLoader implements NestedTokenLoaderInterface
+final readonly class NestedTokenLoader implements NestedTokenLoaderInterface
 {
     /**
      * A JWE carries a nested token when its "cty" header parameter is "JWT". Its authentication tag covers its protected
@@ -29,11 +24,10 @@ class NestedTokenLoader implements NestedTokenLoaderInterface
      * default, refuses it before its payload is read.
      */
     public function __construct(
-        private readonly JWELoaderInterface $jweLoader,
-        private readonly JWSLoaderInterface $jwsLoader,
-        private readonly bool $allowUnprotectedContentType = false
+        private JWELoaderInterface $jweLoader,
+        private JWSLoaderInterface $jwsLoader,
+        private bool $allowUnprotectedContentType = false
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, NestedTokenLoaderInterface::class);
     }
 
     /**

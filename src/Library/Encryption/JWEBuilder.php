@@ -14,7 +14,6 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\HeaderParameterChecker;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\JsonConverter;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
@@ -41,32 +40,29 @@ use function strlen;
  * complete header of each recipient, which is only known once every shared header is set: they are resolved
  * by build(), together with all the checks that involve more than one recipient. The order of the calls is
  * therefore irrelevant.
- *
- * @final The class will be final in 5.0.0: implement JWEBuilderInterface and decorate the service instead of
- * extending it.
  */
-class JWEBuilder implements JWEBuilderInterface
+final class JWEBuilder implements JWEBuilderInterface
 {
-    protected ?JWK $senderKey = null;
+    private ?JWK $senderKey = null;
 
-    protected ?string $payload = null;
+    private ?string $payload = null;
 
-    protected ?string $aad = null;
+    private ?string $aad = null;
 
     /**
      * @var list<RecipientSpec>
      */
-    protected array $recipients = [];
+    private array $recipients = [];
 
     /**
      * @var array<string, mixed>
      */
-    protected array $sharedProtectedHeader = [];
+    private array $sharedProtectedHeader = [];
 
     /**
      * @var array<string, mixed>
      */
-    protected array $sharedHeader = [];
+    private array $sharedHeader = [];
 
     private readonly AlgorithmManager $keyEncryptionAlgorithmManager;
 
@@ -74,8 +70,7 @@ class JWEBuilder implements JWEBuilderInterface
 
     public function __construct(AlgorithmManager $algorithmManager)
     {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWEBuilderInterface::class);
-        $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
+        $managers = EncryptionAlgorithmManagers::split($algorithmManager, self::class);
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
     }

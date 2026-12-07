@@ -13,7 +13,7 @@ use Jose\Component\Signature\Serializer\JWSSerializerManager;
  * Loads a serialized JWS, checks its header and verifies its signatures.
  *
  * The interface is implemented by JWSLoader and by every object that decorates it. Decoration is the supported way of
- * plugging behaviour into the loader: JWSLoader is annotated as final and will be final in 5.0.0.
+ * plugging behaviour into the loader: JWSLoader is final.
  */
 interface JWSLoaderInterface
 {

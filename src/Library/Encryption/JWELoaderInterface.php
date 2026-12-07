@@ -13,7 +13,7 @@ use Jose\Component\Encryption\Serializer\JWESerializerManager;
  * Loads a serialized JWE, checks its header and decrypts it.
  *
  * The interface is implemented by JWELoader and by every object that decorates it. Decoration is the supported way of
- * plugging behaviour into the loader: JWELoader is annotated as final and will be final in 5.0.0.
+ * plugging behaviour into the loader: JWELoader is final.
  */
 interface JWELoaderInterface
 {
