@@ -49,8 +49,12 @@ abstract readonly class AESKW implements KeyWrapping
      * @param array<string, mixed> $completeHeader
      */
     #[Override]
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string
-    {
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string {
         $k = $this->getKey($key);
         $wrapper = $this->getWrapper();
 

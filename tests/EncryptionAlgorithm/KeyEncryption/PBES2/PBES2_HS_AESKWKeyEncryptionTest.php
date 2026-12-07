@@ -129,7 +129,7 @@ final class PBES2_HS_AESKWKeyEncryptionTest extends TestCase
 
         $wrapped_cek = Base64UrlSafe::decode('TrqXOwuNUfDV9VPTNbyGvEJ9JMjefAVn-TR1uIxR9p6hsRQh9Tk7BA');
 
-        static::assertSame($expected_cek, $pbes2->unwrapKey($key, $wrapped_cek, $header));
+        static::assertSame($expected_cek, $pbes2->unwrapKey($key, $wrapped_cek, $header, 256));
     }
 
     #[Test]
@@ -237,7 +237,7 @@ final class PBES2_HS_AESKWKeyEncryptionTest extends TestCase
         $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('p2s', $header);
         static::assertSame(4096, $header['p2c']);
-        static::assertSame($cek, $pbes2->unwrapKey($key, $encrypted_cek, $header));
+        static::assertSame($cek, $pbes2->unwrapKey($key, $encrypted_cek, $header, 256));
     }
 
     #[Test]
@@ -345,7 +345,7 @@ final class PBES2_HS_AESKWKeyEncryptionTest extends TestCase
         $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('p2s', $header);
         static::assertSame(4096, $header['p2c']);
-        static::assertSame($cek, $pbes2->unwrapKey($key, $encrypted_cek, $header));
+        static::assertSame($cek, $pbes2->unwrapKey($key, $encrypted_cek, $header, 256));
     }
 
     #[Test]
@@ -453,7 +453,7 @@ final class PBES2_HS_AESKWKeyEncryptionTest extends TestCase
         $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('p2s', $header);
         static::assertSame(4096, $header['p2c']);
-        static::assertSame($cek, $pbes2->unwrapKey($key, $encrypted_cek, $header));
+        static::assertSame($cek, $pbes2->unwrapKey($key, $encrypted_cek, $header, 256));
     }
 
     #[Test]
@@ -839,7 +839,7 @@ final class PBES2_HS_AESKWKeyEncryptionTest extends TestCase
 
         $wrapped_cek = Base64UrlSafe::decode('TrqXOwuNUfDV9VPTNbyGvEJ9JMjefAVn-TR1uIxR9p6hsRQh9Tk7BA');
 
-        $pbes2->unwrapKey($key, $wrapped_cek, $header);
+        $pbes2->unwrapKey($key, $wrapped_cek, $header, 256);
     }
 
     #[Test]
@@ -911,7 +911,7 @@ final class PBES2_HS_AESKWKeyEncryptionTest extends TestCase
 
         $wrapped_cek = Base64UrlSafe::decode('TrqXOwuNUfDV9VPTNbyGvEJ9JMjefAVn-TR1uIxR9p6hsRQh9Tk7BA');
 
-        $pbes2->unwrapKey($key, $wrapped_cek, $header);
+        $pbes2->unwrapKey($key, $wrapped_cek, $header, 256);
     }
 
     /**

@@ -26,7 +26,7 @@ final class RSAOAEPKeyEncryptionTest extends TestCase
         $jwk = $this->getKey();
 
         $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
-        $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
+        $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header, 256);
 
         static::assertSame($cek, $decrypted);
     }
@@ -40,7 +40,7 @@ final class RSAOAEPKeyEncryptionTest extends TestCase
         $jwk = $this->getKey();
 
         $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
-        $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
+        $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header, 256);
 
         static::assertSame($cek, $decrypted);
     }
