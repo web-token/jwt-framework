@@ -13,8 +13,9 @@ use function implode;
 use function sprintf;
 
 /**
- * The two algorithm managers the JWE builder and the JWE decrypter work with, extracted from the single manager they
- * receive: the one with the key encryption algorithms and the one with the content encryption algorithms.
+ * The two algorithm managers the JWE builder and the JWE decrypter work with: the one with the key encryption
+ * algorithms and the one with the content encryption algorithms, checked as they are given or extracted from a single
+ * manager by the factories.
  *
  * @internal
  */
@@ -24,6 +25,27 @@ final readonly class EncryptionAlgorithmManagers
         public AlgorithmManager $keyEncryption,
         public AlgorithmManager $contentEncryption
     ) {
+    }
+
+    /**
+     * Checks the two managers given to the builder or the decrypter.
+     *
+     * @throws InvalidArgumentException if one of the two managers contains an algorithm of another kind
+     */
+    public static function check(
+        AlgorithmManager $keyEncryptionAlgorithmManager,
+        AlgorithmManager $contentEncryptionAlgorithmManager,
+        string $caller
+    ): self {
+        self::checkKind($keyEncryptionAlgorithmManager, KeyEncryptionAlgorithm::class, 'key encryption', $caller);
+        self::checkKind(
+            $contentEncryptionAlgorithmManager,
+            ContentEncryptionAlgorithm::class,
+            'content encryption',
+            $caller
+        );
+
+        return new self($keyEncryptionAlgorithmManager, $contentEncryptionAlgorithmManager);
     }
 
     /**
@@ -66,5 +88,27 @@ final readonly class EncryptionAlgorithmManagers
         return new self(new AlgorithmManager($keyEncryptionAlgorithms), new AlgorithmManager(
             $contentEncryptionAlgorithms
         ));
+    }
+
+    /**
+     * @param class-string $kind
+     */
+    private static function checkKind(AlgorithmManager $manager, string $kind, string $name, string $caller): void
+    {
+        $rejected = [];
+        foreach ($manager->all() as $alias => $algorithm) {
+            if (! $algorithm instanceof $kind) {
+                $rejected[] = $alias;
+            }
+        }
+        if (count($rejected) !== 0) {
+            throw new InvalidArgumentException(sprintf(
+                'The %s algorithm manager given to "%s" contains algorithms that are not %s algorithms: %s.',
+                $name,
+                $caller,
+                $name,
+                implode(', ', $rejected)
+            ));
+        }
     }
 }

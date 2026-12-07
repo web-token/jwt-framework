@@ -12,6 +12,7 @@ use Jose\Component\Core\JWKSet;
 use Jose\Component\Encryption\DecryptionResult;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEDecrypter as BaseJWEDecrypter;
+use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
@@ -26,7 +27,8 @@ final class JWEDecrypter extends BaseJWEDecrypter
         AlgorithmManager $algorithmManager,
         private readonly EventDispatcherInterface $eventDispatcher
     ) {
-        parent::__construct($algorithmManager);
+        $managers = EncryptionAlgorithmManagers::split($algorithmManager, self::class);
+        parent::__construct($managers->keyEncryption, $managers->contentEncryption);
     }
 
     /**

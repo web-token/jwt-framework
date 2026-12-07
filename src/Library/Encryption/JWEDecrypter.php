@@ -49,10 +49,19 @@ class JWEDecrypter implements JWEDecrypterInterface
 
     private readonly AlgorithmManager $contentEncryptionAlgorithmManager;
 
-    public function __construct(AlgorithmManager $algorithmManager)
-    {
+    /**
+     * @throws InvalidArgumentException if a manager contains an algorithm of another kind
+     */
+    public function __construct(
+        AlgorithmManager $keyEncryptionAlgorithmManager,
+        AlgorithmManager $contentEncryptionAlgorithmManager
+    ) {
         InheritanceChecker::warnIfExtended(static::class, self::class, JWEDecrypterInterface::class);
-        $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
+        $managers = EncryptionAlgorithmManagers::check(
+            $keyEncryptionAlgorithmManager,
+            $contentEncryptionAlgorithmManager,
+            static::class
+        );
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
     }

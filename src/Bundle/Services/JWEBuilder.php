@@ -9,6 +9,7 @@ use Jose\Bundle\JoseFramework\Event\JWEBuiltSuccessEvent;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEBuilder as BaseJWEBuilder;
+use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
@@ -23,7 +24,8 @@ final class JWEBuilder extends BaseJWEBuilder
         AlgorithmManager $algorithmManager,
         private readonly EventDispatcherInterface $eventDispatcher
     ) {
-        parent::__construct($algorithmManager);
+        $managers = EncryptionAlgorithmManagers::split($algorithmManager, self::class);
+        parent::__construct($managers->keyEncryption, $managers->contentEncryption);
     }
 
     #[Override]
