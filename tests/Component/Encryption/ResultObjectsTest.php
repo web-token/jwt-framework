@@ -140,9 +140,11 @@ final class ResultObjectsTest extends EncryptionTestCase
     #[Test]
     public function theDeprecatedKeyMethodStillGoesThroughItsKeySetCounterpart(): void
     {
-        $algorithmManager = $this->getAlgorithmManagerFactory()
-            ->create(['A256KW', 'A256GCM']);
-        $decrypter = new class($algorithmManager) extends JWEDecrypter {
+        $keyEncryptionAlgorithms = $this->getAlgorithmManagerFactory()
+            ->create(['A256KW']);
+        $contentEncryptionAlgorithms = $this->getAlgorithmManagerFactory()
+            ->create(['A256GCM']);
+        $decrypter = new class($keyEncryptionAlgorithms, $contentEncryptionAlgorithms) extends JWEDecrypter {
             public bool $keySetMethodWasCalled = false;
 
             #[Override]
