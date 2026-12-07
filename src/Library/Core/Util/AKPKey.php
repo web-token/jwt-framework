@@ -25,7 +25,6 @@ use function is_array;
 use function is_string;
 use function sprintf;
 use function strlen;
-use const PHP_VERSION_ID;
 
 /**
  * Algorithm Key Pair keys (RFC 9964 section 3) holding ML-DSA material: the checks the RFC requires, the PEM forms
@@ -101,11 +100,11 @@ final readonly class AKPKey
     private const PROBE_KEY = "-----BEGIN PRIVATE KEY-----\nMDQCAQAwCwYJYIZIAWUDBAMRBCKAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAA\n-----END PRIVATE KEY-----\n";
 
     /**
-     * Tells whether the platform can compute ML-DSA: PHP 8.4 or later, and an OpenSSL runtime that provides it.
+     * Tells whether the platform can compute ML-DSA: an OpenSSL runtime that provides it.
      */
     public static function supportsOpenSSL(): bool
     {
-        return PHP_VERSION_ID >= 80400 && self::isProvidedByOpenSSL();
+        return self::isProvidedByOpenSSL();
     }
 
     /**
@@ -129,10 +128,6 @@ final readonly class AKPKey
      */
     public static function missingDependency(): string
     {
-        if (PHP_VERSION_ID < 80400) {
-            return 'PHP 8.4 or later, as earlier versions cannot sign or verify without a digest through OpenSSL';
-        }
-
         return 'an OpenSSL library that provides ML-DSA (OpenSSL 3.5 or later), which the one PHP loaded does not';
     }
 
