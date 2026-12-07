@@ -46,10 +46,9 @@ final class ECDHSSKeyAgreementTest extends TestCase
             'apv' => 'Qm9i',
         ];
         $ecdh_ss = new ECDHSS();
-        $additional_header_values = [];
 
-        $ecdh_ss->getAgreementKey(128, 'A128GCM', $receiver, $sender, $header, $additional_header_values);
-        static::assertArrayNotHasKey('epk', $additional_header_values);
+        $agreement = $ecdh_ss->getAgreementKey(128, 'A128GCM', $receiver, $sender, $header);
+        static::assertArrayNotHasKey('epk', $agreement->getAdditionalHeader());
     }
 
     #[Test]
@@ -111,15 +110,15 @@ final class ECDHSSKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_ss = new ECDHSSA128KW();
-        $encrypted_cek = $ecdh_ss->wrapAgreementKey(
+        $wrappedKey = $ecdh_ss->wrapAgreementKey(
             $receiver->toPublic(),
             $sender,
             $cek,
             128,
-            $additional_header_values,
             $additional_header_values
         );
-        static::assertArrayNotHasKey('epk', $additional_header_values);
+        static::assertArrayNotHasKey('epk', $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertSame(
             $cek,
             $ecdh_ss->unwrapAgreementKey($sender->toPublic(), $receiver, $encrypted_cek, 128, $additional_header_values)
@@ -187,15 +186,15 @@ final class ECDHSSKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_ss = new ECDHSSA128KW();
-        $encrypted_cek = $ecdh_ss->wrapAgreementKey(
+        $wrappedKey = $ecdh_ss->wrapAgreementKey(
             $receiver->toPublic(),
             $sender,
             $cek,
             128,
-            $additional_header_values,
             $additional_header_values
         );
-        static::assertArrayNotHasKey('epk', $additional_header_values);
+        static::assertArrayNotHasKey('epk', $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertSame(
             $cek,
             $ecdh_ss->unwrapAgreementKey($sender->toPublic(), $receiver, $encrypted_cek, 128, $additional_header_values)
@@ -264,15 +263,15 @@ final class ECDHSSKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_ss = new ECDHSSA192KW();
-        $encrypted_cek = $ecdh_ss->wrapAgreementKey(
+        $wrappedKey = $ecdh_ss->wrapAgreementKey(
             $receiver->toPublic(),
             $sender,
             $cek,
             128,
-            $additional_header_values,
             $additional_header_values
         );
-        static::assertArrayNotHasKey('epk', $additional_header_values);
+        static::assertArrayNotHasKey('epk', $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertSame(
             $cek,
             $ecdh_ss->unwrapAgreementKey($sender->toPublic(), $receiver, $encrypted_cek, 128, $additional_header_values)
@@ -341,15 +340,15 @@ final class ECDHSSKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_ss = new ECDHSSA256KW();
-        $encrypted_cek = $ecdh_ss->wrapAgreementKey(
+        $wrappedKey = $ecdh_ss->wrapAgreementKey(
             $receiver->toPublic(),
             $sender,
             $cek,
             128,
-            $additional_header_values,
             $additional_header_values
         );
-        static::assertArrayNotHasKey('epk', $additional_header_values);
+        static::assertArrayNotHasKey('epk', $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertSame(
             $cek,
             $ecdh_ss->unwrapAgreementKey($sender->toPublic(), $receiver, $encrypted_cek, 128, $additional_header_values)

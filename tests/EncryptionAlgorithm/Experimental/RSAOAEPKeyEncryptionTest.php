@@ -25,8 +25,7 @@ final class RSAOAEPKeyEncryptionTest extends TestCase
         $cek = random_bytes(256 / 8);
         $jwk = $this->getKey();
 
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
         $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
 
         static::assertSame($cek, $decrypted);
@@ -40,8 +39,7 @@ final class RSAOAEPKeyEncryptionTest extends TestCase
         $cek = random_bytes(256 / 8);
         $jwk = $this->getKey();
 
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
         $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
 
         static::assertSame($cek, $decrypted);

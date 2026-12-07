@@ -37,8 +37,7 @@ final class RSA15ExpectedCekSizeTest extends TestCase
             'alg' => 'RSA1_5',
             'enc' => 'A128GCM',
         ];
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
 
         $decrypted = null;
         $deprecations = $this->collectDeprecations(static function () use (
@@ -69,8 +68,7 @@ final class RSA15ExpectedCekSizeTest extends TestCase
             'alg' => 'RSA1_5',
             'enc' => 'A128GCM',
         ];
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
 
         $decrypted = null;
         $deprecations = $this->collectDeprecations(static function () use (

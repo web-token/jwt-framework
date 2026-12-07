@@ -90,14 +90,15 @@ final class ECDHSSStaticKeysTest extends EncryptionTestCase
         ];
 
         static::assertSame(
-            $ecdhss->getAgreementKey(128, 'A128GCM', self::key($crv, 'recipient')->toPublic(), self::key($crv, 'sender')),
+            $ecdhss->getAgreementKey(128, 'A128GCM', self::key($crv, 'recipient')->toPublic(), self::key($crv, 'sender'))
+                ->getKey(),
             $ecdhss->getAgreementKey(
                 128,
                 'A128GCM',
                 self::key($crv, 'recipient'),
                 self::key($crv, 'sender')->toPublic(),
                 $header
-            )
+            )->getKey()
         );
     }
 

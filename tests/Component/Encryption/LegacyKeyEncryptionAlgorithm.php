@@ -6,6 +6,7 @@ namespace Jose\Tests\Component\Encryption;
 
 use Jose\Component\Core\JWK;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyEncryption;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey;
 use Override;
 use function func_num_args;
 
@@ -42,12 +43,11 @@ final class LegacyKeyEncryptionAlgorithm implements KeyEncryption
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     #[Override]
-    public function encryptKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string
+    public function encryptKey(JWK $key, string $cek, array $completeHeader): WrappedKey
     {
-        return $cek;
+        return new WrappedKey($cek);
     }
 
     /**

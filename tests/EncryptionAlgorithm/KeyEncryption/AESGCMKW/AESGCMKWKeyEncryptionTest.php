@@ -35,7 +35,9 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A128GCMKW();
 
-        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header, $header);
+        $wrappedKey = $aeskw->wrapKey($key, $cek, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $wrapped_cek = $wrappedKey->getKey();
 
         static::assertArrayHasKey('iv', $header);
         static::assertArrayHasKey('tag', $header);
@@ -59,7 +61,7 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A128GCMKW();
 
-        $aeskw->wrapKey($key, $cek, $header, $header);
+        $aeskw->wrapKey($key, $cek, $header);
     }
 
     #[Test]
@@ -94,7 +96,9 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A192GCMKW();
 
-        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header, $header);
+        $wrappedKey = $aeskw->wrapKey($key, $cek, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $wrapped_cek = $wrappedKey->getKey();
 
         static::assertArrayHasKey('iv', $header);
         static::assertArrayHasKey('tag', $header);
@@ -118,7 +122,9 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A256GCMKW();
 
-        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header, $header);
+        $wrappedKey = $aeskw->wrapKey($key, $cek, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $wrapped_cek = $wrappedKey->getKey();
 
         static::assertArrayHasKey('iv', $header);
         static::assertArrayHasKey('tag', $header);
@@ -138,7 +144,9 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
         ]);
         $cek = random_bytes(32);
 
-        $wrapped_cek = $algorithm->wrapKey($key, $cek, $header, $header);
+        $wrappedKey = $algorithm->wrapKey($key, $cek, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $wrapped_cek = $wrappedKey->getKey();
         $tag = Base64UrlSafe::decodeNoPadding($header['tag']);
         $header['tag'] = Base64UrlSafe::encodeUnpadded(mb_substr($tag, 0, $length, '8bit'));
 

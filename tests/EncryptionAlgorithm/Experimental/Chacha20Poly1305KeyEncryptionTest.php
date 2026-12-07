@@ -33,7 +33,9 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
 
         static::assertArrayHasKey('nonce', $additionalHeader);
         static::assertArrayHasKey('tag', $additionalHeader);
@@ -50,7 +52,9 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
 
         $encrypted = substr_replace($encrypted, $encrypted[0] ^ "\xff", 0, 1);
 
@@ -67,7 +71,9 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
 
         $tag = Base64UrlSafe::decodeNoPadding($additionalHeader['tag']);
         $tag = substr_replace($tag, $tag[0] ^ "\xff", 0, 1);
@@ -86,7 +92,9 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
         unset($additionalHeader['tag']);
 
         $this->expectException(InvalidArgumentException::class);

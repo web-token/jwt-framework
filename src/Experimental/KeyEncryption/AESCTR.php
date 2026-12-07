@@ -11,6 +11,7 @@ use Jose\Component\Core\Exception\InvalidKeyException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyEncryption;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey;
 use Override;
 use function in_array;
 use function is_string;
@@ -27,23 +28,21 @@ abstract readonly class AESCTR implements KeyEncryption
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     #[Override]
-    public function encryptKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string
+    public function encryptKey(JWK $key, string $cek, array $completeHeader): WrappedKey
     {
         $k = $this->getKey($key);
         $iv = random_bytes(16);
-
-        // We set header parameters
-        $additionalHeader['iv'] = Base64UrlSafe::encodeUnpadded($iv);
 
         $result = openssl_encrypt($cek, $this->getMode(), $k, OPENSSL_RAW_DATA, $iv);
         if ($result === false) {
             throw new EncryptionFailedException('Unable to encrypt the CEK');
         }
 
-        return $result;
+        return new WrappedKey($result, [
+            'iv' => Base64UrlSafe::encodeUnpadded($iv),
+        ]);
     }
 
     /**

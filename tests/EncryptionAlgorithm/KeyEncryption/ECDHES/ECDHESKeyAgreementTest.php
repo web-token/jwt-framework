@@ -41,9 +41,9 @@ final class ECDHESKeyAgreementTest extends TestCase
             'apv' => 'Qm9i',
         ];
         $ecdh_es = new ECDHES();
-        $additional_header_values = [];
 
-        $ecdh_es->getAgreementKey(128, 'A128GCM', $receiver, null, $header, $additional_header_values);
+        $agreement = $ecdh_es->getAgreementKey(128, 'A128GCM', $receiver, null, $header);
+        $additional_header_values = $agreement->getAdditionalHeader();
         static::assertArrayHasKey('epk', $additional_header_values);
         static::assertArrayHasKey('kty', $additional_header_values['epk']);
         static::assertArrayHasKey('crv', $additional_header_values['epk']);
@@ -109,7 +109,9 @@ final class ECDHESKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_es = new ECDHESA128KW();
-        $encrypted_cek = $ecdh_es->wrapAgreementKey($public, null, $cek, 128, $header, $header);
+        $wrappedKey = $ecdh_es->wrapAgreementKey($public, null, $cek, 128, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('epk', $header);
         static::assertArrayHasKey('crv', $header['epk']);
         static::assertArrayHasKey('kty', $header['epk']);
@@ -176,7 +178,9 @@ final class ECDHESKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_es = new ECDHESA128KW();
-        $encrypted_cek = $ecdh_es->wrapAgreementKey($public, null, $cek, 128, $header, $header);
+        $wrappedKey = $ecdh_es->wrapAgreementKey($public, null, $cek, 128, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('epk', $header);
         static::assertArrayHasKey('crv', $header['epk']);
         static::assertArrayHasKey('kty', $header['epk']);
@@ -243,7 +247,9 @@ final class ECDHESKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_es = new ECDHESA192KW();
-        $encrypted_cek = $ecdh_es->wrapAgreementKey($public, null, $cek, 192, $header, $header);
+        $wrappedKey = $ecdh_es->wrapAgreementKey($public, null, $cek, 192, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('epk', $header);
         static::assertArrayHasKey('crv', $header['epk']);
         static::assertArrayHasKey('kty', $header['epk']);
@@ -316,7 +322,9 @@ final class ECDHESKeyAgreementTest extends TestCase
         $cek = hex2bin(implode('', $cek));
 
         $ecdh_es = new ECDHESA256KW();
-        $encrypted_cek = $ecdh_es->wrapAgreementKey($public, null, $cek, 256, $header, $header);
+        $wrappedKey = $ecdh_es->wrapAgreementKey($public, null, $cek, 256, $header);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $encrypted_cek = $wrappedKey->getKey();
         static::assertArrayHasKey('epk', $header);
         static::assertArrayHasKey('crv', $header['epk']);
         static::assertArrayHasKey('kty', $header['epk']);

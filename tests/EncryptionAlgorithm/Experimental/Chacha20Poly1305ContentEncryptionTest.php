@@ -37,7 +37,9 @@ final class Chacha20Poly1305ContentEncryptionTest extends TestCase
 
         $additionalHeader = [];
         try {
-            $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+            $wrappedKey = $algorithm->encryptKey($jwk, $cek, $header);
+            $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+            $encrypted = $wrappedKey->getKey();
             $decrypted = $algorithm->decryptKey($jwk, $encrypted, $additionalHeader);
 
             static::assertSame($cek, $decrypted);

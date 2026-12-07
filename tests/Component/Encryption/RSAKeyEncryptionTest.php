@@ -48,8 +48,7 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $header = [];
         $data = 'Live long and Prosper.';
 
-        $additionalHeader = [];
-        $rsa1_5->encryptKey($key, $data, $header, $additionalHeader);
+        $rsa1_5->encryptKey($key, $data, $header);
     }
 
     /**
@@ -115,8 +114,7 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         );
 
         $rsa1_5 = new RSA15();
-        $additionalHeader = [];
-        $encrypted = $rsa1_5->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $rsa1_5->encryptKey($jwk, $cek, $header)->getKey();
 
         static::assertSame($cek, $rsa1_5->decryptKey($jwk, $encrypted, $header));
         static::assertSame($cek, $rsa1_5->decryptKey($jwk, $from_specification, $header));
@@ -185,8 +183,7 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         );
 
         $rsa_oaep = new RSAOAEP();
-        $additionalHeader = [];
-        $encrypted = $rsa_oaep->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $rsa_oaep->encryptKey($jwk, $cek, $header)->getKey();
 
         static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $encrypted, $header));
         static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $from_specification, $header));
@@ -251,8 +248,7 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $cek = hex2bin(implode('', $cek));
 
         $rsa_oaep_256 = new RSAOAEP256();
-        $additionalHeader = [];
-        $encrypted = $rsa_oaep_256->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $rsa_oaep_256->encryptKey($jwk, $cek, $header)->getKey();
 
         static::assertSame($cek, $rsa_oaep_256->decryptKey($jwk, $encrypted, $header));
     }

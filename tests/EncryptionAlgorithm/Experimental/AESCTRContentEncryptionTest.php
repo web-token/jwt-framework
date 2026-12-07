@@ -26,7 +26,9 @@ final class AESCTRContentEncryptionTest extends TestCase
         $jwk = $this->getKey(128 / 8);
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($jwk, $cek, $header);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
         $decrypted = $algorithm->decryptKey($jwk, $encrypted, $additionalHeader);
 
         static::assertSame($cek, $decrypted);
@@ -41,7 +43,9 @@ final class AESCTRContentEncryptionTest extends TestCase
         $jwk = $this->getKey(192 / 8);
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($jwk, $cek, $header);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
         $decrypted = $algorithm->decryptKey($jwk, $encrypted, $additionalHeader);
 
         static::assertSame($cek, $decrypted);
@@ -56,7 +60,9 @@ final class AESCTRContentEncryptionTest extends TestCase
         $jwk = $this->getKey(256 / 8);
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($jwk, $cek, $header);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
         $decrypted = $algorithm->decryptKey($jwk, $encrypted, $additionalHeader);
 
         static::assertSame($cek, $decrypted);

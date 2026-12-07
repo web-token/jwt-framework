@@ -160,9 +160,8 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
 
     private function encryptKey(RSA $algorithm, JWK $key, string $message): string
     {
-        $additionalHeader = [];
-
-        return $algorithm->encryptKey($key, $message, [], $additionalHeader);
+        return $algorithm->encryptKey($key, $message, [])
+            ->getKey();
     }
 
     private function getPrivateKey(): JWK
