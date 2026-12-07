@@ -6,8 +6,8 @@ namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\NestedToken;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingNestedTokenBuilder;
 use Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory;
-use Jose\Component\NestedToken\NestedTokenBuilder as NestedTokenBuilderService;
 use Jose\Component\NestedToken\NestedTokenBuilderInterface;
 use Override;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
@@ -29,7 +29,7 @@ final readonly class NestedTokenBuilder implements Source
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.nested_token_builder.%s', $name);
-            $definition = new Definition(NestedTokenBuilderService::class);
+            $definition = new Definition(EventDispatchingNestedTokenBuilder::class);
             $definition
                 ->setFactory([new Reference(NestedTokenBuilderFactory::class), 'create'])
                 ->setArguments([
@@ -44,11 +44,6 @@ final readonly class NestedTokenBuilder implements Source
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
-                $service_id,
-                NestedTokenBuilderService::class,
-                $name . 'NestedTokenBuilder'
-            );
             $container->registerAliasForArgument(
                 $service_id,
                 NestedTokenBuilderInterface::class,

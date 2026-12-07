@@ -38,13 +38,11 @@
         }
     },
     "require": {
-        "php": ">=8.2",
-        "brick/math": "^0.12|^0.13|^0.14|^0.15|^0.16|^0.17|^0.18|^0.19|^0.20|^1.0",
+        "php": ">=8.4",
+        "brick/math": "^0.18|^0.19|^0.20|^1.0",
         "psr/clock": "^1.0",
         "spomky-labs/pki-framework": "^1.2.1",
-        "symfony/deprecation-contracts": "^2.5|^3.0",
-        "web-token/jwt-rsa15": "^4.3",
-        "web-token/jwt-unsecured": "^4.3"
+        "symfony/deprecation-contracts": "^2.5|^3.0"
     },
     "conflict": {
         "spomky-labs/jose": "*"
@@ -57,6 +55,8 @@
         "paragonie/sodium_compat": "Sodium is required for OKP key creation, EdDSA signature algorithm and ECDH-ES key encryption with OKP keys",
         "symfony/console": "Needed to use console commands",
         "symfony/http-client": "To enable JKU/X5U support.",
-        "spomky-labs/aes-key-wrap": "For all Key Wrapping algorithms (AxxxKW, AxxxGCMKW, PBES2-HSxxx+AyyyKW...)"
+        "spomky-labs/aes-key-wrap": "For all Key Wrapping algorithms (AxxxKW, AxxxGCMKW, PBES2-HSxxx+AyyyKW...)",
+        "web-token/jwt-rsa15": "For the RSA1_5 key encryption algorithm, which only legacy systems should need",
+        "web-token/jwt-unsecured": "For the \"none\" algorithm of unsecured JWS"
     }
 }

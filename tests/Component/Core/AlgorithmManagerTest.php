@@ -7,7 +7,6 @@ namespace Jose\Tests\Component\Core;
 use Jose\Component\Core\AlgorithmManager;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use const E_USER_DEPRECATED;
 
 /**
  * @internal
@@ -27,16 +26,6 @@ final class AlgorithmManagerTest extends TestCase
             'foo' => $algorithm,
         ], $sut->all());
         static::assertSame($algorithm, $sut->get('foo'));
-    }
-
-    #[Test]
-    public function theConstructorDoesNotTriggerTheDeprecationOfTheAddMethod(): void
-    {
-        $deprecations = $this->collectDeprecations(static function (): void {
-            new AlgorithmManager([new FooAlgorithm()]);
-        });
-
-        static::assertSame([], $deprecations);
     }
 
     #[Test]
@@ -71,58 +60,5 @@ final class AlgorithmManagerTest extends TestCase
 
         static::assertSame(['foo'], $new->list());
         static::assertSame($replacement, $new->get('foo'));
-    }
-
-    #[Test]
-    public function withDoesNotTriggerAnyDeprecation(): void
-    {
-        $sut = new AlgorithmManager([new FooAlgorithm()]);
-
-        $deprecations = $this->collectDeprecations(static function () use ($sut): void {
-            $sut->with(new BarAlgorithm());
-        });
-
-        static::assertSame([], $deprecations);
-    }
-
-    #[Test]
-    public function theAddMethodIsDeprecatedButStillMutatesTheManager(): void
-    {
-        $sut = new AlgorithmManager([new FooAlgorithm()]);
-        $algorithm = new BarAlgorithm();
-
-        $deprecations = $this->collectDeprecations(static function () use ($sut, $algorithm): void {
-            $sut->add($algorithm);
-        });
-
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            'The method "Jose\Component\Core\AlgorithmManager::add()" is deprecated and will be removed in 5.0.0.',
-            $deprecations[0]
-        );
-        static::assertSame($algorithm, $sut->get('bar'));
-    }
-
-    /**
-     * @param callable(): void $callback
-     *
-     * @return list<string>
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
-            $deprecations[] = $errstr;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

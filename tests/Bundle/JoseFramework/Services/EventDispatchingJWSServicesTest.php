@@ -106,15 +106,13 @@ final class EventDispatchingJWSServicesTest extends TestCase
         $dispatcher = new CollectingEventDispatcher();
         $verifier = new EventDispatchingJWSVerifier(new JWSVerifier($this->algorithms()), $dispatcher);
         $jws = $this->token();
-        $jwk = null;
         $errors = [];
 
-        $verifier->verifyWithKeySet(
+        $verifier->verify(
             $jws,
             new JWKSet([$this->unusableKey()]),
             0,
             null,
-            $jwk,
             static function (Throwable $throwable) use (&$errors): void {
                 $errors[] = $throwable;
             }
@@ -134,14 +132,14 @@ final class EventDispatchingJWSServicesTest extends TestCase
             $dispatcher
         );
         $token = (new CompactSerializer())->serialize($this->token(), 0);
-        $signature = null;
 
-        $jws = $loader->loadAndVerifyWithKeySet($token, new JWKSet([$this->key()]), $signature);
+        $jws = $loader->loadAndVerify($token, new JWKSet([$this->key()]))
+            ->getJws();
         static::assertSame('Hello World!', $jws->getPayload());
         static::assertInstanceOf(JWSLoadingSuccessEvent::class, $dispatcher->lastEvent());
 
         try {
-            $loader->loadAndVerifyWithKeySet($token, new JWKSet([$this->otherKey()]), $signature);
+            $loader->loadAndVerify($token, new JWKSet([$this->otherKey()]));
             static::fail('The key set cannot verify the token: the load was expected to fail.');
         } catch (Throwable) {
         }
@@ -160,10 +158,9 @@ final class EventDispatchingJWSServicesTest extends TestCase
             $dispatcher
         );
         $token = (new CompactSerializer())->serialize($this->token(), 0);
-        $signature = null;
 
         try {
-            $loader->loadAndVerifyWithKeySet($token, new JWKSet([$this->unusableKey()]), $signature);
+            $loader->loadAndVerify($token, new JWKSet([$this->unusableKey()]));
             static::fail('The key cannot be used: the load was expected to fail.');
         } catch (Throwable $throwable) {
             static::assertNotNull($throwable->getPrevious());

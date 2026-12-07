@@ -77,7 +77,6 @@ final class AuthenticationTagLengthTest extends EncryptionTestCase
     {
         $jwe = $this->getJWEBuilderFactory()
             ->create([$alg, $enc])
-            ->create()
             ->withPayload('{"sub":"alice","adm":0}')
             ->withSharedProtectedHeader([
                 'alg' => $alg,
@@ -95,6 +94,7 @@ final class AuthenticationTagLengthTest extends EncryptionTestCase
         $jwe = $this->getJWESerializerManager()
             ->unserialize($token);
 
-        return $decrypter->decryptUsingKey($jwe, $key, 0);
+        return $decrypter->decrypt($jwe, $key, 0)
+            ->isDecrypted();
     }
 }

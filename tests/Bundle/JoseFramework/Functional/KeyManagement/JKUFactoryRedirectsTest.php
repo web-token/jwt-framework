@@ -20,7 +20,6 @@ use function file_get_contents;
 use function json_encode;
 use function restore_error_handler;
 use function set_error_handler;
-use function sprintf;
 use const E_USER_DEPRECATED;
 use const JSON_THROW_ON_ERROR;
 
@@ -30,8 +29,6 @@ use const JSON_THROW_ON_ERROR;
 final class JKUFactoryRedirectsTest extends TestCase
 {
     private const URL = 'https://keys.example.com/keys';
-
-    private const DEPRECATION = 'Since web-token/jwt-framework 4.3.0: Fetching a key set through a redirect is deprecated and "%s" will refuse redirects by default in 5.0.0. Use the URL the redirect leads to, or pass true as the second argument of the constructor to keep following redirects, or false to refuse them. With the bundle, set the "jose.jku_factory.follow_redirects" option.';
 
     private ?IsolatedKernel $kernel = null;
 
@@ -48,14 +45,16 @@ final class JKUFactoryRedirectsTest extends TestCase
 
     /**
      * @param class-string<JKUFactory|X5UFactory> $factory
+     * @param array<string, bool>                 $options
      */
     #[Test]
-    #[DataProvider('factories')]
-    public function theFactoriesRefuseRedirectsWhenTheOptionIsFalse(string $factory, string $document): void
-    {
-        $service = $this->getFactory($factory, $document, [
-            'follow_redirects' => false,
-        ]);
+    #[DataProvider('refusingOptions')]
+    public function theFactoriesRefuseRedirectsUnlessTheOptionIsTrue(
+        string $factory,
+        string $document,
+        array $options
+    ): void {
+        $service = $this->getFactory($factory, $document, $options);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unable to get the key set: redirects are refused.');
@@ -82,24 +81,6 @@ final class JKUFactoryRedirectsTest extends TestCase
     }
 
     /**
-     * @param class-string<JKUFactory|X5UFactory> $factory
-     */
-    #[Test]
-    #[DataProvider('factories')]
-    public function theFactoriesFollowRedirectsWithADeprecationWhenTheOptionIsNotSet(
-        string $factory,
-        string $document
-    ): void {
-        $service = $this->getFactory($factory, $document, []);
-
-        $deprecations = $this->collectDeprecations(static function () use ($service): void {
-            static::assertCount(1, $service->loadFromUrl(self::URL));
-        });
-
-        static::assertSame([sprintf(self::DEPRECATION, $factory)], $deprecations);
-    }
-
-    /**
      * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, string}>
      */
     public static function factories(): iterable
@@ -108,6 +89,19 @@ final class JKUFactoryRedirectsTest extends TestCase
         yield 'X5U' => [X5UFactory::class, json_encode([
             'target' => file_get_contents(__DIR__ . '/../../../../Component/KeyManagement/RSA/PEM/2048b-rsa-example-cert.pem'),
         ], JSON_THROW_ON_ERROR)];
+    }
+
+    /**
+     * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, string, array<string, bool>}>
+     */
+    public static function refusingOptions(): iterable
+    {
+        foreach (self::factories() as $name => [$factory, $document]) {
+            yield $name . ' without the option' => [$factory, $document, []];
+            yield $name . ' with false' => [$factory, $document, [
+                'follow_redirects' => false,
+            ]];
+        }
     }
 
     /**

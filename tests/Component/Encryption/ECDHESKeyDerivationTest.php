@@ -102,7 +102,9 @@ final class ECDHESKeyDerivationTest extends TestCase
         ]), null);
 
         static::assertSame($enc, $jwe->getSharedProtectedHeaderParameter('enc'));
-        static::assertTrue($decrypter->decryptUsingKey($jwe, new JWK(self::RECIPIENT_KEY), 0));
+        $decryption = $decrypter->decrypt($jwe, new JWK(self::RECIPIENT_KEY), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $jwe->getPayload());
     }
 
@@ -126,7 +128,6 @@ final class ECDHESKeyDerivationTest extends TestCase
     {
         $algorithmManager = new AlgorithmManager([new ECDHES(), new A256CBCHS512()]);
         $jwe = (new JWEBuilder($algorithmManager))
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',
@@ -140,14 +141,14 @@ final class ECDHESKeyDerivationTest extends TestCase
             'aes-256-cbc',
             str_repeat("\0", 32),
             OPENSSL_RAW_DATA,
-            $jwe->getIV() ?? ''
+            $jwe->getIV()
         );
         static::assertNotSame(self::PAYLOAD, $withZeroKey);
 
         $loaded = (new CompactSerializer())->unserialize((new CompactSerializer())->serialize($jwe, 0));
-        static::assertTrue(
-            (new JWEDecrypter($algorithmManager, null))->decryptUsingKey($loaded, new JWK(self::RECIPIENT_KEY), 0)
-        );
+        $decryption = (new JWEDecrypter($algorithmManager, null))->decrypt($loaded, new JWK(self::RECIPIENT_KEY), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame(self::PAYLOAD, $loaded->getPayload());
     }
 
@@ -163,7 +164,6 @@ final class ECDHESKeyDerivationTest extends TestCase
         $this->expectExceptionMessage('Invalid CEK size');
 
         $builder
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',
@@ -197,7 +197,7 @@ final class ECDHESKeyDerivationTest extends TestCase
             new A256CBCHS512(),
         ]), null);
 
-        static::assertFalse($decrypter->decryptUsingKey($jwe, new JWK(self::RECIPIENT_KEY), 0));
+        static::assertFalse($decrypter->decrypt($jwe, new JWK(self::RECIPIENT_KEY), 0)->isDecrypted());
     }
 
     private static function keyAgreementReturning(string $key): KeyAgreement

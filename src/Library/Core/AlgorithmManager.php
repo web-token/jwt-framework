@@ -7,7 +7,6 @@ namespace Jose\Component\Core;
 use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use function array_key_exists;
 use function sprintf;
-use function trigger_deprecation;
 
 final class AlgorithmManager
 {
@@ -83,24 +82,6 @@ final class AlgorithmManager
         }
 
         return $clone;
-    }
-
-    /**
-     * Adds an algorithm to the manager.
-     *
-     * @deprecated since 4.3.0, will be removed in 5.0.0. Use {@see self::with()} instead.
-     */
-    public function add(Algorithm $algorithm): void
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::add()" is deprecated and will be removed in 5.0.0. It widens the policy of a manager that is usually a shared service: use "%s::with()" instead, which returns a new manager and leaves the current one untouched.',
-            self::class,
-            self::class
-        );
-
-        $this->register($algorithm);
     }
 
     private function register(Algorithm $algorithm): void

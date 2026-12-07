@@ -102,15 +102,21 @@ final class MultipleRecipientEncryptionTest extends EncryptionTestCase
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($expected_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $recipient_1_private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $recipient_1_private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($expected_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $recipient_2_private_key, 1));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $recipient_2_private_key, 1);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($expected_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $recipient_3_private_key, 2));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $recipient_3_private_key, 2);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertSame($expected_ciphertext, Base64UrlSafe::encodeUnpadded($loaded_json->getCiphertext()));
         static::assertSame($protectedHeader, $loaded_json->getSharedProtectedHeader());
@@ -224,15 +230,21 @@ final class MultipleRecipientEncryptionTest extends EncryptionTestCase
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_general', $jwe));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $recipient_1_private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $recipient_1_private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_general', $jwe));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $recipient_2_private_key, 1));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $recipient_2_private_key, 1);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_general', $jwe));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $recipient_3_private_key, 2));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $recipient_3_private_key, 2);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertSame($protectedHeader, $loaded_json->getSharedProtectedHeader());
         static::assertSame($recipient_1Header, $loaded_json->getRecipient(0)->getHeader());
