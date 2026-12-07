@@ -148,7 +148,6 @@ final class ResultObjectsTest extends EncryptionTestCase
     {
         return $this->getJWEBuilderFactory()
             ->create(['A256KW', 'A256GCM'])
-            ->create()
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'A256KW',

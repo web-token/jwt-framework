@@ -128,7 +128,6 @@ final class ECDHESKeyDerivationTest extends TestCase
     {
         $algorithmManager = new AlgorithmManager([new ECDHES(), new A256CBCHS512()]);
         $jwe = (new JWEBuilder($algorithmManager))
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',
@@ -165,7 +164,6 @@ final class ECDHESKeyDerivationTest extends TestCase
         $this->expectExceptionMessage('Invalid CEK size');
 
         $builder
-            ->create()
             ->withPayload(self::PAYLOAD)
             ->withSharedProtectedHeader([
                 'alg' => 'ECDH-ES',

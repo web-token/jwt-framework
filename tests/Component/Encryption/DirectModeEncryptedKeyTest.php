@@ -106,7 +106,6 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
             'ECDH-SS' => self::issueWithStaticKeys(),
             default => $this->getJWEBuilderFactory()
                 ->create([$alg, 'A256GCM'])
-                ->create()
                 ->withPayload(self::PAYLOAD)
                 ->withSharedProtectedHeader([
                     'alg' => $alg,

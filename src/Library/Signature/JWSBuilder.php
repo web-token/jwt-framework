@@ -28,7 +28,6 @@ use function in_array;
 use function is_array;
 use function is_string;
 use function sprintf;
-use function trigger_deprecation;
 
 /**
  * Builds a JWS.
@@ -80,32 +79,6 @@ class JWSBuilder implements JWSBuilderInterface
     public function getSignatureAlgorithmManager(): AlgorithmManager
     {
         return $this->signatureAlgorithmManager;
-    }
-
-    /**
-     * Reset the current data.
-     *
-     * @deprecated since 4.3.0 and will be removed in 5.0.0. The builder is immutable, hence there is no state
-     *             to reset: remove the call, or build a new object with "new JWSBuilder($algorithmManager)".
-     */
-    public function create(): self
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::create()" is deprecated and will be removed in 5.0.0. The builder is immutable, hence there is no state to reset: remove the call, or build a new object with "new %s($algorithmManager)".',
-            self::class,
-            self::class
-        );
-
-        $clone = clone $this;
-        $clone->payload = null;
-        $clone->isPayloadDetached = false;
-        $clone->signatures = [];
-        $clone->isPayloadEncoded = null;
-        $clone->isPayloadAlreadyEncoded = false;
-
-        return $clone;
     }
 
     /**
