@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace Jose\Tests\Component\Encryption;
 
 use Jose\Component\Core\AlgorithmManager;
+use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Encryption\Algorithm\ContentEncryption\A128GCM;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\A128KW;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Signature\Algorithm\HS256;
+use Jose\Component\Signature\Algorithm\HS512;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Throwable;
+use function sprintf;
 use const E_USER_DEPRECATED;
 
 /**
  * The JWE builder and the JWE decrypter receive a single algorithm manager they split in two: the key encryption
- * algorithms and the content encryption algorithms. An algorithm that is neither is dropped, which is deprecated.
+ * algorithms and the content encryption algorithms. An algorithm that is neither is rejected.
  *
  * @internal
  */
@@ -54,37 +58,51 @@ final class EncryptionAlgorithmManagerSplitTest extends TestCase
     }
 
     #[Test]
-    public function theBuilderDeprecatesTheAlgorithmsItDrops(): void
+    public function theBuilderRejectsTheAlgorithmsThatAreNotEncryptionAlgorithms(): void
     {
         $algorithmManager = new AlgorithmManager([new A128KW(), new A128GCM(), new HS256()]);
 
-        $builder = null;
-        $deprecations = $this->collectDeprecations(static function () use ($algorithmManager, &$builder): void {
-            $builder = new JWEBuilder($algorithmManager);
-        });
+        $exception = $this->catchException(static fn (): JWEBuilder => new JWEBuilder($algorithmManager));
 
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(JWEBuilder::class, $deprecations[0]);
-        static::assertStringContainsString('HS256', $deprecations[0]);
-        static::assertSame(['A128KW'], $builder->getKeyEncryptionAlgorithmManager()->list());
-        static::assertSame(['A128GCM'], $builder->getContentEncryptionAlgorithmManager()->list());
+        static::assertSame(InvalidArgumentException::class, $exception::class);
+        static::assertSame(
+            sprintf(
+                'The algorithm manager given to "%s" contains algorithms that are neither key encryption nor content encryption algorithms: HS256.',
+                JWEBuilder::class
+            ),
+            $exception->getMessage()
+        );
     }
 
     #[Test]
-    public function theDecrypterDeprecatesTheAlgorithmsItDrops(): void
+    public function theDecrypterRejectsTheAlgorithmsThatAreNotEncryptionAlgorithms(): void
     {
-        $algorithmManager = new AlgorithmManager([new A128KW(), new A128GCM(), new HS256()]);
+        $algorithmManager = new AlgorithmManager([new HS256(), new A128KW(), new HS512(), new A128GCM()]);
 
-        $decrypter = null;
-        $deprecations = $this->collectDeprecations(static function () use ($algorithmManager, &$decrypter): void {
-            $decrypter = new JWEDecrypter($algorithmManager);
-        });
+        $exception = $this->catchException(static fn (): JWEDecrypter => new JWEDecrypter($algorithmManager));
 
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(JWEDecrypter::class, $deprecations[0]);
-        static::assertStringContainsString('HS256', $deprecations[0]);
-        static::assertSame(['A128KW'], $decrypter->getKeyEncryptionAlgorithmManager()->list());
-        static::assertSame(['A128GCM'], $decrypter->getContentEncryptionAlgorithmManager()->list());
+        static::assertSame(InvalidArgumentException::class, $exception::class);
+        static::assertSame(
+            sprintf(
+                'The algorithm manager given to "%s" contains algorithms that are neither key encryption nor content encryption algorithms: HS256, HS512.',
+                JWEDecrypter::class
+            ),
+            $exception->getMessage()
+        );
+    }
+
+    /**
+     * @param callable(): mixed $callback
+     */
+    private function catchException(callable $callback): Throwable
+    {
+        try {
+            $callback();
+        } catch (Throwable $exception) {
+            return $exception;
+        }
+
+        static::fail('No exception was thrown.');
     }
 
     /**
