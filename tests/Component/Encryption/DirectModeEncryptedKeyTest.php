@@ -79,7 +79,7 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Unable to load and decrypt the token.');
 
-        $loader->loadAndDecryptWithKey($token, new JWK(self::SHARED_KEY), $recipient);
+        $loader->loadAndDecrypt($token, new JWK(self::SHARED_KEY));
     }
 
     public static function dataDirectModes(): iterable
@@ -106,7 +106,6 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
             'ECDH-SS' => self::issueWithStaticKeys(),
             default => $this->getJWEBuilderFactory()
                 ->create([$alg, 'A256GCM'])
-                ->create()
                 ->withPayload(self::PAYLOAD)
                 ->withSharedProtectedHeader([
                     'alg' => $alg,
@@ -182,10 +181,10 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
             'ECDH-ES' => [new JWK(self::RECIPIENT_KEY), null],
             default => [(new JWK(self::SENDER_KEY))->toPublic(), new JWK(self::RECIPIENT_KEY)],
         };
-        $decrypted = $this->getJWEDecrypterFactory()
+        $result = $this->getJWEDecrypterFactory()
             ->create([$alg, 'A256GCM'])
-            ->decryptUsingKeySet($jwe, new JWKSet([$key]), 0, $usedKey, $senderKey);
+            ->decrypt($jwe, new JWKSet([$key]), 0, $senderKey);
 
-        return $decrypted ? $jwe->getPayload() : null;
+        return $result->isDecrypted() ? $result->getJwe()->getPayload() : null;
     }
 }

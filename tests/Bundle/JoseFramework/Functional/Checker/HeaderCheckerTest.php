@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Bundle\JoseFramework\Functional\Checker;
 
-use Jose\Bundle\JoseFramework\Services\HeaderCheckerManager;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingHeaderCheckerManager;
 use Jose\Bundle\JoseFramework\Services\HeaderCheckerManagerFactory as HeaderCheckerManagerFactoryService;
 use Jose\Component\Checker\InvalidHeaderException;
 use Jose\Component\Checker\TypeChecker;
 use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Signature\JWS;
-use Jose\Component\Signature\JWSBuilder;
+use Jose\Component\Signature\JWSBuilderInterface;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -79,7 +79,7 @@ final class HeaderCheckerTest extends WebTestCase
         static::assertContains('typ.' . $name, $headerCheckerManagerFactory->aliases());
 
         $headerCheckerManager = $container->get('jose.header_checker.' . $name);
-        static::assertInstanceOf(HeaderCheckerManager::class, $headerCheckerManager);
+        static::assertInstanceOf(EventDispatchingHeaderCheckerManager::class, $headerCheckerManager);
         static::assertInstanceOf(TypeChecker::class, $headerCheckerManager->getCheckers()['typ'] ?? null);
     }
 
@@ -137,7 +137,7 @@ final class HeaderCheckerTest extends WebTestCase
     private static function jwsWithType(ContainerInterface $container, string $type): JWS
     {
         $jwsBuilder = $container->get('jose.jws_builder.builder1');
-        static::assertInstanceOf(JWSBuilder::class, $jwsBuilder);
+        static::assertInstanceOf(JWSBuilderInterface::class, $jwsBuilder);
         $key = new JWK([
             'kty' => 'oct',
             'k' => 'AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4hcgUuTwjAzZr1Z9CAow',

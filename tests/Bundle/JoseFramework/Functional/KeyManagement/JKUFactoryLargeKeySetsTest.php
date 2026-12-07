@@ -18,24 +18,20 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-use Throwable;
 use function restore_error_handler;
 use function set_error_handler;
-use function sprintf;
 use function str_repeat;
 use const E_USER_DEPRECATED;
 
 /**
  * The "jose.jku_factory.allow_large_key_sets" option sets how the factories load a key set of more than 4096 JSON
- * values: true loads it, false refuses it. When it is not set, the key set is loaded with a deprecation.
+ * values: true loads it, false, the default, refuses it.
  *
  * @internal
  */
 final class JKUFactoryLargeKeySetsTest extends TestCase
 {
     private const URL = 'https://keys.example.com/keys';
-
-    private const DEPRECATION = 'Since web-token/jwt-framework 4.3.0: Loading a key set of more than 4096 JSON values is deprecated and "%s" will refuse it by default in 5.0.0. Pass true as the third argument of the constructor to keep loading it, or false to refuse it now. With the bundle, set the "jose.jku_factory.allow_large_key_sets" option.';
 
     private ?IsolatedKernel $kernel = null;
 
@@ -52,14 +48,13 @@ final class JKUFactoryLargeKeySetsTest extends TestCase
 
     /**
      * @param class-string<JKUFactory|X5UFactory> $factory
+     * @param array<string, bool>                 $options
      */
     #[Test]
-    #[DataProvider('factories')]
-    public function theFactoriesRefuseLargeKeySetsWhenTheOptionIsFalse(string $factory): void
+    #[DataProvider('refusingOptions')]
+    public function theFactoriesRefuseLargeKeySetsUnlessTheOptionIsTrue(string $factory, array $options): void
     {
-        $service = $this->getFactory($factory, self::largeDocument($factory), [
-            'allow_large_key_sets' => false,
-        ]);
+        $service = $this->getFactory($factory, self::largeDocument($factory), $options);
 
         $this->expectException(JsonBoundExceededException::class);
 
@@ -80,25 +75,6 @@ final class JKUFactoryLargeKeySetsTest extends TestCase
 
         static::assertSame([], $deprecations);
         static::assertInstanceOf(JWKSet::class, $keySet);
-    }
-
-    /**
-     * @param class-string<JKUFactory|X5UFactory> $factory
-     */
-    #[Test]
-    #[DataProvider('factories')]
-    public function theFactoriesLoadLargeKeySetsWithADeprecationWhenTheOptionIsNotSet(string $factory): void
-    {
-        $service = $this->getFactory($factory, self::largeDocument($factory), []);
-
-        $deprecations = $this->collectDeprecations(static function () use ($service): void {
-            try {
-                $service->loadFromUrl(self::URL);
-            } catch (Throwable) {
-            }
-        });
-
-        static::assertSame([sprintf(self::DEPRECATION, $factory)], $deprecations);
     }
 
     /**
@@ -125,6 +101,19 @@ final class JKUFactoryLargeKeySetsTest extends TestCase
     {
         yield 'JKU' => [JKUFactory::class];
         yield 'X5U' => [X5UFactory::class];
+    }
+
+    /**
+     * @return iterable<string, array{class-string<JKUFactory|X5UFactory>, array<string, bool>}>
+     */
+    public static function refusingOptions(): iterable
+    {
+        foreach (self::factories() as $name => [$factory]) {
+            yield $name . ' without the option' => [$factory, []];
+            yield $name . ' with false' => [$factory, [
+                'allow_large_key_sets' => false,
+            ]];
+        }
     }
 
     /**

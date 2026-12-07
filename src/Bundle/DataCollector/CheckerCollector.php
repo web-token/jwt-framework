@@ -8,10 +8,10 @@ use Jose\Bundle\JoseFramework\Event\ClaimCheckedFailureEvent;
 use Jose\Bundle\JoseFramework\Event\ClaimCheckedSuccessEvent;
 use Jose\Bundle\JoseFramework\Event\HeaderCheckedFailureEvent;
 use Jose\Bundle\JoseFramework\Event\HeaderCheckedSuccessEvent;
-use Jose\Bundle\JoseFramework\Services\ClaimCheckerManager;
 use Jose\Bundle\JoseFramework\Services\ClaimCheckerManagerFactory;
-use Jose\Bundle\JoseFramework\Services\HeaderCheckerManager;
 use Jose\Bundle\JoseFramework\Services\HeaderCheckerManagerFactory;
+use Jose\Component\Checker\ClaimCheckerManagerInterface;
+use Jose\Component\Checker\HeaderCheckerManagerInterface;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -43,12 +43,12 @@ final class CheckerCollector implements Collector, EventSubscriberInterface
     private array $claimCheckedFailures = [];
 
     /**
-     * @var array<HeaderCheckerManager>
+     * @var array<HeaderCheckerManagerInterface>
      */
     private array $headerCheckerManagers = [];
 
     /**
-     * @var array<ClaimCheckerManager>
+     * @var array<ClaimCheckerManagerInterface>
      */
     private array $claimCheckerManagers = [];
 
@@ -71,12 +71,12 @@ final class CheckerCollector implements Collector, EventSubscriberInterface
         $this->collectEvents($data);
     }
 
-    public function addHeaderCheckerManager(string $id, HeaderCheckerManager $headerCheckerManager): void
+    public function addHeaderCheckerManager(string $id, HeaderCheckerManagerInterface $headerCheckerManager): void
     {
         $this->headerCheckerManagers[$id] = $headerCheckerManager;
     }
 
-    public function addClaimCheckerManager(string $id, ClaimCheckerManager $claimCheckerManager): void
+    public function addClaimCheckerManager(string $id, ClaimCheckerManagerInterface $claimCheckerManager): void
     {
         $this->claimCheckerManagers[$id] = $claimCheckerManager;
     }

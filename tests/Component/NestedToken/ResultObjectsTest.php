@@ -20,11 +20,9 @@ use Jose\Component\Signature\JWSVerifierFactory;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Component\Signature\Serializer\JWSSerializerManagerFactory;
 use PHPUnit\Framework\Attributes\Test;
-use const E_USER_DEPRECATED;
 
 /**
- * The "$signature" output parameter of the nested token loader is deprecated and replaced with a result object. The
- * "load()" method is implemented on top of the new one and keeps its exact behaviour.
+ * The nested token loader returns a result object that carries the index of the verified signature.
  *
  * @internal
  */
@@ -47,30 +45,6 @@ final class ResultObjectsTest extends NestedTokenTestCase
         static::assertSame('Live long and prosper.', $result->getJws()->getPayload());
         static::assertSame(0, $result->getSignatureIndex());
         static::assertSame($this->getSignatureKey()->all(), $result->getKey()->all());
-    }
-
-    #[Test]
-    public function onlyThePassedSignatureArgumentIsDeprecated(): void
-    {
-        $token = $this->createToken();
-        $encryptionKeySet = new JWKSet([$this->getEncryptionKey()]);
-        $signatureKeySet = new JWKSet([$this->getSignatureKey()]);
-        $signature = null;
-        $loader = $this->getNestedTokenLoader();
-        $deprecations = $this->collectDeprecations(static function () use (
-            $loader,
-            $token,
-            $encryptionKeySet,
-            $signatureKeySet,
-            &$signature
-        ): void {
-            $loader->load($token, $encryptionKeySet, $signatureKeySet);
-            $loader->load($token, $encryptionKeySet, $signatureKeySet, $signature);
-        });
-
-        static::assertSame(0, $signature);
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString('Passing the "$signature" argument', $deprecations[0]);
     }
 
     private function getNestedTokenLoader(): NestedTokenLoader
@@ -155,28 +129,5 @@ final class ResultObjectsTest extends NestedTokenTestCase
             ],
             'jwe_compact'
         );
-    }
-
-    /**
-     * @param callable(): void $callback
-     *
-     * @return list<string>
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
-            $deprecations[] = $errstr;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

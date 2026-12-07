@@ -21,11 +21,8 @@ use function trigger_deprecation;
  *
  * Its padding is vulnerable to the Bleichenbacher adaptive chosen-ciphertext attack. Use RSA-OAEP-256 instead
  * whenever the other party supports it.
- *
- * The class is not final because the deprecated Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15 extends it
- * until 5.0.0.
  */
-readonly class RSA15 extends RSA
+final readonly class RSA15 extends RSA
 {
     /**
      * BC NOTE: deprecated since 4.2 and will be removed in 5.0. The expected CEK size is now provided by the
@@ -103,7 +100,7 @@ readonly class RSA15 extends RSA
             'web-token/jwt-framework',
             '4.2.0',
             'Calling "%s::decryptKey()" without the size of the key expected by the content encryption algorithm as fourth argument is deprecated. That size is currently deduced from a hardcoded table that will be removed in 5.0.0: pass the value returned by "getCEKSize()" of the content encryption algorithm in use instead.',
-            static::class
+            self::class
         );
 
         $enc = $header['enc'] ?? null;

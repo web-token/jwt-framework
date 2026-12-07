@@ -9,7 +9,6 @@ use Jose\Bundle\JoseFramework\Event\JWSLoadingSuccessEvent;
 use Jose\Component\Checker\HeaderCheckerManagerInterface;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\JWSLoaderInterface;
 use Jose\Component\Signature\JWSVerifierInterface;
 use Jose\Component\Signature\LoadingResult;
@@ -18,7 +17,6 @@ use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use SensitiveParameter;
 use Throwable;
-use function trigger_deprecation;
 
 /**
  * Dispatches an event whenever a JWS is loaded, without extending the loader it decorates.
@@ -69,56 +67,5 @@ final readonly class EventDispatchingJWSLoader implements JWSLoaderInterface
 
             throw $throwable;
         }
-    }
-
-    /**
-     * @param-out int $signature
-     *
-     * @deprecated since 4.3.0, use "loadAndVerify()" instead. Will be removed in 5.0.0.
-     */
-    public function loadAndVerifyWithKey(
-        #[SensitiveParameter]
-        string $token,
-        JWK $key,
-        ?int &$signature,
-        ?string $payload = null
-    ): JWS {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::loadAndVerifyWithKey()" is deprecated and will be removed in 5.0.0. Please use "%s::loadAndVerify()" instead: it returns a "%s" object that carries the index of the verified signature instead of writing it into a variable of the caller.',
-            self::class,
-            self::class,
-            LoadingResult::class
-        );
-        $keyset = new JWKSet([$key]);
-
-        return $this->loadAndVerifyWithKeySet($token, $keyset, $signature, $payload);
-    }
-
-    /**
-     * @param-out int $signature
-     *
-     * @deprecated since 4.3.0, use "loadAndVerify()" instead. Will be removed in 5.0.0.
-     */
-    public function loadAndVerifyWithKeySet(
-        #[SensitiveParameter]
-        string $token,
-        JWKSet $keyset,
-        ?int &$signature,
-        ?string $payload = null
-    ): JWS {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::loadAndVerifyWithKeySet()" is deprecated and will be removed in 5.0.0. Please use "%s::loadAndVerify()" instead: it returns a "%s" object that carries the index of the verified signature instead of writing it into a variable of the caller.',
-            self::class,
-            self::class,
-            LoadingResult::class
-        );
-        $result = $this->loadAndVerify($token, $keyset, $payload);
-        $signature = $result->getSignatureIndex();
-
-        return $result->getJws();
     }
 }

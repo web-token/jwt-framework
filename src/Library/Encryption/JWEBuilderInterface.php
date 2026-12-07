@@ -11,10 +11,7 @@ use Jose\Component\Core\JWK;
  * Accumulates the payload, the headers and the recipients of a JWE, then encrypts them.
  *
  * The interface is implemented by JWEBuilder and by every object that decorates it. Decoration is the supported way of
- * plugging behaviour into the builder: JWEBuilder is annotated as final and will be final in 5.0.0.
- *
- * The deprecated create() of JWEBuilder is deliberately left out: the builder is immutable, hence there is no state to
- * reset, and the method is removed in 5.0.0.
+ * plugging behaviour into the builder: JWEBuilder is final.
  */
 interface JWEBuilderInterface
 {

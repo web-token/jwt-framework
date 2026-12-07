@@ -60,15 +60,21 @@ final class A256GCMKWAndA128CBC_HS256EncryptionTest extends EncryptionTestCase
 
         $loaded_compact_json = $this->getJWESerializerManager()
             ->unserialize($expected_compact_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_compact_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_compact_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_compact_json = $decryption->getJwe();
 
         $loaded_flattened_json = $this->getJWESerializerManager()
             ->unserialize($expected_flattened_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_flattened_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_flattened_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_flattened_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($expected_json);
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertSame($expected_ciphertext, Base64UrlSafe::encodeUnpadded($loaded_compact_json->getCiphertext()));
         static::assertSame($protectedHeader, $loaded_compact_json->getSharedProtectedHeader());
@@ -140,15 +146,21 @@ final class A256GCMKWAndA128CBC_HS256EncryptionTest extends EncryptionTestCase
 
         $loaded_compact_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_compact', $jwe, 0));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_compact_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_compact_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_compact_json = $decryption->getJwe();
 
         $loaded_flattened_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_flattened', $jwe, 0));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_flattened_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_flattened_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_flattened_json = $decryption->getJwe();
 
         $loaded_json = $this->getJWESerializerManager()
             ->unserialize($this->getJWESerializerManager()->serialize('jwe_json_general', $jwe));
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded_json, $private_key, 0));
+        $decryption = $jweDecrypter->decrypt($loaded_json, $private_key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded_json = $decryption->getJwe();
 
         static::assertArrayHasKey('iv', $loaded_compact_json->getSharedProtectedHeader());
         static::assertArrayHasKey('tag', $loaded_compact_json->getSharedProtectedHeader());

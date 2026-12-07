@@ -427,8 +427,8 @@ final class SignerTest extends SignatureTestCase
 
         static::assertSame(2, $loaded->countSignatures());
         static::assertSame('Live long and Prosper.', $loaded->getPayload());
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, $this->getSymmetricKeySet(), 0));
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, $this->getPublicKeySet(), 1));
+        static::assertTrue($jwsVerifier->verify($loaded, $this->getSymmetricKeySet(), 0)->isVerified());
+        static::assertTrue($jwsVerifier->verify($loaded, $this->getPublicKeySet(), 1)->isVerified());
 
         static::assertSame('HS512', $loaded->getSignature(0)->getProtectedHeaderParameter('alg'));
         static::assertSame('RS512', $loaded->getSignature(1)->getProtectedHeaderParameter('alg'));
@@ -454,7 +454,7 @@ final class SignerTest extends SignatureTestCase
         static::assertSame(1, $loaded->countSignatures());
         static::assertSame('Live long and Prosper.', $loaded->getPayload());
 
-        static::assertFalse($jwsVerifier->verifyWithKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        static::assertFalse($jwsVerifier->verify($loaded, $this->getSymmetricKeySet(), 0)->isVerified());
     }
 
     #[Test]
@@ -477,7 +477,7 @@ final class SignerTest extends SignatureTestCase
         static::assertSame(1, $loaded->countSignatures());
         static::assertSame('Live long and Prosper.', $loaded->getPayload());
 
-        static::assertFalse($jwsVerifier->verifyWithKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        static::assertFalse($jwsVerifier->verify($loaded, $this->getSymmetricKeySet(), 0)->isVerified());
     }
 
     #[Test]
@@ -497,7 +497,7 @@ final class SignerTest extends SignatureTestCase
         static::assertSame(0, $loaded->countSignatures());
         static::assertSame($payload, $loaded->getPayload());
 
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        static::assertTrue($jwsVerifier->verify($loaded, $this->getSymmetricKeySet(), 0)->isVerified());
     }
 
     /**
@@ -564,9 +564,10 @@ final class SignerTest extends SignatureTestCase
             $compact
         );
 
-        $loaded = $this->getJWSSerializerManager()
-            ->unserialize($compact, $serializer);
-        static::assertSame(CompactSerializer::NAME, $serializer);
+        $result = $this->getJWSSerializerManager()
+            ->unserializeToken($compact);
+        static::assertSame(CompactSerializer::NAME, $result->getSerializerName());
+        $loaded = $result->getJws();
         static::assertSame('Live long and Prosper~', $loaded->getPayload());
         static::assertSame('Live long and Prosper~', $loaded->getEncodedPayload());
         static::assertSame($protectedHeader, $loaded->getSignature(0)->getProtectedHeader());
@@ -915,7 +916,7 @@ final class SignerTest extends SignatureTestCase
         static::assertSame(1, $loaded->countSignatures());
         static::assertSame($payload, $loaded->getPayload());
 
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        static::assertTrue($jwsVerifier->verify($loaded, $this->getSymmetricKeySet(), 0)->isVerified());
     }
 
     #[Test]
@@ -944,8 +945,8 @@ final class SignerTest extends SignatureTestCase
             $this->getKeyset(),
             JWKSet::createFromKeyData(json_decode((string) $loaded->getPayload(), true, 512, JSON_THROW_ON_ERROR))
         );
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, $this->getSymmetricKeySet(), 0));
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, $this->getPublicKeySet(), 1));
+        static::assertTrue($jwsVerifier->verify($loaded, $this->getSymmetricKeySet(), 0)->isVerified());
+        static::assertTrue($jwsVerifier->verify($loaded, $this->getPublicKeySet(), 1)->isVerified());
 
         static::assertSame('HS512', $loaded->getSignature(0)->getProtectedHeaderParameter('alg'));
         static::assertSame('RS512', $loaded->getSignature(1)->getProtectedHeaderParameter('alg'));
@@ -981,7 +982,7 @@ final class SignerTest extends SignatureTestCase
             $this->getKeyset(),
             JWKSet::createFromKeyData(json_decode((string) $loaded->getPayload(), true, 512, JSON_THROW_ON_ERROR))
         );
-        static::assertTrue($jwsVerifier->verifyWithKeySet($loaded, new JWKSet([]), 0));
+        static::assertTrue($jwsVerifier->verify($loaded, new JWKSet([]), 0)->isVerified());
         static::assertTrue($jwsVerifier->verifyWithKey($loaded, new JWK([
             'kty' => 'EC',
         ]), 1));

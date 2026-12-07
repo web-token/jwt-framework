@@ -136,7 +136,7 @@ final class A128KWAndA128GCMEncryptionProtectedContentOnlyTest extends Encryptio
             ->create(['A128KW', 'A128GCM']);
 
         try {
-            $jweDecrypter->decryptUsingKey($jwe, $key, 0);
+            $jweDecrypter->decrypt($jwe, $key, 0);
             static::fail('The token should not be decrypted: "alg" and "enc" are not protected.');
         } catch (InvalidArgumentException $exception) {
             static::assertSame(

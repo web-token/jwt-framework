@@ -10,6 +10,7 @@ use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
 use Jose\Component\Signature\JWS;
+use Jose\Component\Signature\Signature;
 use Override;
 use SensitiveParameter;
 use Throwable;
@@ -95,9 +96,9 @@ final readonly class CompactSerializer extends Serializer
             }
             $signature = Base64UrlSafe::decodeNoPadding($parts[2]);
 
-            $jws = new JWS($payload, $encodedPayload, ! $hasPayload);
-
-            return $jws->addSignature($signature, $protectedHeader, $encodedProtectedHeader);
+            return new JWS($payload, $encodedPayload, ! $hasPayload, [
+                new Signature($signature, $protectedHeader, $encodedProtectedHeader, []),
+            ]);
         } catch (Throwable $throwable) {
             if (preg_match('/^[A-Za-z0-9_-]*\z/', $parts[0]) !== 1) {
                 throw new UnrecognizedSerializationException('Unsupported input', $throwable->getCode(), $throwable);
