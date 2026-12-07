@@ -46,9 +46,10 @@ final class AESCCMContentEncryptionTest extends TestCase
         $header = $this->header($algorithm);
         $cek = random_bytes($algorithm->getCEKSize() / 8);
         $iv = random_bytes($algorithm->getIVSize() / 8);
-        $tag = null;
 
-        $ciphertext = $algorithm->encryptContent('Live long and Prosper.', $cek, $iv, null, $header, $tag);
+        $encryptedContent = $algorithm->encryptContent('Live long and Prosper.', $cek, $iv, null, $header);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
 
         static::assertIsString($tag);
         static::assertSame($tagLength, mb_strlen($tag, '8bit'));
@@ -85,8 +86,9 @@ final class AESCCMContentEncryptionTest extends TestCase
         $header = $this->header($algorithm);
         $cek = random_bytes($algorithm->getCEKSize() / 8);
         $iv = random_bytes($algorithm->getIVSize() / 8);
-        $tag = null;
-        $ciphertext = $algorithm->encryptContent('Live long and Prosper.', $cek, $iv, null, $header, $tag);
+        $encryptedContent = $algorithm->encryptContent('Live long and Prosper.', $cek, $iv, null, $header);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         static::assertIsString($tag);
         static::assertSame($tagLength, mb_strlen($tag, '8bit'));
         $tag[0] = chr(ord($tag[0]) ^ 1);

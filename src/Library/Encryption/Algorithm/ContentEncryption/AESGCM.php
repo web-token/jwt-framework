@@ -9,6 +9,7 @@ use Jose\Component\Core\Exception\EncryptionFailedException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
+use Jose\Component\Encryption\Algorithm\EncryptedContent;
 use Override;
 use SensitiveParameter;
 use function extension_loaded;
@@ -36,9 +37,8 @@ abstract readonly class AESGCM implements ContentEncryptionAlgorithm
         string $cek,
         string $iv,
         ?string $aad,
-        string $encoded_protected_header,
-        ?string &$tag = null
-    ): string {
+        string $encoded_protected_header
+    ): EncryptedContent {
         $calculated_aad = $encoded_protected_header;
         if ($aad !== null) {
             $calculated_aad .= '.' . Base64UrlSafe::encodeUnpadded($aad);
@@ -49,7 +49,7 @@ abstract readonly class AESGCM implements ContentEncryptionAlgorithm
             throw new EncryptionFailedException('Unable to encrypt the content');
         }
 
-        return $result;
+        return new EncryptedContent($result, $tag);
     }
 
     #[Override]

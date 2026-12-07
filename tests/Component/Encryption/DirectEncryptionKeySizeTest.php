@@ -174,22 +174,20 @@ final class DirectEncryptionKeySizeTest extends EncryptionTestCase
             'enc' => $enc,
         ]));
         $iv = random_bytes(intdiv($algorithm->getIVSize(), 8));
-        $tag = null;
-        $ciphertext = $algorithm->encryptContent(
+        $encryptedContent = $algorithm->encryptContent(
             self::PAYLOAD,
             Base64UrlSafe::decodeNoPadding((string) $key->get('k')),
             $iv,
             null,
-            $header,
-            $tag
+            $header
         );
 
         return implode('.', [
             $header,
             '',
             Base64UrlSafe::encodeUnpadded($iv),
-            Base64UrlSafe::encodeUnpadded($ciphertext),
-            Base64UrlSafe::encodeUnpadded((string) $tag),
+            Base64UrlSafe::encodeUnpadded($encryptedContent->getCiphertext()),
+            Base64UrlSafe::encodeUnpadded((string) $encryptedContent->getTag()),
         ]);
     }
 

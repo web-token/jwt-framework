@@ -410,15 +410,14 @@ final class JWEBuilder implements JWEBuilderInterface
         $iv_size = $contentEncryptionAlgorithm->getIVSize();
         $iv = $this->createIV($iv_size);
         $payload = $this->payload;
-        $tag = null;
-        $ciphertext = $contentEncryptionAlgorithm->encryptContent(
+        $encryptedContent = $contentEncryptionAlgorithm->encryptContent(
             $payload ?? '',
             $cek,
             $iv,
             $this->aad,
-            $encodedSharedProtectedHeader,
-            $tag
+            $encodedSharedProtectedHeader
         );
+        $tag = $encryptedContent->getTag();
         if ($tag === null) {
             throw new RuntimeException(sprintf(
                 'The content encryption algorithm "%s" did not compute an authentication tag.',
@@ -426,7 +425,7 @@ final class JWEBuilder implements JWEBuilderInterface
             ));
         }
 
-        return [$ciphertext, $iv, $tag];
+        return [$encryptedContent->getCiphertext(), $iv, $tag];
     }
 
     /**

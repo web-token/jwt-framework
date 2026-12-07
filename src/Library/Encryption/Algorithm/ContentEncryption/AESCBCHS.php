@@ -9,6 +9,7 @@ use Jose\Component\Core\Exception\EncryptionFailedException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\ContentEncryptionAlgorithm;
+use Jose\Component\Encryption\Algorithm\EncryptedContent;
 use Override;
 use SensitiveParameter;
 use function extension_loaded;
@@ -37,18 +38,18 @@ abstract readonly class AESCBCHS implements ContentEncryptionAlgorithm
         string $cek,
         string $iv,
         ?string $aad,
-        string $encoded_protected_header,
-        ?string &$tag = null
-    ): string {
+        string $encoded_protected_header
+    ): EncryptedContent {
         $k = substr($cek, $this->getCEKSize() / 16);
         $result = openssl_encrypt($data, $this->getMode(), $k, OPENSSL_RAW_DATA, $iv);
         if ($result === false) {
             throw new EncryptionFailedException('Unable to encrypt the content');
         }
 
-        $tag = $this->calculateAuthenticationTag($result, $cek, $iv, $aad, $encoded_protected_header);
-
-        return $result;
+        return new EncryptedContent(
+            $result,
+            $this->calculateAuthenticationTag($result, $cek, $iv, $aad, $encoded_protected_header)
+        );
     }
 
     #[Override]
