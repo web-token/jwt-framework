@@ -114,14 +114,12 @@ final class EventDispatchingJWEServicesTest extends TestCase
     public function theDecrypterDispatchesTheSuccessAndTheFailureEvents(): void
     {
         $dispatcher = new CollectingEventDispatcher();
-        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->algorithms()), $dispatcher);
+        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms()), $dispatcher);
 
-        $jwe = $this->token();
-        static::assertTrue($decrypter->decryptUsingKey($jwe, $this->key(), 0));
+        static::assertTrue($decrypter->decrypt($this->token(), $this->key(), 0)->isDecrypted());
         static::assertInstanceOf(JWEDecryptionSuccessEvent::class, $dispatcher->lastEvent());
 
-        $jwe = $this->token();
-        static::assertFalse($decrypter->decryptUsingKey($jwe, $this->otherKey(), 0));
+        static::assertFalse($decrypter->decrypt($this->token(), $this->otherKey(), 0)->isDecrypted());
         static::assertInstanceOf(JWEDecryptionFailureEvent::class, $dispatcher->lastEvent());
     }
 
@@ -129,16 +127,13 @@ final class EventDispatchingJWEServicesTest extends TestCase
     public function theDecrypterForwardsTheCallableUsedToObserveTheDiscardedKeys(): void
     {
         $dispatcher = new CollectingEventDispatcher();
-        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->algorithms()), $dispatcher);
-        $jwe = $this->token();
-        $jwk = null;
+        $decrypter = new EventDispatchingJWEDecrypter(new JWEDecrypter($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms()), $dispatcher);
         $errors = [];
 
-        $decrypter->decryptUsingKeySet(
-            $jwe,
+        $decrypter->decrypt(
+            $this->token(),
             new JWKSet([$this->unusableKey()]),
             0,
-            $jwk,
             null,
             static function (Throwable $throwable) use (&$errors): void {
                 $errors[] = $throwable;
@@ -154,33 +149,39 @@ final class EventDispatchingJWEServicesTest extends TestCase
         $dispatcher = new CollectingEventDispatcher();
         $loader = new EventDispatchingJWELoader(
             new JWELoader(new JWESerializerManager([new CompactSerializer()]), new JWEDecrypter(
-                $this->algorithms()
+                $this->keyEncryptionAlgorithms(),
+                $this->contentEncryptionAlgorithms()
             ), null),
             $dispatcher
         );
         $token = (new CompactSerializer())->serialize($this->token(), 0);
-        $recipient = null;
 
-        $jwe = $loader->loadAndDecryptWithKeySet($token, new JWKSet([$this->key()]), $recipient);
+        $jwe = $loader->loadAndDecrypt($token, new JWKSet([$this->key()]))
+            ->getJwe();
         static::assertSame('Hello World!', $jwe->getPayload());
         static::assertInstanceOf(JWELoadingSuccessEvent::class, $dispatcher->lastEvent());
 
         try {
-            $loader->loadAndDecryptWithKeySet($token, new JWKSet([$this->otherKey()]), $recipient);
+            $loader->loadAndDecrypt($token, new JWKSet([$this->otherKey()]));
             static::fail('The key set cannot decrypt the token: the load was expected to fail.');
         } catch (Throwable) {
         }
         static::assertInstanceOf(JWELoadingFailureEvent::class, $dispatcher->lastEvent());
     }
 
-    private function algorithms(): AlgorithmManager
+    private function keyEncryptionAlgorithms(): AlgorithmManager
     {
-        return new AlgorithmManager([new A256KW(), new A256CBCHS512()]);
+        return new AlgorithmManager([new A256KW()]);
+    }
+
+    private function contentEncryptionAlgorithms(): AlgorithmManager
+    {
+        return new AlgorithmManager([new A256CBCHS512()]);
     }
 
     private function builder(): JWEBuilder
     {
-        return new JWEBuilder($this->algorithms());
+        return new JWEBuilder($this->keyEncryptionAlgorithms(), $this->contentEncryptionAlgorithms());
     }
 
     private function key(): JWK

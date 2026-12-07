@@ -33,12 +33,14 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
 
         static::assertArrayHasKey('nonce', $additionalHeader);
         static::assertArrayHasKey('tag', $additionalHeader);
 
-        $decrypted = $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $decrypted = $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
         static::assertSame($cek, $decrypted);
     }
 
@@ -50,13 +52,15 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
 
         $encrypted = substr_replace($encrypted, $encrypted[0] ^ "\xff", 0, 1);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unable to decrypt the CEK');
-        $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
     }
 
     #[Test]
@@ -67,7 +71,9 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
 
         $tag = Base64UrlSafe::decodeNoPadding($additionalHeader['tag']);
         $tag = substr_replace($tag, $tag[0] ^ "\xff", 0, 1);
@@ -75,7 +81,7 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unable to decrypt the CEK');
-        $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
     }
 
     #[Test]
@@ -86,12 +92,14 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         $algorithm = new Chacha20Poly1305();
 
         $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($key, $cek, [], $additionalHeader);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        $encrypted = $wrappedKey->getKey();
         unset($additionalHeader['tag']);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('The header parameter "tag" is missing.');
-        $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
     }
 
     private function key(): JWK

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Jose\Tests\Component\Signature;
 
 use Jose\Component\Core\JWK;
-use Jose\Component\Signature\JWSBuilder;
 use PHPUnit\Framework\Attributes\Test;
-use const E_USER_DEPRECATED;
 
 /**
  * The builder is a shared service that accumulates no state: the methods that set the payload or add a
@@ -79,55 +77,11 @@ final class JWSBuilderImmutabilityTest extends SignatureTestCase
         );
     }
 
-    #[Test]
-    public function theCreateMethodIsDeprecatedAndReturnsAPristineBuilder(): void
-    {
-        $jwsBuilder = $this->getJWSBuilderFactory()
-            ->create(['HS256'])
-            ->withPayload(self::PAYLOAD);
-
-        $reset = null;
-        $deprecations = $this->collectDeprecations(static function () use ($jwsBuilder, &$reset): void {
-            $reset = $jwsBuilder->create();
-        });
-
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            'The method "Jose\Component\Signature\JWSBuilder::create()" is deprecated and will be removed in 5.0.0.',
-            $deprecations[0]
-        );
-        static::assertInstanceOf(JWSBuilder::class, $reset);
-        static::assertNotSame($jwsBuilder, $reset);
-    }
-
     private function getKey(): JWK
     {
         return new JWK([
             'kty' => 'oct',
             'k' => 'AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4hcgUuTwjAzZr1Z9CAow',
         ]);
-    }
-
-    /**
-     * @param callable(): void $callback
-     *
-     * @return list<string>
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
-            $deprecations[] = $errstr;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

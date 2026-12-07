@@ -12,7 +12,7 @@ use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\ContentEncryption\A256GCM;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\A256KW;
 use Jose\Component\Encryption\JWEBuilder;
-use Jose\Component\Encryption\JWELoader;
+use Jose\Component\Encryption\JWELoaderInterface;
 use Jose\Component\Encryption\Serializer\JSONGeneralSerializer;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -57,7 +57,7 @@ final class JWELoaderTest extends WebTestCase
         static::assertTrue($container->has('jose.jwe_loader.jwe_loader1'));
 
         $jwe = $container->get('jose.jwe_loader.jwe_loader1');
-        static::assertInstanceOf(JWELoader::class, $jwe);
+        static::assertInstanceOf(JWELoaderInterface::class, $jwe);
     }
 
     #[Test]
@@ -69,7 +69,7 @@ final class JWELoaderTest extends WebTestCase
         static::assertTrue($container->has('jose.jwe_loader.jwe_loader2'));
 
         $jwe = $container->get('jose.jwe_loader.jwe_loader2');
-        static::assertInstanceOf(JWELoader::class, $jwe);
+        static::assertInstanceOf(JWELoaderInterface::class, $jwe);
     }
 
     #[Test]
@@ -79,7 +79,7 @@ final class JWELoaderTest extends WebTestCase
         $client = static::createClient();
         $container = $client->getContainer();
         $jweLoader = $container->get('jose.jwe_loader.jwe_loader_limited');
-        static::assertInstanceOf(JWELoader::class, $jweLoader);
+        static::assertInstanceOf(JWELoaderInterface::class, $jweLoader);
         $key = new JWK([
             'kty' => 'oct',
             'k' => Base64UrlSafe::encodeUnpadded(random_bytes(32)),
@@ -88,7 +88,7 @@ final class JWELoaderTest extends WebTestCase
             'kty' => 'oct',
             'k' => Base64UrlSafe::encodeUnpadded(random_bytes(32)),
         ]);
-        $jweBuilder = (new JWEBuilder(new AlgorithmManager([new A256KW(), new A256GCM()])))
+        $jweBuilder = (new JWEBuilder(new AlgorithmManager([new A256KW()]), new AlgorithmManager([new A256GCM()])))
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'A256KW',

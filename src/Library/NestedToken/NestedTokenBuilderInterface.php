@@ -9,9 +9,8 @@ use Jose\Component\Core\JWK;
 /**
  * Builds a nested token: a JWS serialized as the payload of a JWE.
  *
- * The interface is implemented by NestedTokenBuilder and by every object that decorates it. Decoration is the
- * supported way of plugging behaviour into the builder: NestedTokenBuilder is annotated as final and will be final in
- * 5.0.0.
+ * The interface is implemented by NestedTokenBuilder and by every object that decorates it. Decoration is the supported
+ * way of plugging behaviour into the builder: NestedTokenBuilder is final.
  */
 interface NestedTokenBuilderInterface
 {

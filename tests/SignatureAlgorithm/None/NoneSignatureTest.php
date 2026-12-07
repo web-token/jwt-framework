@@ -7,13 +7,13 @@ namespace Jose\Tests\SignatureAlgorithm\None;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\Exception\InvalidKeyException;
 use Jose\Component\Core\JWK;
-use Jose\Component\Signature\Algorithm\None as DeprecatedNone;
 use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Unsecured\Signature\None;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use function class_exists;
 
 /**
  * @internal
@@ -95,22 +95,12 @@ final class NoneSignatureTest extends TestCase
     }
 
     /**
-     * The algorithm shipped by the library until 5.0.0 is now an empty subclass of the one of the
-     * web-token/jwt-unsecured package, so that the applications that migrate can mix both classes.
+     * The library no longer ships the algorithm: the class of the web-token/jwt-unsecured package is the only one.
      */
     #[Test]
-    #[IgnoreDeprecations]
-    public function theDeprecatedClassOfTheLibraryIsStillUsable(): void
+    public function theAlgorithmIsOnlyShippedByItsPackageAndIsFinal(): void
     {
-        $key = new JWK([
-            'kty' => 'none',
-        ]);
-
-        $none = new DeprecatedNone();
-
-        static::assertInstanceOf(None::class, $none);
-        static::assertSame('none', $none->name());
-        static::assertSame('', $none->sign($key, 'Live long and Prosper.'));
-        static::assertTrue($none->verify($key, 'Live long and Prosper.', ''));
+        static::assertFalse(class_exists('Jose\\Component\\Signature\\Algorithm\\None'));
+        static::assertTrue((new ReflectionClass(None::class))->isFinal());
     }
 }

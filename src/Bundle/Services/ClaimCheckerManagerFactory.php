@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\Services;
 
 use Jose\Component\Checker\ClaimChecker;
+use Jose\Component\Checker\ClaimCheckerManager;
+use Jose\Component\Checker\ClaimCheckerManagerInterface;
 use Jose\Component\Core\Util\AliasedRegistry;
 use Psr\EventDispatcher\EventDispatcherInterface;
 
@@ -21,14 +23,17 @@ final class ClaimCheckerManagerFactory
     }
 
     /**
-     * This method creates a Claim Checker Manager and populate it with the claim checkers found based on the alias. If
-     * the alias is not supported, an InvalidArgumentException is thrown.
+     * Creates a claim checker manager populated with the claim checkers registered under the given aliases. If an alias
+     * is not supported, an InvalidArgumentException is thrown. The manager dispatches an event for each check.
      *
      * @param string[] $aliases
      */
-    public function create(array $aliases): ClaimCheckerManager
+    public function create(array $aliases): ClaimCheckerManagerInterface
     {
-        return new ClaimCheckerManager($this->select($aliases, 'claim checker'), $this->eventDispatcher);
+        return new EventDispatchingClaimCheckerManager(
+            new ClaimCheckerManager($this->select($aliases, 'claim checker')),
+            $this->eventDispatcher
+        );
     }
 
     /**

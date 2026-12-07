@@ -133,12 +133,13 @@ final class ECDHESWithX448EncryptionTest extends EncryptionTestCase
         ]);
         $algorithm = new ECDHES();
 
-        $additionalHeader = [];
-        $fromSender = $algorithm->getAgreementKey(256, 'A256GCM', $bob->toPublic(), $alice, [], $additionalHeader);
+        $agreement = $algorithm->getAgreementKey(256, 'A256GCM', $bob->toPublic(), $alice, []);
+        $additionalHeader = $agreement->getAdditionalHeader();
+        $fromSender = $agreement->getKey();
         static::assertSame($alice->toPublic()->all(), $additionalHeader['epk']);
         $fromRecipient = $algorithm->getAgreementKey(256, 'A256GCM', $bob, null, [
             'epk' => $additionalHeader['epk'],
-        ]);
+        ])->getKey();
 
         static::assertSame($fromSender, $fromRecipient);
         static::assertSame(

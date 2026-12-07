@@ -40,7 +40,7 @@ final class JWELoaderTest extends EncryptionTestCase
         ]);
 
         $this->getJWELoader()
-            ->loadAndDecryptWithKey($token, $key, $recipient);
+            ->loadAndDecrypt($token, $key);
     }
 
     #[Test]
@@ -60,7 +60,7 @@ final class JWELoaderTest extends EncryptionTestCase
         ]);
 
         $this->getJWELoader()
-            ->loadAndDecryptWithKey($token, $key, $recipient);
+            ->loadAndDecrypt($token, $key);
     }
 
     #[Test]
@@ -80,7 +80,7 @@ final class JWELoaderTest extends EncryptionTestCase
         ]);
 
         $this->getJWELoader()
-            ->loadAndDecryptWithKey($token, $key, $recipient);
+            ->loadAndDecrypt($token, $key);
     }
 
     #[Test]
@@ -184,18 +184,17 @@ final class JWELoaderTest extends EncryptionTestCase
             'alg' => 'A128KW',
             'k' => 'GZy6sIZ6wl9NJOKB-jnmVQ',
         ]);
-        $recipient = 0;
-        $jwe = $this->getJWELoader()
-            ->loadAndDecryptWithKey($token, $key, $recipient);
+        $result = $this->getJWELoader()
+            ->loadAndDecrypt($token, $key);
 
-        static::assertSame(file_get_contents(__DIR__ . '/message.txt'), $jwe->getPayload());
-        static::assertSame(0, $recipient);
+        static::assertSame(file_get_contents(__DIR__ . '/message.txt'), $result->getJwe()->getPayload());
+        static::assertSame(0, $result->getRecipientIndex());
     }
 
     private function loadAndCatch(JWELoader $jweLoader, string $token, JWK $key): Exception
     {
         try {
-            $jweLoader->loadAndDecryptWithKey($token, $key, $recipient);
+            $jweLoader->loadAndDecrypt($token, $key);
         } catch (Exception $exception) {
             return $exception;
         }

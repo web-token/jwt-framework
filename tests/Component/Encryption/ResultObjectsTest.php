@@ -10,15 +10,13 @@ use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\JWELoader;
 use Jose\Component\KeyManagement\JWKFactory;
-use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Throwable;
 use function count;
-use const E_USER_DEPRECATED;
 
 /**
- * The methods that used to populate variables of the caller are deprecated and replaced with methods that return a
- * result object. The deprecated methods are implemented on top of the new ones and keep their exact behaviour.
+ * The decrypter, the loader and the serializer manager return result objects instead of populating variables of the
+ * caller.
  *
  * @internal
  */
@@ -109,98 +107,6 @@ final class ResultObjectsTest extends EncryptionTestCase
         static::assertSame(1, $result->getJwe()->countRecipients());
     }
 
-    #[Test]
-    public function theDeprecatedDecrypterMethodsStillReplaceTheGivenToken(): void
-    {
-        $withKey = $this->createJWE();
-        $withKeySet = $this->createJWE();
-        $jwk = null;
-        $deprecations = $this->collectDeprecations(function () use (&$withKey, &$withKeySet, &$jwk): void {
-            static::assertTrue($this->getDecrypter()->decryptUsingKey($withKey, $this->getKey(), 0));
-            static::assertTrue(
-                $this->getDecrypter()
-                    ->decryptUsingKeySet($withKeySet, $this->getKeySet(), 0, $jwk)
-            );
-        });
-
-        static::assertSame('Live long and prosper.', $withKey->getPayload());
-        static::assertSame('Live long and prosper.', $withKeySet->getPayload());
-        static::assertInstanceOf(JWK::class, $jwk);
-        static::assertSame($this->getKey()->all(), $jwk->all());
-        static::assertCount(3, $deprecations);
-        static::assertStringContainsString('::decryptUsingKey()" is deprecated', $deprecations[0]);
-        static::assertStringContainsString('::decryptUsingKeySet()" is deprecated', $deprecations[1]);
-        static::assertStringContainsString('::decryptUsingKeySet()" is deprecated', $deprecations[2]);
-    }
-
-    /**
-     * "decryptUsingKey()" delegated to "decryptUsingKeySet()" before 4.3.0. It still does, so that an object
-     * extending the decrypter and overriding the key set method keeps intercepting both.
-     */
-    #[Test]
-    public function theDeprecatedKeyMethodStillGoesThroughItsKeySetCounterpart(): void
-    {
-        $algorithmManager = $this->getAlgorithmManagerFactory()
-            ->create(['A256KW', 'A256GCM']);
-        $decrypter = new class($algorithmManager) extends JWEDecrypter {
-            public bool $keySetMethodWasCalled = false;
-
-            #[Override]
-            public function decryptUsingKeySet(
-                JWE &$jwe,
-                JWKSet $jwkset,
-                int $recipient,
-                ?JWK &$jwk = null,
-                ?JWK $senderKey = null
-            ): bool {
-                $this->keySetMethodWasCalled = true;
-
-                return parent::decryptUsingKeySet($jwe, $jwkset, $recipient, $jwk, $senderKey);
-            }
-        };
-
-        $jwe = $this->createJWE();
-        static::assertTrue($decrypter->decryptUsingKey($jwe, $this->getKey(), 0));
-        static::assertTrue($decrypter->keySetMethodWasCalled);
-    }
-
-    #[Test]
-    public function theDeprecatedLoaderMethodsStillPopulateTheRecipientIndex(): void
-    {
-        $token = $this->createToken();
-        $withKey = null;
-        $withKeySet = null;
-        $loader = $this->getLoader();
-        $deprecations = $this->collectDeprecations(function () use ($loader, $token, &$withKey, &$withKeySet): void {
-            $loader->loadAndDecryptWithKey($token, $this->getKey(), $withKey);
-            $loader->loadAndDecryptWithKeySet($token, $this->getKeySet(), $withKeySet);
-        });
-
-        static::assertSame(0, $withKey);
-        static::assertSame(0, $withKeySet);
-        static::assertCount(3, $deprecations);
-        static::assertStringContainsString('::loadAndDecryptWithKey()" is deprecated', $deprecations[0]);
-        static::assertStringContainsString('::loadAndDecryptWithKeySet()" is deprecated', $deprecations[1]);
-        static::assertStringContainsString('::loadAndDecryptWithKeySet()" is deprecated', $deprecations[2]);
-    }
-
-    #[Test]
-    public function onlyThePassedSerializerNameArgumentIsDeprecated(): void
-    {
-        $token = $this->createToken();
-        $name = null;
-        $deprecations = $this->collectDeprecations(function () use ($token, &$name): void {
-            $this->getJWESerializerManager()
-                ->unserialize($token);
-            $this->getJWESerializerManager()
-                ->unserialize($token, $name);
-        });
-
-        static::assertSame('jwe_compact', $name);
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString('Passing the "$name" argument', $deprecations[0]);
-    }
-
     private function getDecrypter(): JWEDecrypter
     {
         return $this->getJWEDecrypterFactory()
@@ -242,7 +148,6 @@ final class ResultObjectsTest extends EncryptionTestCase
     {
         return $this->getJWEBuilderFactory()
             ->create(['A256KW', 'A256GCM'])
-            ->create()
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'A256KW',
@@ -256,28 +161,5 @@ final class ResultObjectsTest extends EncryptionTestCase
     {
         return $this->getJWESerializerManager()
             ->serialize('jwe_compact', $this->createJWE(), 0);
-    }
-
-    /**
-     * @param callable(): void $callback
-     *
-     * @return list<string>
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
-            $deprecations[] = $errstr;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

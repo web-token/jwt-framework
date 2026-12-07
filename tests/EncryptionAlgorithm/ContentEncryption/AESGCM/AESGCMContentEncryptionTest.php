@@ -36,7 +36,9 @@ final class AESGCMContentEncryptionTest extends TestCase
         $iv = random_bytes(96 / 8);
         $plaintext = 'Live long and Prosper.';
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $cek, $iv, null, $header, $tag);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $cek, $iv, null, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
 
         static::assertNotNull($tag);
         static::assertSame($plaintext, $algorithm->decryptContent($cyphertext, $cek, $iv, null, $header, $tag));
@@ -57,7 +59,9 @@ final class AESGCMContentEncryptionTest extends TestCase
         $iv = random_bytes(96 / 8);
         $plaintext = 'Live long and Prosper.';
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $cek, $iv, null, $header, $tag);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $cek, $iv, null, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
 
         static::assertNotNull($tag);
         static::assertSame($plaintext, $algorithm->decryptContent($cyphertext, $cek, $iv, null, $header, $tag));
@@ -78,7 +82,9 @@ final class AESGCMContentEncryptionTest extends TestCase
         $iv = random_bytes(96 / 8);
         $plaintext = 'Live long and Prosper.';
 
-        $cyphertext = $algorithm->encryptContent($plaintext, $cek, $iv, null, $header, $tag);
+        $encryptedContent = $algorithm->encryptContent($plaintext, $cek, $iv, null, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
 
         static::assertNotNull($tag);
         static::assertSame($plaintext, $algorithm->decryptContent($cyphertext, $cek, $iv, null, $header, $tag));
@@ -220,10 +226,11 @@ final class AESGCMContentEncryptionTest extends TestCase
             'alg' => 'dir',
             'enc' => $algorithm->name(),
         ]));
-        $tag = null;
         $cek = random_bytes($algorithm->getCEKSize() / 8);
         $iv = random_bytes(96 / 8);
-        $cyphertext = $algorithm->encryptContent('Live long and Prosper.', $cek, $iv, null, $header, $tag);
+        $encryptedContent = $algorithm->encryptContent('Live long and Prosper.', $cek, $iv, null, $header);
+        $cyphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         static::assertIsString($tag);
         $truncatedTag = mb_substr($tag, 0, $length, '8bit');
 

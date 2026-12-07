@@ -20,9 +20,8 @@ use function array_key_exists;
  * Dispatches an event whenever a JWS is built, without extending the builder it decorates.
  *
  * The decorator keeps the arguments it is given so that the failure event can be populated: the state of the decorated
- * builder is private and, unlike the deprecated JWSBuilder of this namespace, a decorator cannot read it. The
- * signatures it reports therefore describe the key and the headers that were passed, and not the signature algorithm
- * the builder resolved from them.
+ * builder is private and a decorator cannot read it. The signatures it reports therefore describe the key and the
+ * headers that were passed, and not the signature algorithm the builder resolved from them.
  */
 final readonly class EventDispatchingJWSBuilder implements JWSBuilderInterface
 {

@@ -181,7 +181,7 @@ final class JWSEncoderTest extends KernelTestCase
         static::assertInstanceOf(JWSBuilderFactory::class, $jwsFactory);
         $jwsSerializerManagerFactory = $container->get(JWSSerializerManagerFactory::class);
         static::assertInstanceOf(JWSSerializerManagerFactory::class, $jwsSerializerManagerFactory);
-        $jwsSerializerManager = $jwsSerializerManagerFactory->create($jwsSerializerManagerFactory->names());
+        $jwsSerializerManager = $jwsSerializerManagerFactory->create($jwsSerializerManagerFactory->aliases());
         static::assertInstanceOf(JWSSerializerManager::class, $jwsSerializerManager);
 
         $builder = $jwsFactory->create(['HS256']);

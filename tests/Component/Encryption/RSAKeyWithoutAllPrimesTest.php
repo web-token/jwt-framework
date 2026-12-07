@@ -45,7 +45,7 @@ final class RSAKeyWithoutAllPrimesTest extends EncryptionTestCase
         $loaded = $this->getJWESerializerManager()
             ->unserialize($jwt);
 
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded, $key, 0));
+        static::assertTrue($jweDecrypter->decrypt($loaded, $key, 0)->isDecrypted());
     }
 
     #[DataProvider('dataEncryptionAlgorithms')]
@@ -77,7 +77,7 @@ final class RSAKeyWithoutAllPrimesTest extends EncryptionTestCase
         $loaded = $this->getJWESerializerManager()
             ->unserialize($jwt);
 
-        static::assertTrue($jweDecrypter->decryptUsingKey($loaded, $key, 0));
+        static::assertTrue($jweDecrypter->decrypt($loaded, $key, 0)->isDecrypted());
     }
 
     public static function dataEncryptionAlgorithms(): iterable

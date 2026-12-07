@@ -9,8 +9,7 @@ use Jose\Component\Core\JWK;
 /**
  * The result of the loading and the decryption of a token by the JWELoader.
  *
- * It replaces the "?int &$recipient" output parameter of JWELoader::loadAndDecryptWithKeySet(): the index of the
- * decrypted recipient is carried by the result instead of being written into a variable of the caller.
+ * The index of the decrypted recipient and the key that decrypted it are carried by the result.
  */
 final readonly class LoadingResult
 {

@@ -6,6 +6,7 @@ namespace Jose\Tests\Component\Encryption;
 
 use InvalidArgumentException;
 use Jose\Component\Checker\HeaderCheckerManager;
+use Jose\Component\Checker\TokenHeaders;
 use Jose\Component\Checker\TokenTypeSupport;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWT;
@@ -95,7 +96,7 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
         $loader = $this->createLoader($tokenType);
 
         try {
-            $loader->loadAndDecryptWithKey(self::createToken(400, 10, 10), self::createKey(), $recipient);
+            $loader->loadAndDecrypt(self::createToken(400, 10, 10), self::createKey());
             static::fail('The token should have been rejected.');
         } catch (Throwable $e) {
             static::assertSame('Unable to load and decrypt the token.', $e->getMessage());
@@ -114,7 +115,7 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
         $loader = $this->createLoader($tokenType);
 
         try {
-            $loader->loadAndDecryptWithKey(self::createToken(400, 9, 10), self::createKey(), $recipient);
+            $loader->loadAndDecrypt(self::createToken(400, 9, 10), self::createKey());
             static::fail('No recipient of the token can be decrypted.');
         } catch (Throwable $e) {
             static::assertSame('Unable to load and decrypt the token.', $e->getMessage());
@@ -132,7 +133,6 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
         $key = self::createKey();
         $builder = $this->getJWEBuilderFactory()
             ->create(['A128KW', 'A128GCM'])
-            ->create()
             ->withPayload('{"foo":"bar"}')
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',
@@ -161,11 +161,11 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
             409
         );
 
-        $jwe = $loader->loadAndDecryptWithKey($token, $key, $recipient);
+        $result = $loader->loadAndDecrypt($token, $key);
 
-        static::assertSame(409, $jwe->countRecipients());
-        static::assertSame(408, $recipient);
-        static::assertSame('{"foo":"bar"}', $jwe->getPayload());
+        static::assertSame(409, $result->getJwe()->countRecipients());
+        static::assertSame(408, $result->getRecipientIndex());
+        static::assertSame('{"foo":"bar"}', $result->getJwe()->getPayload());
     }
 
     /**
@@ -247,13 +247,11 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
                 return $jwt instanceof JWE;
             }
 
-            public function retrieveTokenHeaders(
-                JWT $jwt,
-                int $index,
-                array &$protectedHeader,
-                array &$unprotectedHeader
-            ): void {
+            public function retrieveTokenHeaders(JWT $jwt, int $index): TokenHeaders
+            {
                 ++$this->calls;
+
+                return new TokenHeaders();
             }
         };
     }

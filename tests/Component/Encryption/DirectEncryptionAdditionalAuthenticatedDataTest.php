@@ -403,15 +403,15 @@ final class DirectEncryptionAdditionalAuthenticatedDataTest extends EncryptionTe
     ): string {
         $algorithm = $this->contentEncryptionAlgorithm($enc);
         $iv = random_bytes(intdiv($algorithm->getIVSize(), 8));
-        $tag = null;
-        $ciphertext = $algorithm->encryptContent(
+        $encryptedContent = $algorithm->encryptContent(
             self::PAYLOAD,
             Base64UrlSafe::decodeNoPadding((string) $key->get('k')),
             $iv,
             $aad,
-            $encodedProtectedHeader ?? '',
-            $tag
+            $encodedProtectedHeader ?? ''
         );
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         $header = [
             'alg' => 'dir',
             'enc' => $enc,

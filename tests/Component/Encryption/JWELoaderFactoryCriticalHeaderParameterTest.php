@@ -24,7 +24,6 @@ final class JWELoaderFactoryCriticalHeaderParameterTest extends EncryptionTestCa
         ]);
         $jwe = $this->getJWEBuilderFactory()
             ->create(['A256KW', 'A256GCM'])
-            ->create()
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'A256KW',

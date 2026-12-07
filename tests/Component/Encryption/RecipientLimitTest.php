@@ -141,7 +141,6 @@ final class RecipientLimitTest extends EncryptionTestCase
     {
         $jweBuilder = $this->getJWEBuilderFactory()
             ->create(['A128KW', 'A128GCM'])
-            ->create()
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'A128KW',

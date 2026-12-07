@@ -8,12 +8,12 @@ use InvalidArgumentException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\Core\Util\Base64UrlSafe;
-use Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15 as DeprecatedRSA15;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\RSAOAEP;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\RSAOAEP256;
 use Jose\Rsa15\KeyEncryption\RSA15;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
+use function class_exists;
 use const STR_PAD_LEFT;
 
 /**
@@ -24,18 +24,13 @@ use const STR_PAD_LEFT;
 final class RSAKeyEncryptionTest extends EncryptionTestCase
 {
     /**
-     * The algorithm shipped by the library until 5.0.0 is now an empty subclass of the one of the
-     * web-token/jwt-rsa15 package, so that the applications that migrate can mix both classes.
+     * The library no longer ships the algorithm: the class of the web-token/jwt-rsa15 package is the only one.
      */
     #[Test]
-    #[IgnoreDeprecations]
-    public function theDeprecatedClassOfTheLibraryIsStillUsable(): void
+    public function theAlgorithmIsOnlyShippedByItsPackageAndIsFinal(): void
     {
-        $algorithm = new DeprecatedRSA15();
-
-        static::assertInstanceOf(RSA15::class, $algorithm);
-        static::assertSame('RSA1_5', $algorithm->name());
-        static::assertSame(['RSA'], $algorithm->allowedKeyTypes());
+        static::assertFalse(class_exists('Jose\\Component\\Encryption\\Algorithm\\KeyEncryption\\RSA15'));
+        static::assertTrue((new ReflectionClass(RSA15::class))->isFinal());
     }
 
     #[Test]
@@ -53,8 +48,7 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $header = [];
         $data = 'Live long and Prosper.';
 
-        $additionalHeader = [];
-        $rsa1_5->encryptKey($key, $data, $header, $additionalHeader);
+        $rsa1_5->encryptKey($key, $data, $header);
     }
 
     /**
@@ -120,11 +114,10 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         );
 
         $rsa1_5 = new RSA15();
-        $additionalHeader = [];
-        $encrypted = $rsa1_5->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $rsa1_5->encryptKey($jwk, $cek, $header)->getKey();
 
-        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $encrypted, $header));
-        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $from_specification, $header));
+        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $encrypted, $header, 256));
+        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $from_specification, $header, 256));
     }
 
     /**
@@ -190,11 +183,10 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         );
 
         $rsa_oaep = new RSAOAEP();
-        $additionalHeader = [];
-        $encrypted = $rsa_oaep->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $rsa_oaep->encryptKey($jwk, $cek, $header)->getKey();
 
-        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $encrypted, $header));
-        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $from_specification, $header));
+        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $encrypted, $header, 256));
+        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $from_specification, $header, 256));
     }
 
     /**
@@ -256,10 +248,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $cek = hex2bin(implode('', $cek));
 
         $rsa_oaep_256 = new RSAOAEP256();
-        $additionalHeader = [];
-        $encrypted = $rsa_oaep_256->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $rsa_oaep_256->encryptKey($jwk, $cek, $header)->getKey();
 
-        static::assertSame($cek, $rsa_oaep_256->decryptKey($jwk, $encrypted, $header));
+        static::assertSame($cek, $rsa_oaep_256->decryptKey($jwk, $encrypted, $header, 256));
     }
 
     /**
@@ -279,7 +270,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         static::assertSame('RSA-OAEP', $loaded->getSharedProtectedHeaderParameter('alg'));
         static::assertSame('A256GCM', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('The true sign of intelligence is not knowledge but imagination.', $loaded->getPayload());
     }
 
@@ -298,7 +291,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
             );
 
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getPrivateKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getPrivateKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $loaded->getPayload());
     }
 
@@ -319,7 +314,9 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         static::assertSame('A128KW', $loaded->getSharedProtectedHeaderParameter('alg'));
         static::assertSame('A128CBC-HS256', $loaded->getSharedProtectedHeaderParameter('enc'));
         static::assertNull($loaded->getPayload());
-        static::assertTrue($jweDecrypter->decryptUsingKeySet($loaded, $this->getSymmetricKeySet(), 0));
+        $decryption = $jweDecrypter->decrypt($loaded, $this->getSymmetricKeySet(), 0);
+        static::assertTrue($decryption->isDecrypted());
+        $loaded = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $loaded->getPayload());
     }
 

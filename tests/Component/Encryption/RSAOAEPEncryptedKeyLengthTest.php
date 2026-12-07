@@ -34,7 +34,7 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
         $block = $this->encryptKey($algorithm, $publicKey, 'x');
 
         static::assertSame(256, strlen($encryptedKey));
-        static::assertSame($cek, $algorithm->decryptKey($privateKey, $encryptedKey, []));
+        static::assertSame($cek, $algorithm->decryptKey($privateKey, $encryptedKey, [], 256));
 
         $invalidEncryptedKeys = [
             'a block appended' => $encryptedKey . $block,
@@ -47,7 +47,7 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
         ];
         foreach ($invalidEncryptedKeys as $name => $invalidEncryptedKey) {
             try {
-                $algorithm->decryptKey($privateKey, $invalidEncryptedKey, []);
+                $algorithm->decryptKey($privateKey, $invalidEncryptedKey, [], 256);
                 static::fail(sprintf('The encrypted key "%s" has been decrypted.', $name));
             } catch (DecryptionFailedException $e) {
                 static::assertSame('Unable to decrypt', $e->getMessage(), $name);
@@ -66,12 +66,12 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
 
         static::assertSame(
             hex2bin('000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'),
-            $algorithm->decryptKey($privateKey, $encryptedKey, [])
+            $algorithm->decryptKey($privateKey, $encryptedKey, [], 256)
         );
 
         $this->expectException(DecryptionFailedException::class);
         $this->expectExceptionMessage('Unable to decrypt');
-        $algorithm->decryptKey($privateKey, substr($encryptedKey, 1), []);
+        $algorithm->decryptKey($privateKey, substr($encryptedKey, 1), [], 256);
     }
 
     #[DataProvider('dataMaximumMessageLengths')]
@@ -99,7 +99,6 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
             ->create(['jwe_compact'], ['RSA-OAEP-256', 'A256GCM', 'A256CBC-HS512']);
         $jwe = $this->getJWEBuilderFactory()
             ->create(['RSA-OAEP-256', 'A256GCM'])
-            ->create()
             ->withPayload('Live long and Prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'RSA-OAEP-256',
@@ -120,11 +119,12 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
         $capturedEncryptedKey = Base64UrlSafe::decodeNoPadding(explode('.', $captured)[1]);
         $prefix = random_bytes(31);
         $suffix = random_bytes(1);
-        $cek = $prefix . $algorithm->decryptKey($privateKey, $capturedEncryptedKey, []) . $suffix;
+        $cek = $prefix . $algorithm->decryptKey($privateKey, $capturedEncryptedKey, [], 256) . $suffix;
         $header = Base64UrlSafe::encodeUnpadded('{"alg":"RSA-OAEP-256","enc":"A256CBC-HS512"}');
         $iv = random_bytes(16);
-        $tag = null;
-        $ciphertext = (new A256CBCHS512())->encryptContent('Forged.', $cek, $iv, null, $header, $tag);
+        $encryptedContent = (new A256CBCHS512())->encryptContent('Forged.', $cek, $iv, null, $header);
+        $ciphertext = $encryptedContent->getCiphertext();
+        $tag = $encryptedContent->getTag();
         $token = implode('.', [
             $header,
             Base64UrlSafe::encodeUnpadded(
@@ -161,9 +161,8 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
 
     private function encryptKey(RSA $algorithm, JWK $key, string $message): string
     {
-        $additionalHeader = [];
-
-        return $algorithm->encryptKey($key, $message, [], $additionalHeader);
+        return $algorithm->encryptKey($key, $message, [])
+            ->getKey();
     }
 
     private function getPrivateKey(): JWK

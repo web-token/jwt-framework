@@ -39,10 +39,10 @@ final class PBES2IterationCountTest extends EncryptionTestCase
         $calls = new ArrayObject();
         $jweLoader = new JWELoader(
             $this->getJWESerializerManager(),
-            new JWEDecrypter(new AlgorithmManager([
-                new CountingPBES2HS256A128KW($calls, PBES2AESKW::DEFAULT_MAX_COUNT),
-                new A128GCM(),
-            ]), null),
+            new JWEDecrypter(
+                new AlgorithmManager([new CountingPBES2HS256A128KW($calls, PBES2AESKW::DEFAULT_MAX_COUNT)]),
+                new AlgorithmManager([new A128GCM()])
+            ),
             null,
             30
         );
@@ -60,7 +60,7 @@ final class PBES2IterationCountTest extends EncryptionTestCase
         ]);
 
         try {
-            $jweLoader->loadAndDecryptWithKey($token, $this->createPassword(), $recipient);
+            $jweLoader->loadAndDecrypt($token, $this->createPassword());
         } catch (RuntimeException $exception) {
             static::assertSame('Unable to load and decrypt the token.', $exception->getMessage());
             static::assertCount(0, $calls);
@@ -76,12 +76,12 @@ final class PBES2IterationCountTest extends EncryptionTestCase
         $passwords = [$this->createPassword(), $this->createPassword(), $this->createPassword()];
         $token = $this->createToken(new PBES2HS256A128KW(), $passwords);
 
-        $jwe = $this->getJWELoaderFactory()
+        $result = $this->getJWELoaderFactory()
             ->create(['jwe_json_general'], ['PBES2-HS256+A128KW', 'A128GCM'])
-            ->loadAndDecryptWithKey($token, $passwords[2], $recipient);
+            ->loadAndDecrypt($token, $passwords[2]);
 
-        static::assertSame(2, $recipient);
-        static::assertSame('Live long and prosper.', $jwe->getPayload());
+        static::assertSame(2, $result->getRecipientIndex());
+        static::assertSame('Live long and prosper.', $result->getJwe()->getPayload());
     }
 
     #[DataProvider('dataIterationCounts')]
@@ -94,16 +94,17 @@ final class PBES2IterationCountTest extends EncryptionTestCase
         }
         $token = $this->createToken(new PBES2HS256A128KW(16, $count), $passwords);
         $calls = new ArrayObject();
-        $jweDecrypter = new JWEDecrypter(new AlgorithmManager([
-            new CountingPBES2HS256A128KW($calls, 10_000),
-            new A128GCM(),
-        ]), null);
+        $jweDecrypter = new JWEDecrypter(
+            new AlgorithmManager([new CountingPBES2HS256A128KW($calls, 10_000)]),
+            new AlgorithmManager([new A128GCM()])
+        );
         $jwe = $this->getJWESerializerManager()
             ->unserialize($token);
 
         static::assertSame(
             $decrypted,
-            $jweDecrypter->decryptUsingKey($jwe, $passwords[$recipients - 1], $recipients - 1)
+            $jweDecrypter->decrypt($jwe, $passwords[$recipients - 1], $recipients - 1)
+                ->isDecrypted()
         );
         static::assertCount($decrypted ? 1 : 0, $calls);
     }
@@ -142,10 +143,10 @@ final class PBES2IterationCountTest extends EncryptionTestCase
                 'k' => Base64UrlSafe::encodeUnpadded(random_bytes(32)),
             ]),
         }, $keys));
-        $jweDecrypter = new JWEDecrypter(new AlgorithmManager([
-            new CountingPBES2HS256A128KW(new ArrayObject(), 10_000),
-            new A128GCM(),
-        ]), null);
+        $jweDecrypter = new JWEDecrypter(
+            new AlgorithmManager([new CountingPBES2HS256A128KW(new ArrayObject(), 10_000)]),
+            new AlgorithmManager([new A128GCM()])
+        );
         $jwe = $this->getJWESerializerManager()
             ->unserialize($token);
 
@@ -181,8 +182,7 @@ final class PBES2IterationCountTest extends EncryptionTestCase
      */
     private function createToken(PBES2AESKW $algorithm, array $passwords): string
     {
-        $jweBuilder = (new JWEBuilder(new AlgorithmManager([$algorithm, new A128GCM()])))
-            ->create()
+        $jweBuilder = (new JWEBuilder(new AlgorithmManager([$algorithm]), new AlgorithmManager([new A128GCM()])))
             ->withPayload('Live long and prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'PBES2-HS256+A128KW',
