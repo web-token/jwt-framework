@@ -2,11 +2,8 @@
 
 ## Supported Versions
 
-| Version | Supported          |
-|---------|--------------------|
-| 4.3.x   | :white_check_mark: |
-| 4.2.x   | :white_check_mark: |
-| < 4.2.0 | :x:                |
+The maintained versions, and until when each one receives bug and security fixes, are listed on the
+[roadmap](https://docs.spomky-labs.com/roadmap/#calendar).
 
 ## Reporting a Vulnerability
 
