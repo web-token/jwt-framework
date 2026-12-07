@@ -23,6 +23,7 @@ use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyAgreement;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyAgreementWithKeyWrapping;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyEncryption;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyWrapping;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey;
 use Jose\Component\Encryption\Algorithm\KeyEncryptionAlgorithm;
 use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use function array_key_exists;
@@ -445,15 +446,17 @@ class JWEBuilder implements JWEBuilderInterface
         string $cek,
         array &$additionalHeader
     ): Recipient {
-        $encryptedContentEncryptionKey = $this->getEncryptedKey(
+        $wrappedKey = $this->getEncryptedKey(
             $this->getCompleteHeader($recipient),
             $cek,
             $keyEncryptionAlgorithm,
             $contentEncryptionAlgorithm,
-            $additionalHeader,
             $recipient->key,
             $this->senderKey
         );
+        if ($wrappedKey !== null) {
+            $additionalHeader = array_merge($additionalHeader, $wrappedKey->getAdditionalHeader());
+        }
         $recipientHeader = $recipient->header;
         if (count($additionalHeader) !== 0 && count($this->recipients) !== 1) {
             $additionalHeader = array_diff_key($additionalHeader, $this->sharedProtectedHeader, $this->sharedHeader);
@@ -461,7 +464,7 @@ class JWEBuilder implements JWEBuilderInterface
             $additionalHeader = [];
         }
 
-        return new Recipient($recipientHeader, $encryptedContentEncryptionKey);
+        return new Recipient($recipientHeader, $wrappedKey?->getKey());
     }
 
     /**
@@ -496,44 +499,28 @@ class JWEBuilder implements JWEBuilderInterface
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     private function getEncryptedKey(
         array $completeHeader,
         string $cek,
         KeyEncryptionAlgorithm $keyEncryptionAlgorithm,
         ContentEncryptionAlgorithm $contentEncryptionAlgorithm,
-        array &$additionalHeader,
         JWK $recipientKey,
         ?JWK $senderKey
-    ): ?string {
+    ): ?WrappedKey {
         if ($keyEncryptionAlgorithm instanceof KeyEncryption) {
-            return $this->getEncryptedKeyFromKeyEncryptionAlgorithm(
-                $completeHeader,
-                $cek,
-                $keyEncryptionAlgorithm,
-                $recipientKey,
-                $additionalHeader
-            );
+            return $keyEncryptionAlgorithm->encryptKey($recipientKey, $cek, $completeHeader);
         }
         if ($keyEncryptionAlgorithm instanceof KeyWrapping) {
-            return $this->getEncryptedKeyFromKeyWrappingAlgorithm(
-                $completeHeader,
-                $cek,
-                $keyEncryptionAlgorithm,
-                $recipientKey,
-                $additionalHeader
-            );
+            return $keyEncryptionAlgorithm->wrapKey($recipientKey, $cek, $completeHeader);
         }
         if ($keyEncryptionAlgorithm instanceof KeyAgreementWithKeyWrapping) {
-            return $this->getEncryptedKeyFromKeyAgreementAndKeyWrappingAlgorithm(
-                $completeHeader,
-                $cek,
-                $keyEncryptionAlgorithm,
-                $contentEncryptionAlgorithm,
-                $additionalHeader,
+            return $keyEncryptionAlgorithm->wrapAgreementKey(
                 $recipientKey,
-                $senderKey
+                $senderKey,
+                $cek,
+                $contentEncryptionAlgorithm->getCEKSize(),
+                $completeHeader
             );
         }
         if ($keyEncryptionAlgorithm instanceof KeyAgreement) {
@@ -544,57 +531,6 @@ class JWEBuilder implements JWEBuilderInterface
         }
 
         throw new UnsupportedAlgorithmException('Unsupported key encryption algorithm.');
-    }
-
-    /**
-     * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
-     */
-    private function getEncryptedKeyFromKeyAgreementAndKeyWrappingAlgorithm(
-        array $completeHeader,
-        string $cek,
-        KeyAgreementWithKeyWrapping $keyEncryptionAlgorithm,
-        ContentEncryptionAlgorithm $contentEncryptionAlgorithm,
-        array &$additionalHeader,
-        JWK $recipientKey,
-        ?JWK $senderKey
-    ): string {
-        return $keyEncryptionAlgorithm->wrapAgreementKey(
-            $recipientKey,
-            $senderKey,
-            $cek,
-            $contentEncryptionAlgorithm->getCEKSize(),
-            $completeHeader,
-            $additionalHeader
-        );
-    }
-
-    /**
-     * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
-     */
-    private function getEncryptedKeyFromKeyEncryptionAlgorithm(
-        array $completeHeader,
-        string $cek,
-        KeyEncryption $keyEncryptionAlgorithm,
-        JWK $recipientKey,
-        array &$additionalHeader
-    ): string {
-        return $keyEncryptionAlgorithm->encryptKey($recipientKey, $cek, $completeHeader, $additionalHeader);
-    }
-
-    /**
-     * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
-     */
-    private function getEncryptedKeyFromKeyWrappingAlgorithm(
-        array $completeHeader,
-        string $cek,
-        KeyWrapping $keyEncryptionAlgorithm,
-        JWK $recipientKey,
-        array &$additionalHeader
-    ): string {
-        return $keyEncryptionAlgorithm->wrapKey($recipientKey, $cek, $completeHeader, $additionalHeader);
     }
 
     private function checkKey(
@@ -646,14 +582,15 @@ class JWEBuilder implements JWEBuilderInterface
                     throw new UnsupportedAlgorithmException('Invalid content encryption algorithm');
                 }
 
-                $cek = $algorithm->getAgreementKey(
+                $agreement = $algorithm->getAgreementKey(
                     $contentEncryptionAlgorithm->getCEKSize(),
                     $contentEncryptionAlgorithm->name(),
                     $this->recipients[0]->key,
                     $this->senderKey,
-                    $this->getCompleteHeader($this->recipients[0]),
-                    $additionalHeader
+                    $this->getCompleteHeader($this->recipients[0])
                 );
+                $additionalHeader = $agreement->getAdditionalHeader();
+                $cek = $agreement->getKey();
                 if (strlen($cek) * 8 !== $contentEncryptionAlgorithm->getCEKSize()) {
                     throw new InvalidArgumentException('Invalid CEK size');
                 }

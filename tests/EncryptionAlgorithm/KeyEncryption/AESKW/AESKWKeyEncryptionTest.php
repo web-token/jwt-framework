@@ -31,7 +31,8 @@ final class AESKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A128KW();
 
-        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header, $header);
+        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header)
+            ->getKey();
 
         static::assertSame(
             $wrapped_cek,
@@ -55,7 +56,7 @@ final class AESKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A128KW();
 
-        $aeskw->wrapKey($key, $cek, $header, $header);
+        $aeskw->wrapKey($key, $cek, $header);
     }
 
     #[Test]
@@ -71,7 +72,8 @@ final class AESKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A192KW();
 
-        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header, $header);
+        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header)
+            ->getKey();
 
         static::assertSame(
             $wrapped_cek,
@@ -95,7 +97,8 @@ final class AESKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A256KW();
 
-        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header, $header);
+        $wrapped_cek = $aeskw->wrapKey($key, $cek, $header)
+            ->getKey();
 
         static::assertSame(
             $wrapped_cek,

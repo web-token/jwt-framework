@@ -209,7 +209,7 @@ final class ECDHESEphemeralKeyTest extends TestCase
             'apu' => 'QWxpY2U',
             'apv' => 'Qm9i',
             'epk' => $ephemeralPublicKey,
-        ]));
+        ])->getKey());
     }
 
     /**

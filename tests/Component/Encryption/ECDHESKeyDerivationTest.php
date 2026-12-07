@@ -12,6 +12,7 @@ use Jose\Component\Encryption\Algorithm\ContentEncryption\A192CBCHS384;
 use Jose\Component\Encryption\Algorithm\ContentEncryption\A256CBCHS512;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\ECDHES;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyAgreement;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\Serializer\CompactSerializer;
@@ -56,14 +57,13 @@ final class ECDHESKeyDerivationTest extends TestCase
         int $size,
         string $expectedKey
     ): void {
-        $additionalHeaderValues = [];
         $key = (new ECDHES())->getAgreementKey($size, $enc, new JWK(self::RECIPIENT_KEY), null, [
             'alg' => 'ECDH-ES',
             'enc' => $enc,
             'apu' => 'QWxpY2U',
             'apv' => 'Qm9i',
             'epk' => self::EPHEMERAL_PUBLIC_KEY,
-        ], $additionalHeaderValues);
+        ])->getKey();
 
         static::assertSame($expectedKey, Base64UrlSafe::encodeUnpadded($key));
     }
@@ -228,10 +228,9 @@ final class ECDHESKeyDerivationTest extends TestCase
                 string $algorithm,
                 JWK $recipientKey,
                 ?JWK $senderKey,
-                array $completeHeader = [],
-                array &$additionalHeaderValues = []
-            ): string {
-                return $this->key;
+                array $completeHeader = []
+            ): WrappedKey {
+                return new WrappedKey($this->key);
             }
         };
     }

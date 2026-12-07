@@ -32,7 +32,9 @@ final class KeyEncryptionKeyLengthTest extends TestCase
         $cek = random_bytes(32);
 
         $header = [];
-        $encryptedKey = $algorithm->encryptKey($key, $cek, [], $header);
+        $wrappedKey = $algorithm->encryptKey($key, $cek, []);
+        $header = array_merge($header, $wrappedKey->getAdditionalHeader());
+        $encryptedKey = $wrappedKey->getKey();
 
         static::assertSame($cek, $algorithm->decryptKey($key, $encryptedKey, $header));
     }
@@ -44,15 +46,15 @@ final class KeyEncryptionKeyLengthTest extends TestCase
         $algorithm = $this->createAlgorithm($alg);
         foreach ([...range(0, $keySize - 1), $keySize + 1, $keySize * 2] as $length) {
             $otherKey = mb_substr(random_bytes($keySize * 2), 0, $length, '8bit');
-            $header = [];
-            $encryptedKey = $algorithm->encryptKey(
+            $wrappedKey = $algorithm->encryptKey(
                 $this->createKey(mb_substr(str_pad($otherKey, $keySize, "\0"), 0, $keySize, '8bit')),
                 random_bytes(32),
-                [],
-                $header
+                []
             );
+            $header = $wrappedKey->getAdditionalHeader();
+            $encryptedKey = $wrappedKey->getKey();
             try {
-                $algorithm->encryptKey($this->createKey($otherKey), random_bytes(32), [], $header);
+                $algorithm->encryptKey($this->createKey($otherKey), random_bytes(32), []);
                 static::fail(sprintf('A key of %d bytes was accepted for encryption.', $length));
             } catch (InvalidKeyException $e) {
                 static::assertSame('Invalid key length.', $e->getMessage());

@@ -335,8 +335,7 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
             'enc' => 'A128GCM',
         ];
         $encodedHeader = Base64UrlSafe::encodeUnpadded(JsonConverter::encode($header));
-        $additionalHeader = [];
-        $encryptedKey = (new A128KW())->wrapKey(self::octKey(self::KEK), self::CEK, $header, $additionalHeader);
+        $encryptedKey = (new A128KW())->wrapKey(self::octKey(self::KEK), self::CEK, $header)->getKey();
         $iv = str_repeat('i', 12);
         $tag = null;
         $ciphertext = (new A128GCM())->encryptContent(self::PAYLOAD, self::CEK, $iv, null, $encodedHeader, $tag);

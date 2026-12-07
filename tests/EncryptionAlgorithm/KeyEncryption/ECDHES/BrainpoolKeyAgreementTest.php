@@ -29,15 +29,15 @@ final class BrainpoolKeyAgreementTest extends TestCase
             'apv' => 'Qm9i',
         ];
 
-        $additionalHeaderValues = [];
-        $senderAgreementKey = $algorithm->getAgreementKey(
+        $agreement = $algorithm->getAgreementKey(
             128,
             'A128GCM',
             $recipientKey->toPublic(),
             null,
-            $header,
-            $additionalHeaderValues
+            $header
         );
+        $additionalHeaderValues = $agreement->getAdditionalHeader();
+        $senderAgreementKey = $agreement->getKey();
 
         static::assertArrayHasKey('epk', $additionalHeaderValues);
         static::assertSame($curve, $additionalHeaderValues['epk']['crv']);
@@ -49,7 +49,7 @@ final class BrainpoolKeyAgreementTest extends TestCase
             $recipientKey,
             null,
             $header + $additionalHeaderValues
-        );
+        )->getKey();
 
         static::assertSame($senderAgreementKey, $recipientAgreementKey);
     }
@@ -66,15 +66,15 @@ final class BrainpoolKeyAgreementTest extends TestCase
         ];
         $cek = random_bytes(16);
 
-        $additionalHeaderValues = [];
-        $encryptedCek = $algorithm->wrapAgreementKey(
+        $wrappedKey = $algorithm->wrapAgreementKey(
             $recipientKey->toPublic(),
             null,
             $cek,
             128,
-            $header,
-            $additionalHeaderValues
+            $header
         );
+        $additionalHeaderValues = $wrappedKey->getAdditionalHeader();
+        $encryptedCek = $wrappedKey->getKey();
 
         static::assertSame(
             $cek,
@@ -92,8 +92,8 @@ final class BrainpoolKeyAgreementTest extends TestCase
         $recipientKey = ECKey::createECKey($curve);
         $algorithm = new ECDHES();
 
-        $additionalHeaderValues = [];
-        $algorithm->getAgreementKey(128, 'A128GCM', $recipientKey->toPublic(), null, [], $additionalHeaderValues);
+        $agreement = $algorithm->getAgreementKey(128, 'A128GCM', $recipientKey->toPublic(), null, []);
+        $additionalHeaderValues = $agreement->getAdditionalHeader();
 
         $ephemeralKey = new JWK($additionalHeaderValues['epk']);
 

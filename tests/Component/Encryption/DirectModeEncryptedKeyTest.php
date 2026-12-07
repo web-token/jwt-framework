@@ -130,15 +130,13 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
             'enc' => 'A256GCM',
         ];
         $encodedHeader = Base64UrlSafe::encodeUnpadded(JsonConverter::encode($header));
-        $additionalHeaderValues = [];
         $cek = (new ECDHSS())->getAgreementKey(
             256,
             'A256GCM',
             (new JWK(self::RECIPIENT_KEY))->toPublic(),
             new JWK(self::SENDER_KEY),
-            $header,
-            $additionalHeaderValues
-        );
+            $header
+        )->getKey();
         $iv = random_bytes(12);
         $tag = null;
         $ciphertext = (new A256GCM())->encryptContent(self::PAYLOAD, $cek, $iv, null, $encodedHeader, $tag);

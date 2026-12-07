@@ -402,7 +402,7 @@ class JWEDecrypter implements JWEDecrypterInterface
                 $recipientKey,
                 $senderKey,
                 $completeHeader
-            );
+            )->getKey();
         }
         if ($key_encryption_algorithm instanceof KeyAgreementWithKeyWrapping) {
             $this->checkWrappedKeySize($key_encryption_algorithm, $recipient, $content_encryption_algorithm);

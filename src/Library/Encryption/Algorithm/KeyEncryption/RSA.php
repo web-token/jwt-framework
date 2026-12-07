@@ -21,15 +21,14 @@ abstract readonly class RSA implements KeyEncryption
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     #[Override]
-    public function encryptKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string
+    public function encryptKey(JWK $key, string $cek, array $completeHeader): WrappedKey
     {
         $this->checkKey($key);
         $pub = RSAKey::toPublic(RSAKey::createFromJWK($key));
 
-        return RSACrypt::encrypt($pub, $cek, $this->getEncryptionMode(), $this->getHashAlgorithm());
+        return new WrappedKey(RSACrypt::encrypt($pub, $cek, $this->getEncryptionMode(), $this->getHashAlgorithm()));
     }
 
     /**

@@ -12,6 +12,7 @@ use Jose\Component\Core\Exception\LogicException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\KeyEncryption;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\WrappedKey;
 use Override;
 use function in_array;
 use function is_string;
@@ -41,10 +42,9 @@ final readonly class Chacha20Poly1305 implements KeyEncryption
 
     /**
      * @param array<string, mixed> $completeHeader
-     * @param array<string, mixed> $additionalHeader
      */
     #[Override]
-    public function encryptKey(JWK $key, string $cek, array $completeHeader, array &$additionalHeader): string
+    public function encryptKey(JWK $key, string $cek, array $completeHeader): WrappedKey
     {
         $k = $this->getKey($key);
         $nonce = random_bytes(12);
@@ -55,10 +55,10 @@ final readonly class Chacha20Poly1305 implements KeyEncryption
             throw new EncryptionFailedException('Unable to encrypt the CEK');
         }
 
-        $additionalHeader['nonce'] = Base64UrlSafe::encodeUnpadded($nonce);
-        $additionalHeader['tag'] = Base64UrlSafe::encodeUnpadded($tag);
-
-        return $result;
+        return new WrappedKey($result, [
+            'nonce' => Base64UrlSafe::encodeUnpadded($nonce),
+            'tag' => Base64UrlSafe::encodeUnpadded($tag),
+        ]);
     }
 
     /**

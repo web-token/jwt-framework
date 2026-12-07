@@ -32,8 +32,7 @@ final class RSA15ImplicitRejectionTest extends TestCase
             'enc' => 'A128GCM',
         ];
 
-        $additionalHeader = [];
-        $encrypted = $algorithm->encryptKey($jwk, $cek, $header, $additionalHeader);
+        $encrypted = $algorithm->encryptKey($jwk, $cek, $header)->getKey();
         $decrypted = $algorithm->decryptKey($jwk, $encrypted, $header);
 
         static::assertSame($cek, $decrypted);
