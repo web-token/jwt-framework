@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Component\KeyManagement;
 
+use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidKeyException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Exception\RuntimeException;
@@ -25,7 +26,8 @@ use function array_key_exists;
 use function extension_loaded;
 use function is_array;
 use function is_string;
-use function trigger_deprecation;
+use function sprintf;
+use function str_starts_with;
 use const JSON_THROW_ON_ERROR;
 use const OPENSSL_KEYTYPE_RSA;
 
@@ -209,13 +211,13 @@ final readonly class JWKFactory implements JWKFactoryInterface
     }
 
     /**
-     * A string that starts with "file://" is read by OpenSSL as the path of a local file: it is deprecated since
-     * 4.4.0 and refused in 5.0.0. Call fromCertificateFile() to load a file.
+     * A string that starts with "file://" is refused: OpenSSL would read it as the path of a local file. Call
+     * fromCertificateFile() to load a file.
      */
     #[Override]
     public function fromCertificate(string $certificate, array $additionalValues = []): JWK
     {
-        self::deprecateFileUrl($certificate, __FUNCTION__, 'fromCertificateFile');
+        self::refuseFileUrl($certificate, __FUNCTION__, 'fromCertificateFile');
         $values = KeyConverter::loadKeyFromCertificate($certificate);
         $values = array_merge($values, $additionalValues);
 
@@ -241,13 +243,13 @@ final readonly class JWKFactory implements JWKFactoryInterface
     }
 
     /**
-     * A string that starts with "file://" is read by OpenSSL as the path of a local file: it is deprecated since
-     * 4.4.0 and refused in 5.0.0. Call fromKeyFile() to load a file.
+     * A string that starts with "file://" is refused: OpenSSL would read it as the path of a local file. Call
+     * fromKeyFile() to load a file.
      */
     #[Override]
     public function fromKey(string $key, ?string $password = null, array $additionalValues = []): JWK
     {
-        self::deprecateFileUrl($key, __FUNCTION__, 'fromKeyFile');
+        self::refuseFileUrl($key, __FUNCTION__, 'fromKeyFile');
         $values = KeyConverter::loadFromKey($key, $password);
         $values = array_merge($values, $additionalValues);
 
@@ -264,21 +266,18 @@ final readonly class JWKFactory implements JWKFactoryInterface
     }
 
     /**
-     * Raises the notice emitted when the content of a certificate or of a key starts with "file://", which OpenSSL
-     * would open as a local file.
+     * Refuses the content of a certificate or of a key that starts with "file://", which OpenSSL would open as a local
+     * file.
      */
-    private static function deprecateFileUrl(#[SensitiveParameter] string $value, string $method, string $replacement): void
+    private static function refuseFileUrl(#[SensitiveParameter] string $value, string $method, string $replacement): void
     {
-        if (! str_starts_with($value, 'file://')) {
-            return;
+        if (str_starts_with($value, 'file://')) {
+            throw new InvalidArgumentException(sprintf(
+                'A string that starts with "file://" cannot be given to "%s::%s()": OpenSSL reads it as the path of a local file. Call "%s()" to load a file.',
+                self::class,
+                $method,
+                $replacement
+            ));
         }
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.4.0',
-            'Passing a string that starts with "file://" to "%s::%s()" is deprecated and will be refused in 5.0.0: OpenSSL reads it as the path of a local file. Call "%s()" to load a file.',
-            self::class,
-            $method,
-            $replacement
-        );
     }
 }
