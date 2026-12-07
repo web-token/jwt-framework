@@ -12,7 +12,10 @@ use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\JWEDecrypter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use function set_error_handler;
 use function sprintf;
+use function str_starts_with;
+use const E_USER_DEPRECATED;
 
 /**
  * @internal
@@ -81,6 +84,47 @@ final class KeyEncryptionKeyLengthTest extends EncryptionTestCase
         static::assertTrue($this->decrypt($this->createDecrypter($alg), $token, $key));
     }
 
+    /**
+     * A longer key protects the token as its first bytes do: a token protected with one is decrypted with the other.
+     */
+    #[DataProvider('dataAlgorithms')]
+    #[Test]
+    public function longerKeyProtectsTheTokenLikeItsFirstBytes(string $alg, int $keySize): void
+    {
+        $k = random_bytes($keySize + 16);
+        $longerKey = $this->createKey($k);
+        $firstBytes = $this->createKey(mb_substr($k, 0, $keySize, '8bit'));
+        $builder = $this->createBuilder($alg);
+        $decrypter = $this->createDecrypter($alg);
+
+        $this->aesKeyWrapDeprecations(function () use ($alg, $longerKey, $firstBytes, $builder, $decrypter): void {
+            static::assertTrue(
+                $this->decrypt($decrypter, $this->createToken($builder, $alg, $longerKey), $firstBytes)
+            );
+            static::assertTrue(
+                $this->decrypt($decrypter, $this->createToken($builder, $alg, $firstBytes), $longerKey)
+            );
+        });
+    }
+
+    /**
+     * spomky-labs/aes-key-wrap 7.1 deprecates a key whose length is not the one of the algorithm, and 8.0 refuses it.
+     */
+    #[DataProvider('dataAlgorithms')]
+    #[Test]
+    public function aesKeyWrapIsNotGivenTheExtraBytesOfALongerKey(string $alg, int $keySize): void
+    {
+        $key = $this->createKey(random_bytes($keySize + 16));
+        $builder = $this->createBuilder($alg);
+        $decrypter = $this->createDecrypter($alg);
+
+        $deprecations = $this->aesKeyWrapDeprecations(function () use ($alg, $key, $builder, $decrypter): void {
+            static::assertTrue($this->decrypt($decrypter, $this->createToken($builder, $alg, $key), $key));
+        });
+
+        static::assertSame([], $deprecations);
+    }
+
     public static function dataAlgorithms(): iterable
     {
         yield 'A128KW' => ['A128KW', 16];
@@ -133,5 +177,34 @@ final class KeyEncryptionKeyLengthTest extends EncryptionTestCase
             ->unserialize($token);
 
         return $decrypter->decryptUsingKey($jwe, $key, 0);
+    }
+
+    /**
+     * Runs the callback and returns the deprecations triggered by spomky-labs/aes-key-wrap. The other deprecations are
+     * left to the error handler in place.
+     *
+     * @param callable(): void $callback
+     *
+     * @return list<string>
+     */
+    private function aesKeyWrapDeprecations(callable $callback): array
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            if (! str_starts_with($errstr, 'Since spomky-labs/aes-key-wrap ')) {
+                return false;
+            }
+            $deprecations[] = $errstr;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $callback();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $deprecations;
     }
 }
