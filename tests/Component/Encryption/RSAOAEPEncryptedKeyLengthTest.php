@@ -99,7 +99,6 @@ final class RSAOAEPEncryptedKeyLengthTest extends EncryptionTestCase
             ->create(['jwe_compact'], ['RSA-OAEP-256', 'A256GCM', 'A256CBC-HS512']);
         $jwe = $this->getJWEBuilderFactory()
             ->create(['RSA-OAEP-256', 'A256GCM'])
-            ->create()
             ->withPayload('Live long and Prosper.')
             ->withSharedProtectedHeader([
                 'alg' => 'RSA-OAEP-256',

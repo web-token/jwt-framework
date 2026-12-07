@@ -19,9 +19,9 @@ use Jose\Component\Encryption\Algorithm\KeyEncryption\ECDHESA128KW;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\ECDHSSA128KW;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\PBES2HS256A128KW;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\Util\ConcatKDF;
-use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\JWELoader;
+use Jose\Component\Encryption\LoadingResult;
 use Jose\Component\Encryption\Serializer\CompactSerializer;
 use Jose\Component\Encryption\Serializer\JWESerializerManager;
 use Jose\Tests\Component\Core\ExceptionTraceArgumentsTrait;
@@ -87,7 +87,7 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
     #[DataProvider('rejectedTokens')]
     public function noKeyIsAmongTheRecordedArguments(string $token, JWK $key, array $secrets): void
     {
-        $exception = self::failureOf(static fn (): JWE => self::loader()->loadAndDecryptWithKey($token, $key, $recipient));
+        $exception = self::failureOf(static fn (): LoadingResult => self::loader()->loadAndDecrypt($token, $key));
 
         static::assertNotSame([], self::callsHolding($exception, $token), 'The arguments are not recorded.');
         static::assertSame(
@@ -110,18 +110,17 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
         ], $encryptedKey, str_repeat('i', 12), 'arbitrary', str_repeat('t', 16)));
         $failures = [];
 
-        $decrypted = self::decrypter()->decryptUsingKeySet(
+        $decrypted = self::decrypter()->decrypt(
             $jwe,
             new JWKSet([new JWK(self::EPHEMERAL_PUBLIC_KEY)]),
             0,
-            $jwk,
             new JWK(self::RECIPIENT_KEY),
             static function (Throwable $failure) use (&$failures): void {
                 $failures[] = $failure;
             }
         );
 
-        static::assertFalse($decrypted);
+        static::assertFalse($decrypted->isDecrypted());
         static::assertCount(1, $failures);
         $sharedSecret = Base64UrlSafe::decodeNoPadding(self::SHARED_SECRET);
         static::assertNotSame([], self::callsHolding($failures[0], $encryptedKey), 'The arguments are not recorded.');
@@ -142,13 +141,12 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
     {
         [$header, $encryptedKey, $iv, $ciphertext, $tag] = self::issuedToken();
 
-        $jwe = self::loader()->loadAndDecryptWithKey(
+        $result = self::loader()->loadAndDecrypt(
             self::compact($header, $encryptedKey, $iv, $ciphertext, $tag),
-            self::octKey(self::KEK),
-            $recipient
+            self::octKey(self::KEK)
         );
 
-        static::assertSame(self::PAYLOAD, $jwe->getPayload());
+        static::assertSame(self::PAYLOAD, $result->getJwe()->getPayload());
     }
 
     /**

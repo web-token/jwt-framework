@@ -155,7 +155,9 @@ final class HeaderParameterConfusionTest extends EncryptionTestCase
         $decrypter = $this->getJWEDecrypterFactory()
             ->create(['A128KW', 'A128GCM']);
 
-        static::assertTrue($decrypter->decryptUsingKey($jwe, $key, 0));
+        $decryption = $decrypter->decrypt($jwe, $key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $jwe->getPayload());
     }
 
@@ -188,7 +190,9 @@ final class HeaderParameterConfusionTest extends EncryptionTestCase
         $decrypter = $this->getJWEDecrypterFactory()
             ->create(['A128KW', 'A256KW', 'A128GCM']);
 
-        static::assertTrue($decrypter->decryptUsingKey($jwe, $key, 0));
+        $decryption = $decrypter->decrypt($jwe, $key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $jwe->getPayload());
     }
 
@@ -222,7 +226,9 @@ final class HeaderParameterConfusionTest extends EncryptionTestCase
         $decrypter = $this->getJWEDecrypterFactory()
             ->create(['PBES2-HS256+A128KW', 'A128GCM']);
 
-        static::assertTrue($decrypter->decryptUsingKey($jwe, $key, 0));
+        $decryption = $decrypter->decrypt($jwe, $key, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertSame('Live long and prosper.', $jwe->getPayload());
     }
 
@@ -269,7 +275,7 @@ final class HeaderParameterConfusionTest extends EncryptionTestCase
             ->unserialize(JsonConverter::encode($token));
         $this->getJWEDecrypterFactory()
             ->create(['A128KW', 'dir', 'A128GCM', 'A256GCM'])
-            ->decryptUsingKey($jwe, $this->createSharedKey(), 0);
+            ->decrypt($jwe, $this->createSharedKey(), 0);
     }
 
     private function createSharedKey(): JWK

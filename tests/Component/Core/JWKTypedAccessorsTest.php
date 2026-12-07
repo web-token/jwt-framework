@@ -13,7 +13,6 @@ use PHPUnit\Framework\TestCase;
 use function iterator_to_array;
 use function restore_error_handler;
 use function set_error_handler;
-use function usort;
 use const E_USER_DEPRECATED;
 
 /**
@@ -103,35 +102,6 @@ final class JWKTypedAccessorsTest extends TestCase
             'first' => $first,
             'second' => $second,
         ], iterator_to_array($jwkset->getIterator()));
-    }
-
-    #[Test]
-    public function sortingTheCandidatesOfSelectKeyIsDeprecated(): void
-    {
-        $candidates = [[
-            'key' => new JWK([
-                'kty' => 'oct',
-                'k' => 'GawgguFyGrWKav7AX4VKUg',
-            ]),
-            'ind' => 1,
-        ], [
-            'key' => new JWK([
-                'kty' => 'oct',
-                'k' => 'GawgguFyGrWKav7AX4VKUg',
-            ]),
-            'ind' => 2,
-        ]];
-
-        $deprecations = $this->collectDeprecations(static function () use (&$candidates): void {
-            usort($candidates, JWKSet::sortKeys(...));
-        });
-
-        static::assertNotEmpty($deprecations);
-        static::assertStringContainsString(
-            'The method "Jose\Component\Core\JWKSet::sortKeys()" is deprecated',
-            $deprecations[0]
-        );
-        static::assertSame(2, $candidates[0]['ind']);
     }
 
     #[Test]

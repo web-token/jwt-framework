@@ -13,11 +13,8 @@ use Override;
  *
  * Its padding is vulnerable to the Bleichenbacher adaptive chosen-ciphertext attack. Use RSA-OAEP-256 instead
  * whenever the other party supports it.
- *
- * The class is not final because the deprecated Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15 extends it
- * until 5.0.0.
  */
-readonly class RSA15 extends RSA
+final readonly class RSA15 extends RSA
 {
     #[Override]
     public function name(): string

@@ -6,8 +6,8 @@ namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Checker;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
-use Jose\Bundle\JoseFramework\Services\ClaimCheckerManager;
 use Jose\Bundle\JoseFramework\Services\ClaimCheckerManagerFactory;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingClaimCheckerManager;
 use Jose\Component\Checker\ClaimCheckerManagerInterface;
 use Override;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
@@ -29,7 +29,7 @@ final readonly class ClaimChecker implements Source
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.claim_checker.%s', $name);
-            $definition = new Definition(ClaimCheckerManager::class);
+            $definition = new Definition(EventDispatchingClaimCheckerManager::class);
             $definition
                 ->setFactory([new Reference(ClaimCheckerManagerFactory::class), 'create'])
                 ->setArguments([$itemConfig['claims']])
@@ -39,11 +39,6 @@ final readonly class ClaimChecker implements Source
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
-                $service_id,
-                ClaimCheckerManager::class,
-                $name . 'ClaimCheckerManager'
-            );
             $container->registerAliasForArgument(
                 $service_id,
                 ClaimCheckerManagerInterface::class,

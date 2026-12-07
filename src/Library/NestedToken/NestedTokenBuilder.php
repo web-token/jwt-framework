@@ -5,26 +5,20 @@ declare(strict_types=1);
 namespace Jose\Component\NestedToken;
 
 use Jose\Component\Core\JWK;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Encryption\JWEBuilderInterface;
 use Jose\Component\Encryption\Serializer\JWESerializerManager;
 use Jose\Component\Signature\JWSBuilderInterface;
 use Jose\Component\Signature\Serializer\JWSSerializerManager;
 use function array_key_exists;
 
-/**
- * @final The class will be final in 5.0.0: implement NestedTokenBuilderInterface and decorate the service instead of
- * extending it.
- */
-class NestedTokenBuilder implements NestedTokenBuilderInterface
+final readonly class NestedTokenBuilder implements NestedTokenBuilderInterface
 {
     public function __construct(
-        private readonly JWEBuilderInterface $jweBuilder,
-        private readonly JWESerializerManager $jweSerializerManager,
-        private readonly JWSBuilderInterface $jwsBuilder,
-        private readonly JWSSerializerManager $jwsSerializerManager
+        private JWEBuilderInterface $jweBuilder,
+        private JWESerializerManager $jweSerializerManager,
+        private JWSBuilderInterface $jwsBuilder,
+        private JWSSerializerManager $jwsSerializerManager
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, NestedTokenBuilderInterface::class);
     }
 
     /**

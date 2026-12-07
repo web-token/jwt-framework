@@ -19,7 +19,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use function sprintf;
-use const E_USER_DEPRECATED;
 
 /**
  * The factories of the library share the same "alias => object" registry: they list their aliases the same way and they
@@ -68,44 +67,6 @@ final class AliasedRegistryTest extends TestCase
         static::assertNotNull($manager);
     }
 
-    #[Test]
-    public function theJwsSerializerFactoryStillSupportsTheDeprecatedNamesMethod(): void
-    {
-        $factory = new JWSSerializerManagerFactory();
-        $factory->add(new JWSCompactSerializer());
-
-        $names = null;
-        $deprecations = $this->collectDeprecations(static function () use ($factory, &$names): void {
-            $names = $factory->names();
-        });
-
-        static::assertSame($factory->aliases(), $names);
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            'The method "Jose\Component\Signature\Serializer\JWSSerializerManagerFactory::names()" is deprecated',
-            $deprecations[0]
-        );
-    }
-
-    #[Test]
-    public function theJweSerializerFactoryStillSupportsTheDeprecatedNamesMethod(): void
-    {
-        $factory = new JWESerializerManagerFactory();
-        $factory->add(new JWECompactSerializer());
-
-        $names = null;
-        $deprecations = $this->collectDeprecations(static function () use ($factory, &$names): void {
-            $names = $factory->names();
-        });
-
-        static::assertSame($factory->aliases(), $names);
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            'The method "Jose\Component\Encryption\Serializer\JWESerializerManagerFactory::names()" is deprecated',
-            $deprecations[0]
-        );
-    }
-
     /**
      * @return iterable<string, array{object, string, string, class-string<InvalidArgumentException>}>
      */
@@ -146,28 +107,5 @@ final class AliasedRegistryTest extends TestCase
             'JWE serializer',
             UnsupportedSerializerException::class,
         ];
-    }
-
-    /**
-     * @param callable(): void $callback
-     *
-     * @return list<string>
-     */
-    private function collectDeprecations(callable $callback): array
-    {
-        $deprecations = [];
-        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
-            $deprecations[] = $errstr;
-
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $deprecations;
     }
 }

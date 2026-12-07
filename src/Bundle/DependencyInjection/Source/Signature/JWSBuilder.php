@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Signature;
 
+use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSBuilder;
 use Jose\Bundle\JoseFramework\Services\JWSBuilderFactory;
-use Jose\Component\Signature\JWSBuilder as JWSBuilderService;
 use Jose\Component\Signature\JWSBuilderInterface;
 use Override;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -26,7 +26,7 @@ final readonly class JWSBuilder extends AbstractSignatureSource
     {
         foreach ($configs[$this->name()] as $name => $itemConfig) {
             $service_id = sprintf('jose.jws_builder.%s', $name);
-            $definition = new Definition(JWSBuilderService::class);
+            $definition = new Definition(EventDispatchingJWSBuilder::class);
             $definition
                 ->setFactory([new Reference(JWSBuilderFactory::class), 'create'])
                 ->setArguments([$itemConfig['signature_algorithms']])
@@ -36,7 +36,6 @@ final readonly class JWSBuilder extends AbstractSignatureSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWSBuilderService::class, $name . 'JwsBuilder');
             $container->registerAliasForArgument($service_id, JWSBuilderInterface::class, $name . 'JwsBuilder');
         }
     }

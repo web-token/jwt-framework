@@ -16,7 +16,6 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\HeaderParameterChecker;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\JsonConverter;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Signature\Algorithm\MacAlgorithm;
@@ -28,7 +27,6 @@ use function in_array;
 use function is_array;
 use function is_string;
 use function sprintf;
-use function trigger_deprecation;
 
 /**
  * Builds a JWS.
@@ -37,20 +35,17 @@ use function trigger_deprecation;
  * never modifies the receiver, so that a builder registered as a shared service cannot be poisoned by a
  * previous build. The consistency of the accumulated state is checked by build(), which makes the order of
  * the calls irrelevant.
- *
- * @final The class will be final in 5.0.0: implement JWSBuilderInterface and decorate the service instead of
- * extending it.
  */
-class JWSBuilder implements JWSBuilderInterface
+final class JWSBuilder implements JWSBuilderInterface
 {
-    protected ?string $payload = null;
+    private ?string $payload = null;
 
-    protected bool $isPayloadDetached = false;
+    private bool $isPayloadDetached = false;
 
     /**
      * @var list<SignatureSpec>
      */
-    protected array $signatures = [];
+    private array $signatures = [];
 
     /**
      * The payload encoding requested by the first signature.
@@ -58,7 +53,7 @@ class JWSBuilder implements JWSBuilderInterface
      * The value is only informative: build() reads the encoding from the signatures themselves and rejects
      * the ones that disagree, whatever the order in which they were added.
      */
-    protected ?bool $isPayloadEncoded = null;
+    private ?bool $isPayloadEncoded = null;
 
     /**
      * Indicates the payload was Base64Url encoded by the caller.
@@ -66,12 +61,11 @@ class JWSBuilder implements JWSBuilderInterface
      * This is not the "b64" header parameter, which removes the encoding altogether: here the payload is encoded as
      * usual, the builder simply did not compute that encoding itself.
      */
-    protected bool $isPayloadAlreadyEncoded = false;
+    private bool $isPayloadAlreadyEncoded = false;
 
     public function __construct(
         private readonly AlgorithmManager $signatureAlgorithmManager
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWSBuilderInterface::class);
     }
 
     /**
@@ -80,32 +74,6 @@ class JWSBuilder implements JWSBuilderInterface
     public function getSignatureAlgorithmManager(): AlgorithmManager
     {
         return $this->signatureAlgorithmManager;
-    }
-
-    /**
-     * Reset the current data.
-     *
-     * @deprecated since 4.3.0 and will be removed in 5.0.0. The builder is immutable, hence there is no state
-     *             to reset: remove the call, or build a new object with "new JWSBuilder($algorithmManager)".
-     */
-    public function create(): self
-    {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'The method "%s::create()" is deprecated and will be removed in 5.0.0. The builder is immutable, hence there is no state to reset: remove the call, or build a new object with "new %s($algorithmManager)".',
-            self::class,
-            self::class
-        );
-
-        $clone = clone $this;
-        $clone->payload = null;
-        $clone->isPayloadDetached = false;
-        $clone->signatures = [];
-        $clone->isPayloadEncoded = null;
-        $clone->isPayloadAlreadyEncoded = false;
-
-        return $clone;
     }
 
     /**
@@ -199,7 +167,7 @@ class JWSBuilder implements JWSBuilderInterface
             );
         }
 
-        $jws = new JWS($this->payload, $encodedPayload, $this->isPayloadDetached);
+        $signatures = [];
         foreach ($this->signatures as $signature) {
             $algorithm = $signature->algorithm;
             $protectedHeader = $signature->protectedHeader;
@@ -212,36 +180,10 @@ class JWSBuilder implements JWSBuilderInterface
             } else {
                 $s = $algorithm->hash($signature->key, $input);
             }
-            $jws = $jws->addSignature($s, $protectedHeader, $encodedProtectedHeader, $signature->header);
+            $signatures[] = new Signature($s, $protectedHeader, $encodedProtectedHeader, $signature->header);
         }
 
-        return $jws;
-    }
-
-    /**
-     * Returns the signatures in the array shape the builder used before 4.3.0.
-     *
-     * @internal
-     * @return array<array{
-     *     signature_algorithm: MacAlgorithm|SignatureAlgorithm,
-     *     signature_key: JWK,
-     *     protected_header: array<string, mixed>,
-     *     header: array<string, mixed>
-     * }>
-     */
-    protected function getSignaturesAsArray(): array
-    {
-        $signatures = [];
-        foreach ($this->signatures as $signature) {
-            $signatures[] = [
-                'signature_algorithm' => $signature->algorithm,
-                'signature_key' => $signature->key,
-                'protected_header' => $signature->protectedHeader,
-                'header' => $signature->header,
-            ];
-        }
-
-        return $signatures;
+        return new JWS($this->payload, $encodedPayload, $this->isPayloadDetached, $signatures);
     }
 
     /**

@@ -8,8 +8,7 @@ namespace Jose\Component\Checker;
  * Checks the claims of a token.
  *
  * The interface is implemented by ClaimCheckerManager and by every object that decorates it. Decoration is the
- * supported way of plugging behaviour into the manager: ClaimCheckerManager is annotated as final and will be final in
- * 5.0.0.
+ * supported way of plugging behaviour into the manager: ClaimCheckerManager is final.
  */
 interface ClaimCheckerManagerInterface
 {

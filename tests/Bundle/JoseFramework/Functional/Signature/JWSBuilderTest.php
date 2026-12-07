@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Tests\Bundle\JoseFramework\Functional\Signature;
 
-use Jose\Bundle\JoseFramework\Services\JWSBuilder;
+use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSBuilder;
 use Jose\Bundle\JoseFramework\Services\JWSBuilderFactory as JWSBuilderFactoryService;
 use Jose\Component\Signature\JWSBuilderFactory;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
@@ -36,7 +36,7 @@ final class JWSBuilderTest extends WebTestCase
 
         $jws = $jwsFactory->create(['none']);
 
-        static::assertInstanceOf(JWSBuilder::class, $jws);
+        static::assertInstanceOf(EventDispatchingJWSBuilder::class, $jws);
     }
 
     #[Test]
@@ -48,7 +48,7 @@ final class JWSBuilderTest extends WebTestCase
         static::assertTrue($container->has('jose.jws_builder.builder1'));
 
         $jws = $container->get('jose.jws_builder.builder1');
-        static::assertInstanceOf(JWSBuilder::class, $jws);
+        static::assertInstanceOf(EventDispatchingJWSBuilder::class, $jws);
     }
 
     #[Test]
@@ -60,6 +60,6 @@ final class JWSBuilderTest extends WebTestCase
         static::assertTrue($container->has('jose.jws_builder.builder2'));
 
         $jws = $container->get('jose.jws_builder.builder2');
-        static::assertInstanceOf(JWSBuilder::class, $jws);
+        static::assertInstanceOf(EventDispatchingJWSBuilder::class, $jws);
     }
 }

@@ -12,12 +12,8 @@ use Throwable;
 /**
  * Verifies the signatures of a JWS.
  *
- * The interface is implemented by JWSVerifier and by every object that decorates it. Decoration is the supported way
- * of plugging behaviour into the verifier: JWSVerifier is annotated as final and will be final in 5.0.0.
- *
- * The interface only declares the methods that will survive 5.0.0. "verifyWithKeySet()", deprecated since 4.3.0
- * because it writes the key it used into a variable of the caller, is still available on JWSVerifier and on the
- * objects of this package that decorate it, but it is not part of the contract.
+ * The interface is implemented by JWSVerifier and by every object that decorates it. Decoration is the supported way of
+ * plugging behaviour into the verifier: JWSVerifier is final.
  */
 interface JWSVerifierInterface
 {
