@@ -40,6 +40,11 @@ use const PHP_VERSION_ID;
  */
 final class FullySpecifiedEdDSATest extends TestCase
 {
+    /**
+     * RFC 8037 appendix A.4: a token signed with "EdDSA".
+     */
+    private const RFC8037_TOKEN = 'eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc.hgyY0il_MGCjP0JzlnLWG1PPOt7-09PGcvMg3AIbQR6dWbhijcNR4ki4iylGjg5BhVsPt9g7sVvpAr_MuM0KAg';
+
     #[Test]
     public function theAlgorithmsAreNamedAsRegistered(): void
     {
@@ -81,7 +86,20 @@ final class FullySpecifiedEdDSATest extends TestCase
         );
 
         static::assertTrue($algorithm->verify($key, $input, $signature));
-        static::assertSame($signature, $algorithm->sign($key, $input));
+    }
+
+    /**
+     * RFC 8037 appendix A.4, signed again with the fully-specified identifier: "EdDSA" no longer signs.
+     */
+    #[Test]
+    public function theRfc8037SignatureIsReproducedByEd25519(): void
+    {
+        static::assertSame(
+            Base64UrlSafe::decodeNoPadding(
+                'hgyY0il_MGCjP0JzlnLWG1PPOt7-09PGcvMg3AIbQR6dWbhijcNR4ki4iylGjg5BhVsPt9g7sVvpAr_MuM0KAg'
+            ),
+            (new Ed25519())->sign(self::rfc8037Key(), 'eyJhbGciOiJFZERTQSJ9.RXhhbXBsZSBvZiBFZDI1NTE5IHNpZ25pbmc')
+        );
     }
 
     /**
@@ -255,15 +273,10 @@ final class FullySpecifiedEdDSATest extends TestCase
         $key = new JWK(self::rfc8037Key()->all() + [
             'alg' => 'EdDSA',
         ]);
-        $edDSA = new AlgorithmManager([new EdDSA()]);
-
-        $jws = (new JWSBuilder($edDSA))
-            ->withPayload('payload')
-            ->addSignature($key, [
-                'alg' => 'EdDSA',
-            ])
-            ->build();
-        static::assertTrue((new JWSVerifier($edDSA))->verify($jws, $key, 0)->isVerified());
+        $jws = (new CompactSerializer())->unserialize(self::RFC8037_TOKEN);
+        static::assertTrue(
+            (new JWSVerifier(new AlgorithmManager([new EdDSA()])))->verify($jws, $key->toPublic(), 0)->isVerified()
+        );
 
         $this->expectException(InvalidKeyException::class);
         $this->expectExceptionMessage('The algorithm "Ed25519" is not allowed with this key.');
@@ -303,12 +316,7 @@ final class FullySpecifiedEdDSATest extends TestCase
     public function aTokenSignedWithEdDSAIsNotVerifiedByAVerifierKnowingEd25519Only(): void
     {
         $key = self::rfc8037Key();
-        $jws = (new JWSBuilder(new AlgorithmManager([new EdDSA()])))
-            ->withPayload('payload')
-            ->addSignature($key, [
-                'alg' => 'EdDSA',
-            ])
-            ->build();
+        $jws = (new CompactSerializer())->unserialize(self::RFC8037_TOKEN);
 
         $this->expectException(UnsupportedAlgorithmException::class);
         $this->expectExceptionMessage('The algorithm "EdDSA" is not supported.');

@@ -5,22 +5,20 @@ declare(strict_types=1);
 namespace Jose\Component\Signature\Algorithm;
 
 use Jose\Component\Core\Exception\InvalidArgumentException;
+use Jose\Component\Core\Exception\LogicException;
 use Jose\Component\Core\Exception\UnsupportedCurveException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\Util\OKPKey;
 use Override;
-use function trigger_deprecation;
 
 /**
  * The polymorphic "EdDSA" algorithm of RFC 8037 section 3.1, restricted to the Ed25519 curve as it always was in
- * this library.
+ * this library. It verifies signatures only.
  *
  * RFC 9864 section 4.1.2 deprecates the identifier in favour of the fully-specified "Ed25519" and "Ed448": the name
- * of the algorithm alone must say which curve is in use. The algorithm keeps working for the tokens already in
- * circulation, and its removal is a candidate for 5.0.0.
- *
- * @deprecated since 4.3.0, deprecated by RFC 9864. Use "Ed25519" (or "Ed448") instead; the keys are unchanged, only
- * the "alg" value differs.
+ * of the algorithm alone must say which curve is in use. Signing with it was deprecated in 4.3.0 and is refused
+ * since 5.0.0; verifying keeps working for the tokens already in circulation. Use "Ed25519" (or "Ed448") to sign:
+ * the keys are unchanged, only the "alg" value differs.
  */
 final readonly class EdDSA extends AbstractEdDSA
 {
@@ -32,19 +30,16 @@ final readonly class EdDSA extends AbstractEdDSA
 
     /**
      * Issuing a new token with the deprecated identifier is what RFC 9864 asks to stop; verifying the tokens already
-     * in circulation is not, so only signing raises the deprecation.
+     * in circulation is not, so only signing is refused.
+     *
+     * @throws LogicException always
      */
     #[Override]
     public function sign(JWK $key, string $input): string
     {
-        trigger_deprecation(
-            'web-token/jwt-framework',
-            '4.3.0',
-            'Signing with the "EdDSA" algorithm is deprecated. Use the fully-specified "Ed25519" algorithm (%s) instead: the key is unchanged, only the "alg" value differs.',
-            Ed25519::class
+        throw new LogicException(
+            'Signing with the "EdDSA" algorithm is not possible. Use the fully-specified "Ed25519" algorithm instead: the key is unchanged, only the "alg" value differs.'
         );
-
-        return parent::sign($key, $input);
     }
 
     #[Override]
