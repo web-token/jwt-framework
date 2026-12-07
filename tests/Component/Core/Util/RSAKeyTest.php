@@ -267,7 +267,7 @@ final class RSAKeyTest extends TestCase
         self::useCalculator(new NativeCalculator());
         $start = self::cpuTime();
 
-        $decrypted = (new RSAOAEP256())->decryptKey($key, $encryptedKey, []);
+        $decrypted = (new RSAOAEP256())->decryptKey($key, $encryptedKey, [], 256);
         $elapsed = self::cpuTime() - $start;
         self::useCalculator(null);
 
@@ -306,7 +306,7 @@ final class RSAKeyTest extends TestCase
 
         static::assertTrue($verified);
         static::assertLessThan(1, $elapsed);
-        static::assertSame($cek, (new RSAOAEP256())->decryptKey($key, $encryptedKey, []));
+        static::assertSame($cek, (new RSAOAEP256())->decryptKey($key, $encryptedKey, [], 256));
     }
 
     private static function key(int $modulusLength, int $exponentLength): JWK

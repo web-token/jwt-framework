@@ -36,7 +36,7 @@ final class KeyEncryptionKeyLengthTest extends TestCase
         $header = array_merge($header, $wrappedKey->getAdditionalHeader());
         $encryptedKey = $wrappedKey->getKey();
 
-        static::assertSame($cek, $algorithm->decryptKey($key, $encryptedKey, $header));
+        static::assertSame($cek, $algorithm->decryptKey($key, $encryptedKey, $header, 256));
     }
 
     #[DataProvider('dataAlgorithms')]
@@ -60,7 +60,7 @@ final class KeyEncryptionKeyLengthTest extends TestCase
                 static::assertSame('Invalid key length.', $e->getMessage());
             }
             try {
-                $algorithm->decryptKey($this->createKey($otherKey), $encryptedKey, $header);
+                $algorithm->decryptKey($this->createKey($otherKey), $encryptedKey, $header, 256);
                 static::fail(sprintf('A key of %d bytes was accepted for decryption.', $length));
             } catch (InvalidKeyException $e) {
                 static::assertSame('Invalid key length.', $e->getMessage());

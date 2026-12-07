@@ -116,8 +116,8 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $rsa1_5 = new RSA15();
         $encrypted = $rsa1_5->encryptKey($jwk, $cek, $header)->getKey();
 
-        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $encrypted, $header));
-        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $from_specification, $header));
+        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $encrypted, $header, 256));
+        static::assertSame($cek, $rsa1_5->decryptKey($jwk, $from_specification, $header, 256));
     }
 
     /**
@@ -185,8 +185,8 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $rsa_oaep = new RSAOAEP();
         $encrypted = $rsa_oaep->encryptKey($jwk, $cek, $header)->getKey();
 
-        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $encrypted, $header));
-        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $from_specification, $header));
+        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $encrypted, $header, 256));
+        static::assertSame($cek, $rsa_oaep->decryptKey($jwk, $from_specification, $header, 256));
     }
 
     /**
@@ -250,7 +250,7 @@ final class RSAKeyEncryptionTest extends EncryptionTestCase
         $rsa_oaep_256 = new RSAOAEP256();
         $encrypted = $rsa_oaep_256->encryptKey($jwk, $cek, $header)->getKey();
 
-        static::assertSame($cek, $rsa_oaep_256->decryptKey($jwk, $encrypted, $header));
+        static::assertSame($cek, $rsa_oaep_256->decryptKey($jwk, $encrypted, $header, 256));
     }
 
     /**

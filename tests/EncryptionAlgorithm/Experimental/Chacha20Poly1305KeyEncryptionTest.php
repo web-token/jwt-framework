@@ -40,7 +40,7 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
         static::assertArrayHasKey('nonce', $additionalHeader);
         static::assertArrayHasKey('tag', $additionalHeader);
 
-        $decrypted = $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $decrypted = $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
         static::assertSame($cek, $decrypted);
     }
 
@@ -60,7 +60,7 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unable to decrypt the CEK');
-        $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
     }
 
     #[Test]
@@ -81,7 +81,7 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unable to decrypt the CEK');
-        $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
     }
 
     #[Test]
@@ -99,7 +99,7 @@ final class Chacha20Poly1305KeyEncryptionTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('The header parameter "tag" is missing.');
-        $algorithm->decryptKey($key, $encrypted, $additionalHeader);
+        $algorithm->decryptKey($key, $encrypted, $additionalHeader, 256);
     }
 
     private function key(): JWK

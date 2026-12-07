@@ -64,8 +64,12 @@ abstract readonly class AESGCMKW implements KeyWrapping
      * @param array<string, mixed> $completeHeader
      */
     #[Override]
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string
-    {
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string {
         $kek = $this->getKey($key);
         (isset($completeHeader['iv']) && is_string($completeHeader['iv'])) || throw new InvalidHeaderParameterException(
             'Parameter "iv" is missing.'

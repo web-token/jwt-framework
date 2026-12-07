@@ -65,7 +65,7 @@ final readonly class Chacha20Poly1305 implements KeyEncryption
      * @param array<string, mixed> $header
      */
     #[Override]
-    public function decryptKey(JWK $key, string $encrypted_cek, array $header): string
+    public function decryptKey(JWK $key, string $encrypted_cek, array $header, int $encryptionKeyLength): string
     {
         $k = $this->getKey($key);
         isset($header['nonce']) || throw new InvalidHeaderParameterException('The header parameter "nonce" is missing.');

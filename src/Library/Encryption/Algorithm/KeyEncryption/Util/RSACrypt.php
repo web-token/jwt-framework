@@ -47,12 +47,15 @@ final readonly class RSACrypt
         }
     }
 
+    /**
+     * @param int $expectedKeyLength Size (in bytes) of the key expected by the content encryption algorithm
+     */
     public static function decrypt(
         RSAKey $key,
         string $plaintext,
         int $mode,
-        ?string $hash = null,
-        ?int $expectedKeyLength = null
+        ?string $hash,
+        int $expectedKeyLength
     ): string {
         switch ($mode) {
             case self::ENCRYPTION_OAEP:
@@ -88,24 +91,18 @@ final readonly class RSACrypt
         return RSAKey::applyPublicKey($key, $data);
     }
 
-    public static function decryptWithRSA15(RSAKey $key, string $c, ?int $expectedKeyLength = null): string
+    /**
+     * Returns a random key of the expected size instead of throwing when the padding is invalid, so that a
+     * malformed encrypted key cannot be told apart from a well-formed one.
+     *
+     * @param int $expectedKeyLength Size (in bytes) of the key expected by the content encryption algorithm
+     */
+    public static function decryptWithRSA15(RSAKey $key, string $c, int $expectedKeyLength): string
     {
         if (strlen($c) !== $key->getModulusLength()) {
             throw new InvalidArgumentException('Unable to decrypt');
         }
         $em = RSAKey::applyPrivateKey($key, $c);
-        if ($expectedKeyLength === null) {
-            if (ord($em[0]) !== 0 || ord($em[1]) > 2) {
-                throw new InvalidArgumentException('Unable to decrypt');
-            }
-            $ps = substr($em, 2, (int) strpos($em, chr(0), 2) - 2);
-            $m = substr($em, strlen($ps) + 3);
-            if (strlen($ps) < 8) {
-                throw new InvalidArgumentException('Unable to decrypt');
-            }
-
-            return $m;
-        }
 
         return self::extractRSA15KeyOrRandom($em, $expectedKeyLength);
     }

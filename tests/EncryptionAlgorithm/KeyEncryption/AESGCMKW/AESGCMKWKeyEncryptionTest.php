@@ -43,7 +43,7 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
         static::assertArrayHasKey('tag', $header);
         static::assertNotNull($header['iv']);
         static::assertNotNull($header['tag']);
-        static::assertSame($cek, $aeskw->unwrapKey($key, $wrapped_cek, $header));
+        static::assertSame($cek, $aeskw->unwrapKey($key, $wrapped_cek, $header, 256));
     }
 
     #[Test]
@@ -80,7 +80,7 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
 
         $aeskw = new A128GCMKW();
 
-        $aeskw->unwrapKey($key, $cek, $header);
+        $aeskw->unwrapKey($key, $cek, $header, 256);
     }
 
     #[Test]
@@ -104,7 +104,7 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
         static::assertArrayHasKey('tag', $header);
         static::assertNotNull($header['iv']);
         static::assertNotNull($header['tag']);
-        static::assertSame($cek, $aeskw->unwrapKey($key, $wrapped_cek, $header));
+        static::assertSame($cek, $aeskw->unwrapKey($key, $wrapped_cek, $header, 256));
     }
 
     #[Test]
@@ -130,7 +130,7 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
         static::assertArrayHasKey('tag', $header);
         static::assertNotNull($header['iv']);
         static::assertNotNull($header['tag']);
-        static::assertSame($cek, $aeskw->unwrapKey($key, $wrapped_cek, $header));
+        static::assertSame($cek, $aeskw->unwrapKey($key, $wrapped_cek, $header, 256));
     }
 
     #[DataProvider('dataTruncatedTags')]
@@ -153,7 +153,7 @@ final class AESGCMKWKeyEncryptionTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Unable to decrypt the CEK');
 
-        $algorithm->unwrapKey($key, $wrapped_cek, $header);
+        $algorithm->unwrapKey($key, $wrapped_cek, $header, 256);
     }
 
     public static function dataTruncatedTags(): iterable

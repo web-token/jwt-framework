@@ -10,6 +10,7 @@ use Jose\Component\Core\Util\RSAKey;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\Util\RSACrypt;
 use Override;
 use function in_array;
+use function intdiv;
 
 abstract readonly class RSA implements KeyEncryption
 {
@@ -35,7 +36,7 @@ abstract readonly class RSA implements KeyEncryption
      * @param array<string, mixed> $header
      */
     #[Override]
-    public function decryptKey(JWK $key, string $encrypted_cek, array $header): string
+    public function decryptKey(JWK $key, string $encrypted_cek, array $header, int $encryptionKeyLength): string
     {
         $this->checkKey($key);
         if (! $key->has('d')) {
@@ -43,7 +44,13 @@ abstract readonly class RSA implements KeyEncryption
         }
         $priv = RSAKey::createFromJWK($key);
 
-        return RSACrypt::decrypt($priv, $encrypted_cek, $this->getEncryptionMode(), $this->getHashAlgorithm());
+        return RSACrypt::decrypt(
+            $priv,
+            $encrypted_cek,
+            $this->getEncryptionMode(),
+            $this->getHashAlgorithm(),
+            intdiv($encryptionKeyLength, 8)
+        );
     }
 
     #[Override]

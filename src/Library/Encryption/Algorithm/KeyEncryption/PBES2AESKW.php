@@ -78,8 +78,12 @@ abstract readonly class PBES2AESKW implements KeyWrapping
      * @param array<string, mixed> $completeHeader
      */
     #[Override]
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string
-    {
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string {
         $password = $this->getKey($key);
         $this->checkHeaderAlgorithm($completeHeader);
         $this->checkHeaderAdditionalParameters($completeHeader);

@@ -21,16 +21,20 @@ interface KeyWrapping extends KeyEncryptionAlgorithm
     public function wrapKey(JWK $key, string $cek, array $completeHeader): WrappedKey;
 
     /**
-     * Decrypt de CEK.
+     * Decrypt the CEK.
      *
      * @param JWK $key The key used to wrap the CEK
      * @param string $encrypted_cek The CEK to decrypt
      * @param array<string, mixed> $completeHeader The complete header of the JWT
+     * @param int $encryptionKeyLength The size (in bits) of the key expected by the content encryption algorithm,
+     *                                 as returned by ContentEncryptionAlgorithm::getCEKSize()
      *
-     * BC NOTE: since 4.2, the JWEDecrypter calls this method with an additional argument
-     * "int $encryptionKeyLength": the size (in bits) of the key expected by the content encryption algorithm,
-     * as returned by ContentEncryptionAlgorithm::getCEKSize(). As it is not declared yet, implementations that
-     * need it can read it with func_num_args()/func_get_arg(3). It will be declared and required in 5.0.
+     * @return string The decrypted CEK
      */
-    public function unwrapKey(JWK $key, string $encrypted_cek, array $completeHeader): string;
+    public function unwrapKey(
+        JWK $key,
+        string $encrypted_cek,
+        array $completeHeader,
+        int $encryptionKeyLength
+    ): string;
 }
