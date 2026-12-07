@@ -9,19 +9,15 @@ use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidTokenException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Signature\Serializer\JWSSerializerManager;
 use SensitiveParameter;
 use Throwable;
 use function sprintf;
 
 /**
- * @final The class will be final in 5.0.0: implement JWSLoaderInterface and decorate the service instead of
- * extending it.
- *
  * @see \Jose\Tests\Component\Signature\JWSLoaderTest
  */
-class JWSLoader implements JWSLoaderInterface
+final readonly class JWSLoader implements JWSLoaderInterface
 {
     /**
      * The maximum number of signatures of a token when no other is set.
@@ -32,12 +28,11 @@ class JWSLoader implements JWSLoaderInterface
      * @param int $maxSignatures A token with more signatures is rejected before any of them is processed
      */
     public function __construct(
-        private readonly JWSSerializerManager $serializerManager,
-        private readonly JWSVerifierInterface $jwsVerifier,
-        private readonly ?HeaderCheckerManagerInterface $headerCheckerManager,
-        private readonly int $maxSignatures = self::DEFAULT_MAX_SIGNATURES
+        private JWSSerializerManager $serializerManager,
+        private JWSVerifierInterface $jwsVerifier,
+        private ?HeaderCheckerManagerInterface $headerCheckerManager,
+        private int $maxSignatures = self::DEFAULT_MAX_SIGNATURES
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWSLoaderInterface::class);
         if ($maxSignatures < 1) {
             throw new InvalidArgumentException('The maximum number of signatures must be a positive integer.');
         }

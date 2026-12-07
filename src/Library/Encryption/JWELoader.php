@@ -9,18 +9,14 @@ use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidTokenException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Encryption\Serializer\JWESerializerManager;
 use Throwable;
 use function sprintf;
 
 /**
- * @final The class will be final in 5.0.0: implement JWELoaderInterface and decorate the service instead of
- * extending it.
- *
  * @see \Jose\Tests\Component\Encryption\JWELoaderTest
  */
-class JWELoader implements JWELoaderInterface
+final readonly class JWELoader implements JWELoaderInterface
 {
     /**
      * The maximum number of recipients of a token when no other is set.
@@ -31,12 +27,11 @@ class JWELoader implements JWELoaderInterface
      * @param int $maxRecipients A token with more recipients is rejected before any of them is processed
      */
     public function __construct(
-        private readonly JWESerializerManager $serializerManager,
-        private readonly JWEDecrypterInterface $jweDecrypter,
-        private readonly ?HeaderCheckerManagerInterface $headerCheckerManager,
-        private readonly int $maxRecipients = self::DEFAULT_MAX_RECIPIENTS
+        private JWESerializerManager $serializerManager,
+        private JWEDecrypterInterface $jweDecrypter,
+        private ?HeaderCheckerManagerInterface $headerCheckerManager,
+        private int $maxRecipients = self::DEFAULT_MAX_RECIPIENTS
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWELoaderInterface::class);
         if ($maxRecipients < 1) {
             throw new InvalidArgumentException('The maximum number of recipients must be a positive integer.');
         }

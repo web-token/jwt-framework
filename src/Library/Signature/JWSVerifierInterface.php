@@ -12,8 +12,8 @@ use Throwable;
 /**
  * Verifies the signatures of a JWS.
  *
- * The interface is implemented by JWSVerifier and by every object that decorates it. Decoration is the supported way
- * of plugging behaviour into the verifier: JWSVerifier is annotated as final and will be final in 5.0.0.
+ * The interface is implemented by JWSVerifier and by every object that decorates it. Decoration is the supported way of
+ * plugging behaviour into the verifier: JWSVerifier is final.
  */
 interface JWSVerifierInterface
 {

@@ -10,8 +10,8 @@ use Jose\Component\Core\JWK;
 /**
  * Accumulates the payload and the signatures of a JWS, then computes them.
  *
- * The interface is implemented by JWSBuilder and by every object that decorates it. Decoration is the supported way
- * of plugging behaviour into the builder: JWSBuilder is annotated as final and will be final in 5.0.0.
+ * The interface is implemented by JWSBuilder and by every object that decorates it. Decoration is the supported way of
+ * plugging behaviour into the builder: JWSBuilder is final.
  */
 interface JWSBuilderInterface
 {

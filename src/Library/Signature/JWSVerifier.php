@@ -14,23 +14,17 @@ use Jose\Component\Core\Exception\UnsupportedAlgorithmException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\Core\Util\Base64UrlSafe;
-use Jose\Component\Core\Util\InheritanceChecker;
 use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Signature\Algorithm\MacAlgorithm;
 use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 use Throwable;
 use function sprintf;
 
-/**
- * @final The class will be final in 5.0.0: implement JWSVerifierInterface and decorate the service instead of
- * extending it.
- */
-class JWSVerifier implements JWSVerifierInterface
+final readonly class JWSVerifier implements JWSVerifierInterface
 {
     public function __construct(
-        private readonly AlgorithmManager $signatureAlgorithmManager
+        private AlgorithmManager $signatureAlgorithmManager
     ) {
-        InheritanceChecker::warnIfExtended(static::class, self::class, JWSVerifierInterface::class);
     }
 
     /**
