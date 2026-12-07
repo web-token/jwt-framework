@@ -9,15 +9,14 @@ use Jose\Component\Core\JWKSet;
 use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\JWSLoader;
 use Jose\Component\Signature\JWSVerifier;
-use Override;
 use PHPUnit\Framework\Attributes\Test;
 use Throwable;
 use function count;
 use const E_USER_DEPRECATED;
 
 /**
- * The methods that used to populate variables of the caller are deprecated and replaced with methods that return a
- * result object. The deprecated methods are implemented on top of the new ones and keep their exact behaviour.
+ * The verifier, the loader and the serializer manager return result objects instead of populating variables of the
+ * caller.
  *
  * @internal
  */
@@ -105,24 +104,6 @@ final class ResultObjectsTest extends SignatureTestCase
     }
 
     #[Test]
-    public function theDeprecatedVerifierMethodStillPopulatesTheKey(): void
-    {
-        $jws = $this->createJWS();
-        $jwk = null;
-        $verified = false;
-        $deprecations = $this->collectDeprecations(function () use ($jws, &$jwk, &$verified): void {
-            $verified = $this->getVerifier()
-                ->verifyWithKeySet($jws, $this->getKeySet(), 0, null, $jwk);
-        });
-
-        static::assertTrue($verified);
-        static::assertInstanceOf(JWK::class, $jwk);
-        static::assertSame($this->getKey()->all(), $jwk->all());
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString('::verifyWithKeySet()" is deprecated', $deprecations[0]);
-    }
-
-    #[Test]
     public function theVerificationWithASingleKeyIsNotDeprecated(): void
     {
         $jws = $this->createJWS();
@@ -134,75 +115,6 @@ final class ResultObjectsTest extends SignatureTestCase
 
         static::assertTrue($verified);
         static::assertSame([], $deprecations);
-    }
-
-    #[Test]
-    public function theDeprecatedLoaderMethodsStillPopulateTheSignatureIndex(): void
-    {
-        $token = $this->createToken();
-        $withKey = null;
-        $withKeySet = null;
-        $loader = $this->getLoader();
-        $deprecations = $this->collectDeprecations(function () use ($loader, $token, &$withKey, &$withKeySet): void {
-            $loader->loadAndVerifyWithKey($token, $this->getKey(), $withKey);
-            $loader->loadAndVerifyWithKeySet($token, $this->getKeySet(), $withKeySet);
-        });
-
-        static::assertSame(0, $withKey);
-        static::assertSame(0, $withKeySet);
-        static::assertCount(3, $deprecations);
-        static::assertStringContainsString('::loadAndVerifyWithKey()" is deprecated', $deprecations[0]);
-        static::assertStringContainsString('::loadAndVerifyWithKeySet()" is deprecated', $deprecations[1]);
-        static::assertStringContainsString('::loadAndVerifyWithKeySet()" is deprecated', $deprecations[2]);
-    }
-
-    /**
-     * "loadAndVerifyWithKey()" delegated to "loadAndVerifyWithKeySet()" before 4.3.0. It still does, so that an
-     * object extending the loader and overriding the key set method keeps intercepting both.
-     */
-    #[Test]
-    public function theDeprecatedKeyMethodStillGoesThroughItsKeySetCounterpart(): void
-    {
-        $verifier = $this->getJWSVerifierFactory()
-            ->create(['HS256']);
-        $loader = new class($this->getJWSSerializerManager(), $verifier, null) extends JWSLoader {
-            public bool $keySetMethodWasCalled = false;
-
-            #[Override]
-            public function loadAndVerifyWithKeySet(
-                string $token,
-                JWKSet $keyset,
-                ?int &$signature,
-                ?string $payload = null
-            ): JWS {
-                $this->keySetMethodWasCalled = true;
-
-                return parent::loadAndVerifyWithKeySet($token, $keyset, $signature, $payload);
-            }
-        };
-
-        $index = null;
-        $loader->loadAndVerifyWithKey($this->createToken(), $this->getKey(), $index);
-
-        static::assertSame(0, $index);
-        static::assertTrue($loader->keySetMethodWasCalled);
-    }
-
-    #[Test]
-    public function onlyThePassedSerializerNameArgumentIsDeprecated(): void
-    {
-        $token = $this->createToken();
-        $name = null;
-        $deprecations = $this->collectDeprecations(function () use ($token, &$name): void {
-            $this->getJWSSerializerManager()
-                ->unserialize($token);
-            $this->getJWSSerializerManager()
-                ->unserialize($token, $name);
-        });
-
-        static::assertSame('jws_compact', $name);
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString('Passing the "$name" argument', $deprecations[0]);
     }
 
     private function getVerifier(): JWSVerifier

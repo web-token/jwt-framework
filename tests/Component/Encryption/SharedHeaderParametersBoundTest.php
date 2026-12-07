@@ -95,7 +95,7 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
         $loader = $this->createLoader($tokenType);
 
         try {
-            $loader->loadAndDecryptWithKey(self::createToken(400, 10, 10), self::createKey(), $recipient);
+            $loader->loadAndDecrypt(self::createToken(400, 10, 10), self::createKey());
             static::fail('The token should have been rejected.');
         } catch (Throwable $e) {
             static::assertSame('Unable to load and decrypt the token.', $e->getMessage());
@@ -114,7 +114,7 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
         $loader = $this->createLoader($tokenType);
 
         try {
-            $loader->loadAndDecryptWithKey(self::createToken(400, 9, 10), self::createKey(), $recipient);
+            $loader->loadAndDecrypt(self::createToken(400, 9, 10), self::createKey());
             static::fail('No recipient of the token can be decrypted.');
         } catch (Throwable $e) {
             static::assertSame('Unable to load and decrypt the token.', $e->getMessage());
@@ -161,11 +161,11 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
             409
         );
 
-        $jwe = $loader->loadAndDecryptWithKey($token, $key, $recipient);
+        $result = $loader->loadAndDecrypt($token, $key);
 
-        static::assertSame(409, $jwe->countRecipients());
-        static::assertSame(408, $recipient);
-        static::assertSame('{"foo":"bar"}', $jwe->getPayload());
+        static::assertSame(409, $result->getJwe()->countRecipients());
+        static::assertSame(408, $result->getRecipientIndex());
+        static::assertSame('{"foo":"bar"}', $result->getJwe()->getPayload());
     }
 
     /**

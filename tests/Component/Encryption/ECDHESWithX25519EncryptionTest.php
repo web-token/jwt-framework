@@ -48,7 +48,9 @@ final class ECDHESWithX25519EncryptionTest extends EncryptionTestCase
 
         $jwe = $this->getJWESerializerManager()
             ->unserialize($jwt);
-        static::assertTrue($jweDecrypter->decryptUsingKey($jwe, $receiverKey, 0));
+        $decryption = $jweDecrypter->decrypt($jwe, $receiverKey, 0);
+        static::assertTrue($decryption->isDecrypted());
+        $jwe = $decryption->getJwe();
         static::assertTrue($jwe->hasSharedProtectedHeaderParameter('epk'));
         static::assertSame($input, $jwe->getPayload());
     }

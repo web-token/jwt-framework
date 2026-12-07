@@ -14,10 +14,6 @@ use Throwable;
  *
  * The interface is implemented by JWEDecrypter and by every object that decorates it. Decoration is the supported way
  * of plugging behaviour into the decrypter: JWEDecrypter is annotated as final and will be final in 5.0.0.
- *
- * The interface only declares the methods that will survive 5.0.0. "decryptUsingKey()" and "decryptUsingKeySet()",
- * deprecated since 4.3.0 because they replace variables of the caller, are still available on JWEDecrypter and on
- * the objects of this package that decorate it, but they are not part of the contract.
  */
 interface JWEDecrypterInterface
 {

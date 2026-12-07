@@ -60,7 +60,7 @@ final class PBES2IterationCountTest extends EncryptionTestCase
         ]);
 
         try {
-            $jweLoader->loadAndDecryptWithKey($token, $this->createPassword(), $recipient);
+            $jweLoader->loadAndDecrypt($token, $this->createPassword());
         } catch (RuntimeException $exception) {
             static::assertSame('Unable to load and decrypt the token.', $exception->getMessage());
             static::assertCount(0, $calls);
@@ -76,12 +76,12 @@ final class PBES2IterationCountTest extends EncryptionTestCase
         $passwords = [$this->createPassword(), $this->createPassword(), $this->createPassword()];
         $token = $this->createToken(new PBES2HS256A128KW(), $passwords);
 
-        $jwe = $this->getJWELoaderFactory()
+        $result = $this->getJWELoaderFactory()
             ->create(['jwe_json_general'], ['PBES2-HS256+A128KW', 'A128GCM'])
-            ->loadAndDecryptWithKey($token, $passwords[2], $recipient);
+            ->loadAndDecrypt($token, $passwords[2]);
 
-        static::assertSame(2, $recipient);
-        static::assertSame('Live long and prosper.', $jwe->getPayload());
+        static::assertSame(2, $result->getRecipientIndex());
+        static::assertSame('Live long and prosper.', $result->getJwe()->getPayload());
     }
 
     #[DataProvider('dataIterationCounts')]
@@ -103,7 +103,8 @@ final class PBES2IterationCountTest extends EncryptionTestCase
 
         static::assertSame(
             $decrypted,
-            $jweDecrypter->decryptUsingKey($jwe, $passwords[$recipients - 1], $recipients - 1)
+            $jweDecrypter->decrypt($jwe, $passwords[$recipients - 1], $recipients - 1)
+                ->isDecrypted()
         );
         static::assertCount($decrypted ? 1 : 0, $calls);
     }

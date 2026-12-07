@@ -14,11 +14,6 @@ use Jose\Component\Signature\Serializer\JWSSerializerManager;
  *
  * The interface is implemented by JWSLoader and by every object that decorates it. Decoration is the supported way of
  * plugging behaviour into the loader: JWSLoader is annotated as final and will be final in 5.0.0.
- *
- * The interface only declares the methods that will survive 5.0.0. "loadAndVerifyWithKey()" and
- * "loadAndVerifyWithKeySet()", deprecated since 4.3.0 because they write the index of the verified signature into a
- * variable of the caller, are still available on JWSLoader and on the objects of this package that decorate it, but
- * they are not part of the contract.
  */
 interface JWSLoaderInterface
 {
