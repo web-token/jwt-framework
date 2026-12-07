@@ -115,7 +115,8 @@ interface JWKFactoryInterface
     public function fromPKCS12CertificateFile(string $file, string $secret = '', array $additionalValues = []): JWK;
 
     /**
-     * Converts a X.509 certificate into a public key.
+     * Converts a X.509 certificate into a public key. A string that starts with "file://" is refused: use
+     * fromCertificateFile() to load a file.
      *
      * @param array<string, mixed> $additionalValues
      */
@@ -136,7 +137,8 @@ interface JWKFactoryInterface
     public function fromKeyFile(string $file, ?string $password = null, array $additionalValues = []): JWK;
 
     /**
-     * Loads a key and converts it into a JWK object. If the key is encrypted, the password must be set.
+     * Loads a key and converts it into a JWK object. If the key is encrypted, the password must be set. A string that
+     * starts with "file://" is refused: use fromKeyFile() to load a file.
      *
      * @param array<string, mixed> $additionalValues
      */

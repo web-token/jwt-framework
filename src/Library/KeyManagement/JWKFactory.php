@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Component\KeyManagement;
 
+use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\Exception\InvalidKeyException;
 use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Exception\RuntimeException;
@@ -25,6 +26,8 @@ use function array_key_exists;
 use function extension_loaded;
 use function is_array;
 use function is_string;
+use function sprintf;
+use function str_starts_with;
 use const JSON_THROW_ON_ERROR;
 use const OPENSSL_KEYTYPE_RSA;
 
@@ -207,9 +210,14 @@ final readonly class JWKFactory implements JWKFactoryInterface
         }
     }
 
+    /**
+     * A string that starts with "file://" is refused: OpenSSL would read it as the path of a local file. Call
+     * fromCertificateFile() to load a file.
+     */
     #[Override]
     public function fromCertificate(string $certificate, array $additionalValues = []): JWK
     {
+        self::refuseFileUrl($certificate, __FUNCTION__, 'fromCertificateFile');
         $values = KeyConverter::loadKeyFromCertificate($certificate);
         $values = array_merge($values, $additionalValues);
 
@@ -234,9 +242,14 @@ final readonly class JWKFactory implements JWKFactoryInterface
         return new JWK($values);
     }
 
+    /**
+     * A string that starts with "file://" is refused: OpenSSL would read it as the path of a local file. Call
+     * fromKeyFile() to load a file.
+     */
     #[Override]
     public function fromKey(string $key, ?string $password = null, array $additionalValues = []): JWK
     {
+        self::refuseFileUrl($key, __FUNCTION__, 'fromKeyFile');
         $values = KeyConverter::loadFromKey($key, $password);
         $values = array_merge($values, $additionalValues);
 
@@ -250,5 +263,21 @@ final readonly class JWKFactory implements JWKFactoryInterface
         $values = array_merge($values, $additionalValues);
 
         return new JWK($values);
+    }
+
+    /**
+     * Refuses the content of a certificate or of a key that starts with "file://", which OpenSSL would open as a local
+     * file.
+     */
+    private static function refuseFileUrl(#[SensitiveParameter] string $value, string $method, string $replacement): void
+    {
+        if (str_starts_with($value, 'file://')) {
+            throw new InvalidArgumentException(sprintf(
+                'A string that starts with "file://" cannot be given to "%s::%s()": OpenSSL reads it as the path of a local file. Call "%s()" to load a file.',
+                self::class,
+                $method,
+                $replacement
+            ));
+        }
     }
 }
