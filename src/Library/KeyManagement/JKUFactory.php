@@ -9,13 +9,12 @@ use Jose\Component\Core\JWKSet;
 use function is_array;
 
 /**
- * Extends the deprecated UrlKeySetFactory only for the code typed against that class: the fetching code comes from
- * UrlKeySetFactoryTrait, so the constructor of UrlKeySetFactory never runs and its deprecation is not triggered. In
- * 5.0.0, UrlKeySetFactory is removed and this class no longer extends it.
+ * Loads a key set from a URL that serves a JWKSet document. Redirects and key sets of more than 4096 JSON values are refused
+ * unless the constructor allows them.
  *
  * @see \Jose\Tests\Component\KeyManagement\UrlKeySetFactoryTest
  */
-class JKUFactory extends UrlKeySetFactory
+class JKUFactory
 {
     use UrlKeySetFactoryTrait;
 
