@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\Helper;
 
-use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use function func_get_arg;
-use function func_num_args;
 use function is_array;
 
 final readonly class ConfigurationHelper
@@ -293,23 +290,19 @@ final readonly class ConfigurationHelper
     }
 
     /**
-     * The media types accepted for the "typ" header parameter (RFC 8725 section 3.11) are accepted as an additional
-     * string[] argument. That argument is not part of the signature and is read with func_num_args()/func_get_arg(5)
-     * until 5.0.0, where it will be declared.
+     * The last argument lists the media types accepted for the "typ" header parameter (RFC 8725 section 3.11).
      *
      * @param string[] $headerCheckers
+     * @param string[] $types
      */
     public static function addHeaderChecker(
         ContainerBuilder $container,
         string $name,
         array $headerCheckers,
         bool $isPublic = true,
-        array $tags = []
+        array $tags = [],
+        array $types = []
     ): void {
-        $types = func_num_args() >= 6 ? func_get_arg(5) : [];
-        if (! is_array($types)) {
-            throw new InvalidArgumentException('The accepted types for the "typ" header must be a list of strings.');
-        }
         $config = [
             self::BUNDLE_ALIAS => [
                 'checkers' => [
