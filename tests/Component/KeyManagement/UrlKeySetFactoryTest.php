@@ -6,19 +6,20 @@ namespace Jose\Tests\Component\KeyManagement;
 
 use InvalidArgumentException;
 use Jose\Component\KeyManagement\JKUFactory;
-use Jose\Component\KeyManagement\UrlKeySetFactory;
 use Jose\Component\KeyManagement\X5UFactory;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Stringable;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use function array_keys;
+use function class_exists;
 use function file_get_contents;
+use function get_parent_class;
 use function json_encode;
+use function method_exists;
 use function restore_error_handler;
 use function set_error_handler;
 use function strlen;
@@ -137,12 +138,13 @@ final class UrlKeySetFactoryTest extends TestCase
     }
 
     #[Test]
-    public function theFactoriesStillExtendTheDeprecatedBaseClass(): void
+    public function theBaseClassAndTheCacheOfTheFactoriesAreGone(): void
     {
-        $typedAgainstTheBaseClass = static fn (UrlKeySetFactory $factory): UrlKeySetFactory => $factory;
-
-        static::assertSame($this->getJKUFactory(), $typedAgainstTheBaseClass($this->getJKUFactory()));
-        static::assertSame($this->getX5UFactory(), $typedAgainstTheBaseClass($this->getX5UFactory()));
+        static::assertFalse(class_exists('Jose\Component\KeyManagement\UrlKeySetFactory'));
+        static::assertFalse(get_parent_class($this->getJKUFactory()));
+        static::assertFalse(get_parent_class($this->getX5UFactory()));
+        static::assertFalse(method_exists(JKUFactory::class, 'enabledCache'));
+        static::assertFalse(method_exists(X5UFactory::class, 'enabledCache'));
     }
 
     #[Test]
@@ -186,55 +188,13 @@ final class UrlKeySetFactoryTest extends TestCase
     }
 
     #[Test]
-    public function extendingTheDeprecatedBaseClassTriggersADeprecation(): void
-    {
-        $client = $this->getHttpClient();
-
-        $deprecations = $this->collectDeprecations(static function () use ($client): void {
-            new class($client) extends UrlKeySetFactory {};
-        });
-
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString(
-            'The class "Jose\Component\KeyManagement\UrlKeySetFactory" is deprecated',
-            $deprecations[0]
-        );
-    }
-
-    #[Test]
-    public function theDeprecatedCacheStillPreventsASecondRequest(): void
-    {
-        $client = new MockHttpClient([
-            new MockResponse(self::KEY_SET, [
-                'http_code' => 200,
-            ]),
-            new MockResponse('Not found', [
-                'http_code' => 404,
-            ]),
-        ]);
-        $factory = new JKUFactory($client);
-
-        $deprecations = $this->collectDeprecations(static function () use ($factory): void {
-            $factory->enabledCache(new ArrayAdapter());
-        });
-
-        static::assertCount(1, $deprecations);
-        static::assertStringContainsString('::enabledCache()" is deprecated', $deprecations[0]);
-
-        static::assertCount(1, $factory->loadFromUrl('https://foo.bar/keys'));
-        static::assertCount(1, $factory->loadFromUrl('https://foo.bar/keys'));
-        static::assertSame(1, $client->getRequestsCount());
-    }
-
-    #[Test]
-    public function theCacheDoesNotServeAKeySetFetchedWithOtherHeaders(): void
+    public function eachCallFetchesTheKeySetWithItsOwnHeaders(): void
     {
         $client = self::getTenantAwareHttpClient([
             'acme' => '{"keys":[{"kty":"oct","kid":"acme","k":"YWNtZQ"}]}',
             'globex' => '{"keys":[{"kty":"oct","kid":"globex","k":"Z2xvYmV4"}]}',
         ]);
         $factory = new JKUFactory($client);
-        $factory->enabledCache(new ArrayAdapter());
 
         $acme = $factory->loadFromUrl('https://foo.bar/keys', [
             'X-Tenant' => 'acme',
@@ -249,7 +209,7 @@ final class UrlKeySetFactoryTest extends TestCase
     }
 
     #[Test]
-    public function theCacheDoesNotServeCertificatesFetchedWithOtherHeaders(): void
+    public function eachCallFetchesTheCertificatesWithItsOwnHeaders(): void
     {
         $client = self::getTenantAwareHttpClient([
             'acme' => json_encode([
@@ -260,7 +220,6 @@ final class UrlKeySetFactoryTest extends TestCase
             ], JSON_THROW_ON_ERROR),
         ]);
         $factory = new X5UFactory($client);
-        $factory->enabledCache(new ArrayAdapter());
 
         $acme = $factory->loadFromUrl('https://foo.bar/certificates', [
             'X-Tenant' => 'acme',
@@ -275,13 +234,12 @@ final class UrlKeySetFactoryTest extends TestCase
     }
 
     #[Test]
-    public function theCacheServesAKeySetFetchedWithTheSameHeaders(): void
+    public function theFactoryDoesNotCacheTheKeySetItself(): void
     {
         $client = self::getTenantAwareHttpClient([
             'acme' => '{"keys":[{"kty":"oct","kid":"acme","k":"YWNtZQ"}]}',
         ]);
         $factory = new JKUFactory($client);
-        $factory->enabledCache(new ArrayAdapter());
 
         $factory->loadFromUrl('https://foo.bar/keys', [
             'X-Tenant' => 'acme',
@@ -291,7 +249,7 @@ final class UrlKeySetFactoryTest extends TestCase
         ]);
 
         static::assertSame(['acme'], array_keys($acme->all()));
-        static::assertSame(1, $client->getRequestsCount());
+        static::assertSame(2, $client->getRequestsCount());
     }
 
     #[Test]
@@ -310,33 +268,12 @@ final class UrlKeySetFactoryTest extends TestCase
     }
 
     #[Test]
-    public function theCacheIsBypassedWhenTheHeadersCannotBeSerialized(): void
-    {
-        $client = self::getTenantAwareHttpClient([
-            'acme' => '{"keys":[{"kty":"oct","kid":"acme","k":"YWNtZQ"}]}',
-        ]);
-        $factory = new JKUFactory($client);
-        $factory->enabledCache(new ArrayAdapter());
-
-        $factory->loadFromUrl('https://foo.bar/keys', [
-            'X-Tenant' => self::getUnserializableTenant('acme'),
-        ]);
-        $acme = $factory->loadFromUrl('https://foo.bar/keys', [
-            'X-Tenant' => self::getUnserializableTenant('acme'),
-        ]);
-
-        static::assertSame(['acme'], array_keys($acme->all()));
-        static::assertSame(2, $client->getRequestsCount());
-    }
-
-    #[Test]
     public function aHeaderValueTheClientRejectsStillRaisesTheClientException(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid value for header "X-Tenant"');
 
         $factory = new JKUFactory(self::getTenantAwareHttpClient([]));
-        $factory->enabledCache(new ArrayAdapter());
 
         $factory->loadFromUrl('https://foo.bar/keys', [
             'X-Tenant' => static fn (): string => 'acme',
