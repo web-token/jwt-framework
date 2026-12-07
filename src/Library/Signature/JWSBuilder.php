@@ -167,7 +167,7 @@ final class JWSBuilder implements JWSBuilderInterface
             );
         }
 
-        $jws = new JWS($this->payload, $encodedPayload, $this->isPayloadDetached);
+        $signatures = [];
         foreach ($this->signatures as $signature) {
             $algorithm = $signature->algorithm;
             $protectedHeader = $signature->protectedHeader;
@@ -180,10 +180,10 @@ final class JWSBuilder implements JWSBuilderInterface
             } else {
                 $s = $algorithm->hash($signature->key, $input);
             }
-            $jws = $jws->addSignature($s, $protectedHeader, $encodedProtectedHeader, $signature->header);
+            $signatures[] = new Signature($s, $protectedHeader, $encodedProtectedHeader, $signature->header);
         }
 
-        return $jws;
+        return new JWS($this->payload, $encodedPayload, $this->isPayloadDetached, $signatures);
     }
 
     /**

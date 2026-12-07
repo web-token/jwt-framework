@@ -182,7 +182,7 @@ final readonly class JWEDecrypter implements JWEDecrypterInterface
                 continue;
             }
 
-            return DecryptionResult::success($jwe->withPayload($payload), $i, $recipientKey);
+            return DecryptionResult::success($this->withPayload($jwe, $payload), $i, $recipientKey);
         }
 
         return null;
@@ -397,10 +397,28 @@ final readonly class JWEDecrypter implements JWEDecrypterInterface
         return $content_encryption_algorithm->decryptContent(
             $jwe->getCiphertext() ?? '',
             $cek,
-            $jwe->getIV() ?? '',
+            $jwe->getIV(),
             $jwe->getAAD(),
             $jwe->getEncodedSharedProtectedHeader(),
-            $jwe->getTag() ?? ''
+            $jwe->getTag()
+        );
+    }
+
+    /**
+     * The decrypted token is a new JWE, built with every part of the one that was decrypted and with its payload.
+     */
+    private function withPayload(JWE $jwe, #[SensitiveParameter] string $payload): JWE
+    {
+        return new JWE(
+            $jwe->getCiphertext(),
+            $jwe->getIV(),
+            $jwe->getTag(),
+            $jwe->getAAD(),
+            $jwe->getSharedHeader(),
+            $jwe->getSharedProtectedHeader(),
+            $jwe->getEncodedSharedProtectedHeader(),
+            $jwe->getRecipients(),
+            $payload
         );
     }
 

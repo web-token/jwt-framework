@@ -141,7 +141,7 @@ final class ECDHESKeyDerivationTest extends TestCase
             'aes-256-cbc',
             str_repeat("\0", 32),
             OPENSSL_RAW_DATA,
-            $jwe->getIV() ?? ''
+            $jwe->getIV()
         );
         static::assertNotSame(self::PAYLOAD, $withZeroKey);
 
