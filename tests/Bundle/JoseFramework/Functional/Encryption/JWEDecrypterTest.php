@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Jose\Tests\Bundle\JoseFramework\Functional\Encryption;
 
 use Jose\Bundle\JoseFramework\Services\JWEDecrypterFactory as JWEDecrypterFactoryService;
-use Jose\Component\Encryption\JWEDecrypter;
+use Jose\Component\Encryption\JWEDecrypterInterface;
 use Jose\Tests\Bundle\JoseFramework\WebTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -45,7 +45,7 @@ final class JWEDecrypterTest extends WebTestCase
         static::assertTrue($container->has('jose.jwe_decrypter.loader1'));
 
         $jwe = $container->get('jose.jwe_decrypter.loader1');
-        static::assertInstanceOf(JWEDecrypter::class, $jwe);
+        static::assertInstanceOf(JWEDecrypterInterface::class, $jwe);
     }
 
     #[Test]
@@ -57,6 +57,6 @@ final class JWEDecrypterTest extends WebTestCase
         static::assertTrue($container->has('jose.jwe_decrypter.loader2'));
 
         $jwe = $container->get('jose.jwe_decrypter.loader2');
-        static::assertInstanceOf(JWEDecrypter::class, $jwe);
+        static::assertInstanceOf(JWEDecrypterInterface::class, $jwe);
     }
 }

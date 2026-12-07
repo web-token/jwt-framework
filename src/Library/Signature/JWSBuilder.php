@@ -192,32 +192,6 @@ class JWSBuilder implements JWSBuilderInterface
     }
 
     /**
-     * Returns the signatures in the array shape the builder used before 4.3.0.
-     *
-     * @internal
-     * @return array<array{
-     *     signature_algorithm: MacAlgorithm|SignatureAlgorithm,
-     *     signature_key: JWK,
-     *     protected_header: array<string, mixed>,
-     *     header: array<string, mixed>
-     * }>
-     */
-    protected function getSignaturesAsArray(): array
-    {
-        $signatures = [];
-        foreach ($this->signatures as $signature) {
-            $signatures[] = [
-                'signature_algorithm' => $signature->algorithm,
-                'signature_key' => $signature->key,
-                'protected_header' => $signature->protectedHeader,
-                'header' => $signature->header,
-            ];
-        }
-
-        return $signatures;
-    }
-
-    /**
      * Returns the payload encoding shared by all the signatures.
      *
      * @throws InvalidPayloadException if the signatures do not agree on the encoding of the payload

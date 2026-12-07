@@ -14,6 +14,7 @@ use Jose\Component\Encryption\Algorithm\KeyEncryption\A128KW;
 use Jose\Component\Encryption\JWEBuilder;
 use Jose\Component\Encryption\Serializer\JSONFlattenedSerializer;
 use Jose\Component\NestedToken\NestedTokenLoader;
+use Jose\Component\NestedToken\NestedTokenLoaderInterface;
 use Jose\Component\Signature\Algorithm\HS256;
 use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
@@ -102,7 +103,7 @@ final class UnprotectedContentTypeOptionTest extends TestCase
     /**
      * @param array<string, bool> $options
      */
-    private function getLoader(array $options): NestedTokenLoader
+    private function getLoader(array $options): NestedTokenLoaderInterface
     {
         $this->kernel = new IsolatedKernel(static function (ContainerBuilder $container) use ($options): void {
             $container->loadFromExtension('jose', [
@@ -123,7 +124,7 @@ final class UnprotectedContentTypeOptionTest extends TestCase
 
         $service = $this->kernel->getContainer()
             ->get('jose.nested_token_loader.unprotected_cty');
-        static::assertInstanceOf(NestedTokenLoader::class, $service);
+        static::assertInstanceOf(NestedTokenLoaderInterface::class, $service);
 
         return $service;
     }
@@ -157,7 +158,7 @@ final class UnprotectedContentTypeOptionTest extends TestCase
     /**
      * Returns the payload of the nested JWS.
      */
-    private static function load(NestedTokenLoader $loader, string $token): ?string
+    private static function load(NestedTokenLoaderInterface $loader, string $token): ?string
     {
         return $loader
             ->loadAndVerify(

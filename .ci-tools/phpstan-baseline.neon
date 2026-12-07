@@ -7,46 +7,6 @@ parameters:
 			path: ../src/Bundle/DataCollector/CheckerCollector.php
 
 		-
-			rawMessage: '''
-				Parameter $claimCheckerManager of method Jose\Bundle\JoseFramework\DataCollector\CheckerCollector::addClaimCheckerManager() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager:
-				since 4.3.0, use EventDispatchingClaimCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: parameter.deprecatedClass
-			count: 1
-			path: ../src/Bundle/DataCollector/CheckerCollector.php
-
-		-
-			rawMessage: '''
-				Parameter $headerCheckerManager of method Jose\Bundle\JoseFramework\DataCollector\CheckerCollector::addHeaderCheckerManager() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager:
-				since 4.3.0, use EventDispatchingHeaderCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: parameter.deprecatedClass
-			count: 1
-			path: ../src/Bundle/DataCollector/CheckerCollector.php
-
-		-
-			rawMessage: '''
-				Property $claimCheckerManagers references deprecated class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager in its type:
-				since 4.3.0, use EventDispatchingClaimCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: property.deprecatedClass
-			count: 1
-			path: ../src/Bundle/DataCollector/CheckerCollector.php
-
-		-
-			rawMessage: '''
-				Property $headerCheckerManagers references deprecated class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager in its type:
-				since 4.3.0, use EventDispatchingHeaderCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: property.deprecatedClass
-			count: 1
-			path: ../src/Bundle/DataCollector/CheckerCollector.php
-
-		-
 			rawMessage: 'Parameter #1 $data of method Jose\Bundle\JoseFramework\DataCollector\JWECollector::collectSupportedJWESerializations() expects array<string, array<string, mixed>>, array<string, mixed> given.'
 			identifier: argument.type
 			count: 1
@@ -269,16 +229,6 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Checker/CheckerSource.php
 
 		-
-			rawMessage: '''
-				Access to constant on deprecated class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager:
-				since 4.3.0, use EventDispatchingClaimCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: classConstant.deprecatedClass
-			count: 2
-			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
-
-		-
 			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
 			identifier: foreach.nonIterable
 			count: 2
@@ -287,7 +237,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'ClaimCheckerManager' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
@@ -465,16 +415,6 @@ parameters:
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
-			rawMessage: '''
-				Access to constant on deprecated class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager:
-				since 4.3.0, use EventDispatchingHeaderCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: classConstant.deprecatedClass
-			count: 2
-			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
-
-		-
 			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
 			identifier: foreach.nonIterable
 			count: 2
@@ -483,7 +423,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'HeaderCheckerManager' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
@@ -927,7 +867,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JweBuilder' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWEBuilder.php
 
 		-
@@ -987,7 +927,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JweDecrypter' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWEDecrypter.php
 
 		-
@@ -1047,7 +987,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JweLoader' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
@@ -2607,7 +2547,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'NestedTokenBuilder' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
@@ -2817,7 +2757,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'NestedTokenLoader' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
@@ -3951,7 +3891,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JwsBuilder' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSBuilder.php
 
 		-
@@ -4011,7 +3951,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JwsLoader' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
@@ -4401,7 +4341,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JwsVerifier' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSVerifier.php
 
 		-
@@ -4923,522 +4863,6 @@ parameters:
 			identifier: method.childReturnType
 			count: 1
 			path: ../src/Bundle/Serializer/JWSSerializer.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager extends @final class Jose\Component\Checker\ClaimCheckerManager.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/ClaimCheckerManager.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager:
-				since 4.3.0, use EventDispatchingClaimCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/ClaimCheckerManagerFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager:
-				since 4.3.0, use EventDispatchingClaimCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/ClaimCheckerManagerFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\ClaimCheckerManagerFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\ClaimCheckerManager:
-				since 4.3.0, use EventDispatchingClaimCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/ClaimCheckerManagerFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager extends @final class Jose\Component\Checker\HeaderCheckerManager.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/HeaderCheckerManager.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager:
-				since 4.3.0, use EventDispatchingHeaderCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/HeaderCheckerManagerFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager:
-				since 4.3.0, use EventDispatchingHeaderCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/HeaderCheckerManagerFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\HeaderCheckerManagerFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\HeaderCheckerManager:
-				since 4.3.0, use EventDispatchingHeaderCheckerManager instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/HeaderCheckerManagerFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\JWEBuilder extends @final class Jose\Component\Encryption\JWEBuilder.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/JWEBuilder.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\JWEBuilder:
-				since 4.3.0, use EventDispatchingJWEBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWEBuilderFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\JWEBuilder:
-				since 4.3.0, use EventDispatchingJWEBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWEBuilderFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\JWEBuilderFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\JWEBuilder:
-				since 4.3.0, use EventDispatchingJWEBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWEBuilderFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\JWEDecrypter extends @final class Jose\Component\Encryption\JWEDecrypter.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/JWEDecrypter.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\JWEDecrypter:
-				since 4.3.0, use EventDispatchingJWEDecrypter instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWEDecrypterFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\JWEDecrypter:
-				since 4.3.0, use EventDispatchingJWEDecrypter instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWEDecrypterFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\JWEDecrypterFactory::create() has parameter $encryptionAlgorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/JWEDecrypterFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $aliases of method Jose\Component\Core\AlgorithmManagerFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/JWEDecrypterFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\JWEDecrypterFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\JWEDecrypter:
-				since 4.3.0, use EventDispatchingJWEDecrypter instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWEDecrypterFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\JWELoader extends @final class Jose\Component\Encryption\JWELoader.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/JWELoader.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\JWELoader:
-				since 4.3.0, use EventDispatchingJWELoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWELoaderFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\JWELoader:
-				since 4.3.0, use EventDispatchingJWELoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWELoaderFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\JWELoaderFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\JWELoader:
-				since 4.3.0, use EventDispatchingJWELoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWELoaderFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\JWSBuilder extends @final class Jose\Component\Signature\JWSBuilder.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/JWSBuilder.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\JWSBuilder:
-				since 4.3.0, use EventDispatchingJWSBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSBuilderFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\JWSBuilder:
-				since 4.3.0, use EventDispatchingJWSBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSBuilderFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\JWSBuilderFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\JWSBuilder:
-				since 4.3.0, use EventDispatchingJWSBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSBuilderFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\JWSLoader extends @final class Jose\Component\Signature\JWSLoader.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/JWSLoader.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\JWSLoader:
-				since 4.3.0, use EventDispatchingJWSLoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\JWSLoader:
-				since 4.3.0, use EventDispatchingJWSLoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\JWSLoaderFactory::create() has parameter $algorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\JWSLoaderFactory::create() has parameter $headerCheckers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\JWSLoaderFactory::create() has parameter $serializers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $aliases of method Jose\Bundle\JoseFramework\Services\HeaderCheckerManagerFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $names of method Jose\Component\Signature\Serializer\JWSSerializerManagerFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\JWSLoaderFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\JWSLoader:
-				since 4.3.0, use EventDispatchingJWSLoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSLoaderFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\JWSVerifier extends @final class Jose\Component\Signature\JWSVerifier.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/JWSVerifier.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\JWSVerifier:
-				since 4.3.0, use EventDispatchingJWSVerifier instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSVerifierFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\JWSVerifier:
-				since 4.3.0, use EventDispatchingJWSVerifier instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSVerifierFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\JWSVerifierFactory::create() has parameter $algorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/JWSVerifierFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $aliases of method Jose\Component\Core\AlgorithmManagerFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/JWSVerifierFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\JWSVerifierFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\JWSVerifier:
-				since 4.3.0, use EventDispatchingJWSVerifier instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/JWSVerifierFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\NestedTokenBuilder extends @final class Jose\Component\NestedToken\NestedTokenBuilder.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilder.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\NestedTokenBuilder:
-				since 4.3.0, use EventDispatchingNestedTokenBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\NestedTokenBuilder:
-				since 4.3.0, use EventDispatchingNestedTokenBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory::create() has parameter $encryptionAlgorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory::create() has parameter $jwe_serializers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory::create() has parameter $jws_serializers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory::create() has parameter $signatureAlgorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $algorithms of method Jose\Bundle\JoseFramework\Services\JWSBuilderFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $encryptionAlgorithms of method Jose\Bundle\JoseFramework\Services\JWEBuilderFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $names of method Jose\Component\Encryption\Serializer\JWESerializerManagerFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $names of method Jose\Component\Signature\Serializer\JWSSerializerManagerFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\NestedTokenBuilder:
-				since 4.3.0, use EventDispatchingNestedTokenBuilder instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenBuilderFactory.php
-
-		-
-			rawMessage: Class Jose\Bundle\JoseFramework\Services\NestedTokenLoader extends @final class Jose\Component\NestedToken\NestedTokenLoader.
-			identifier: class.extendsFinalByPhpDoc
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoader.php
-
-		-
-			rawMessage: '''
-				Call to method __construct() of deprecated class Jose\Bundle\JoseFramework\Services\NestedTokenLoader:
-				since 4.3.0, use EventDispatchingNestedTokenLoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: '''
-				Instantiation of deprecated class Jose\Bundle\JoseFramework\Services\NestedTokenLoader:
-				since 4.3.0, use EventDispatchingNestedTokenLoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has parameter $encryptionAlgorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has parameter $jweHeaderCheckers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has parameter $jweSerializers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has parameter $jwsHeaderCheckers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has parameter $jwsSerializers with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has parameter $signatureAlgorithms with no value type specified in iterable type array.'
-			identifier: missingType.iterableValue
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Parameter #1 $serializers of method Jose\Bundle\JoseFramework\Services\JWELoaderFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Parameter #2 $encryptionAlgorithms of method Jose\Bundle\JoseFramework\Services\JWELoaderFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: 'Parameter #3 $headerCheckers of method Jose\Bundle\JoseFramework\Services\JWELoaderFactory::create() expects array<string>, array given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
-
-		-
-			rawMessage: '''
-				Return type of method Jose\Bundle\JoseFramework\Services\NestedTokenLoaderFactory::create() has typehint with deprecated class Jose\Bundle\JoseFramework\Services\NestedTokenLoader:
-				since 4.3.0, use EventDispatchingNestedTokenLoader instead. The class extends a service of
-				the library that will be final in 5.0.0.
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
 
 		-
 			rawMessage: Invalid type object to throw.

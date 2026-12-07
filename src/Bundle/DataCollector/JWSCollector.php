@@ -8,9 +8,9 @@ use Jose\Bundle\JoseFramework\Event\JWSBuiltFailureEvent;
 use Jose\Bundle\JoseFramework\Event\JWSBuiltSuccessEvent;
 use Jose\Bundle\JoseFramework\Event\JWSVerificationFailureEvent;
 use Jose\Bundle\JoseFramework\Event\JWSVerificationSuccessEvent;
-use Jose\Component\Signature\JWSBuilder;
-use Jose\Component\Signature\JWSLoader;
-use Jose\Component\Signature\JWSVerifier;
+use Jose\Component\Signature\JWSBuilderInterface;
+use Jose\Component\Signature\JWSLoaderInterface;
+use Jose\Component\Signature\JWSVerifierInterface;
 use Jose\Component\Signature\Serializer\JWSSerializerManagerFactory;
 use Override;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -23,17 +23,17 @@ use Throwable;
 final class JWSCollector implements Collector, EventSubscriberInterface
 {
     /**
-     * @var array<JWSBuilder>
+     * @var array<JWSBuilderInterface>
      */
     private array $jwsBuilders = [];
 
     /**
-     * @var JWSVerifier[]
+     * @var JWSVerifierInterface[]
      */
     private array $jwsVerifiers = [];
 
     /**
-     * @var JWSLoader[]
+     * @var JWSLoaderInterface[]
      */
     private array $jwsLoaders = [];
 
@@ -75,17 +75,17 @@ final class JWSCollector implements Collector, EventSubscriberInterface
         $this->collectEvents($data);
     }
 
-    public function addJWSBuilder(string $id, JWSBuilder $jwsBuilder): void
+    public function addJWSBuilder(string $id, JWSBuilderInterface $jwsBuilder): void
     {
         $this->jwsBuilders[$id] = $jwsBuilder;
     }
 
-    public function addJWSVerifier(string $id, JWSVerifier $jwsVerifier): void
+    public function addJWSVerifier(string $id, JWSVerifierInterface $jwsVerifier): void
     {
         $this->jwsVerifiers[$id] = $jwsVerifier;
     }
 
-    public function addJWSLoader(string $id, JWSLoader $jwsLoader): void
+    public function addJWSLoader(string $id, JWSLoaderInterface $jwsLoader): void
     {
         $this->jwsLoaders[$id] = $jwsLoader;
     }
