@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Jose\Component\Checker;
 
 /**
- * The two headers a token type support reads for one signature or for one recipient of a token.
+ * The two headers a token type support reads for one signature or for one recipient of a token. It is returned by
+ * TokenTypeSupport::retrieveTokenHeaders().
  *
- * It is the return type announced for TokenTypeSupport::retrieveTokenHeaders() in 5.0.0, where it replaces the
- * "array &$protectedHeader" and "array &$unprotectedHeader" output parameters. It is not used by the interface yet:
- * adding it now would break every third-party implementation of it.
- *
- * A support given a token it does not handle returns an object carrying two empty headers, which is what it does
- * today by leaving the two output parameters untouched.
+ * A support given a token it does not handle returns an object carrying two empty headers.
  */
 final readonly class TokenHeaders
 {

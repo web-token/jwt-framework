@@ -21,20 +21,10 @@ interface TokenTypeSupport
      * Serialization Mode allows several recipients to be set. The unprotected headers correspond to the share
      * unprotected header and the selected recipient header.
      *
-     * @param array<string, mixed> $protectedHeader
-     * @param array<string, mixed> $unprotectedHeader
-     *
-     * BC NOTE: in 5.0, this method will return a "TokenHeaders" object - the protected and the unprotected header of
-     * the token - and the two "array &$header" output parameters will be removed. The change cannot be made now
-     * without breaking every implementation of this interface. Implementations are encouraged to prepare for it: the
-     * object is already available as Jose\Component\Checker\TokenHeaders.
+     * @return TokenHeaders The protected and the unprotected header of the token, both empty when the token is not
+     *                      supported
      */
-    public function retrieveTokenHeaders(
-        JWT $jwt,
-        int $index,
-        array &$protectedHeader,
-        array &$unprotectedHeader
-    ): void;
+    public function retrieveTokenHeaders(JWT $jwt, int $index): TokenHeaders;
 
     /**
      * This method returns true if the token in argument is supported, otherwise false.

@@ -6,6 +6,7 @@ namespace Jose\Tests\Component\Encryption;
 
 use InvalidArgumentException;
 use Jose\Component\Checker\HeaderCheckerManager;
+use Jose\Component\Checker\TokenHeaders;
 use Jose\Component\Checker\TokenTypeSupport;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWT;
@@ -246,13 +247,11 @@ final class SharedHeaderParametersBoundTest extends EncryptionTestCase
                 return $jwt instanceof JWE;
             }
 
-            public function retrieveTokenHeaders(
-                JWT $jwt,
-                int $index,
-                array &$protectedHeader,
-                array &$unprotectedHeader
-            ): void {
+            public function retrieveTokenHeaders(JWT $jwt, int $index): TokenHeaders
+            {
                 ++$this->calls;
+
+                return new TokenHeaders();
             }
         };
     }
