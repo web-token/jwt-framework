@@ -22,6 +22,7 @@ use Jose\Component\KeyManagement\Analyzer\OctAnalyzer;
 use Jose\Component\KeyManagement\Analyzer\OKPKeyAnalyzer;
 use Jose\Component\KeyManagement\Analyzer\UsageAnalyzer;
 use Jose\Component\KeyManagement\Analyzer\ZxcvbnKeyAnalyzer;
+use Jose\Experimental\KeyManagement\SLHDSAKeyAnalyzer;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 return function (ContainerConfigurator $container): void {
@@ -44,6 +45,9 @@ return function (ContainerConfigurator $container): void {
     $container->set(OctAnalyzer::class);
     $container->set(OKPKeyAnalyzer::class);
     $container->set(MLDSAKeyAnalyzer::class);
+    if (class_exists(SLHDSAKeyAnalyzer::class)) {
+        $container->set(SLHDSAKeyAnalyzer::class);
+    }
     $container->set(MixedKeyTypes::class);
     $container->set(MixedPublicAndPrivateKeys::class);
     $container->set(HS256KeyAnalyzer::class);

@@ -7,6 +7,9 @@ READ ONLY.
 **Please do not submit any Pull Request here.**
 You should go to [the main repository](https://github.com/web-token/jwt-framework) instead.
 
+Experimental [SLH-DSA signatures](SLHDSA.md) are available through the optional
+`paragonie/pqcrypto_compat` backend.
+
 # Documentation
 
 The official documentation is available as https://web-token.spomky-labs.com/
