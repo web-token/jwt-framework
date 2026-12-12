@@ -35,8 +35,6 @@ final readonly class MLDSAKeyAnalyzer implements KeyAnalyzer
             return;
         }
         if (! isset(AKPKey::PUBLIC_KEY_LENGTHS[$alg])) {
-            $bag->add(Message::high(sprintf('Invalid key. The algorithm "%s" is not an ML-DSA algorithm.', $alg)));
-
             return;
         }
         $pub = $jwk->find('pub');

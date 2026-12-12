@@ -68,6 +68,7 @@
         "ext-gmp": "*",
         "ext-sodium": "*",
         "matthiasnoback/symfony-config-test": "^6.0",
+        "paragonie/pqcrypto_compat": "^0.4|^1",
         "paragonie/sodium_compat": "^1.20|^2.0",
         "phpbench/phpbench": "^1.2",
         "roave/security-advisories": "dev-latest",
@@ -91,6 +92,8 @@
         "web-token/jwt-experimental": "self.version"
     },
     "suggest": {
+        "paragonie/ext-pqcrypto": "Better performance with post-quantum cryptography.",
+        "paragonie/pqcrypto_compat": "For experimental SLH-DSA signatures (version ^0.4|^1).",
         "symfony/serializer": "Use the Symfony serializer to serialize/unserialize JWS and JWE tokens.",
         "symfony/var-dumper": "Used to show data on the debug toolbar.",
         "spomky-labs/aes-key-wrap": "To enable AES Key Wrap algorithm."
