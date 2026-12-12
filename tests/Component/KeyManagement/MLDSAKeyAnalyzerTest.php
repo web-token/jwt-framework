@@ -49,7 +49,12 @@ final class MLDSAKeyAnalyzerTest extends TestCase
             'kty' => 'AKP',
             'alg' => 'ML-KEM-768',
             'pub' => $pub(1312),
-        ], ['high: Invalid key. The algorithm "ML-KEM-768" is not an ML-DSA algorithm.']];
+        ], []];
+        yield 'SLH-DSA belongs to another analyzer' => [[
+            'kty' => 'AKP',
+            'alg' => 'SLH-DSA-SHA2-128s',
+            'pub' => $pub(32),
+        ], []];
         yield 'pub of another parameter set' => [[
             'kty' => 'AKP',
             'alg' => 'ML-DSA-65',
