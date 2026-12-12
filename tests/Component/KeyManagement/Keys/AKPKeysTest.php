@@ -179,6 +179,30 @@ final class AKPKeysTest extends TestCase
     }
 
     /**
+     * The PrivateKeyInfo "openssl genpkey" writes by default carries the "both" choice of RFC 9881: the seed and the
+     * expanded key. The ML-DSA-44 key of RFC 9881 appendix C.1.1.3 is such a file, from the seed of the ML-DSA-44
+     * vector of the OpenSSL command line.
+     */
+    #[Test]
+    public function theDefaultOpenSSLPrivateKeyPemIsLoadedByTheFactory(): void
+    {
+        $this->requireMLDSA();
+        $vectors = json_decode(
+            (string) file_get_contents(__DIR__ . '/../../../fixtures/rfc9964/openssl-cli/vectors.json'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $key = (new JWKFactory())->fromKeyFile(__DIR__ . '/../../../fixtures/rfc9881/ml-dsa-44-both.pem');
+
+        static::assertSame('AKP', $key->get('kty'));
+        static::assertSame('ML-DSA-44', $key->get('alg'));
+        static::assertSame(Base64UrlSafe::encodeUnpadded(hex2bin($vectors[0]['pub_hex'])), $key->get('pub'));
+        static::assertSame(Base64UrlSafe::encodeUnpadded(hex2bin($vectors[0]['seed_hex'])), $key->get('priv'));
+    }
+
+    /**
      * A certificate holding an ML-DSA-44 key, issued by a P-256 CA: the public key is loaded whatever the OpenSSL
      * runtime, and the certificate parameters are set as for any other certificate.
      */
