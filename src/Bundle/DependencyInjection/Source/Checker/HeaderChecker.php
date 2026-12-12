@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Checker;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
 use Jose\Bundle\JoseFramework\Services\HeaderCheckerManager;
 use Jose\Bundle\JoseFramework\Services\HeaderCheckerManagerFactory;
@@ -54,13 +55,10 @@ final readonly class HeaderChecker implements Source
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
+            ServiceAutowiringAliases::register(
+                $container,
                 $service_id,
                 HeaderCheckerManager::class,
-                $name . 'HeaderCheckerManager'
-            );
-            $container->registerAliasForArgument(
-                $service_id,
                 HeaderCheckerManagerInterface::class,
                 $name . 'HeaderCheckerManager'
             );

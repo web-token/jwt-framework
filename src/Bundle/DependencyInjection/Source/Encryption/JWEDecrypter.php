@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Encryption;
 
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\Services\JWEDecrypterFactory;
 use Jose\Component\Encryption\JWEDecrypter as JWEDecrypterService;
 use Jose\Component\Encryption\JWEDecrypterInterface;
@@ -36,8 +37,13 @@ final readonly class JWEDecrypter extends AbstractEncryptionSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWEDecrypterService::class, $name . 'JweDecrypter');
-            $container->registerAliasForArgument($service_id, JWEDecrypterInterface::class, $name . 'JweDecrypter');
+            ServiceAutowiringAliases::register(
+                $container,
+                $service_id,
+                JWEDecrypterService::class,
+                JWEDecrypterInterface::class,
+                $name . 'JweDecrypter'
+            );
         }
     }
 }

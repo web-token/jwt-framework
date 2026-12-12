@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Signature;
 
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\Services\JWSBuilderFactory;
 use Jose\Component\Signature\JWSBuilder as JWSBuilderService;
 use Jose\Component\Signature\JWSBuilderInterface;
@@ -36,8 +37,13 @@ final readonly class JWSBuilder extends AbstractSignatureSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWSBuilderService::class, $name . 'JwsBuilder');
-            $container->registerAliasForArgument($service_id, JWSBuilderInterface::class, $name . 'JwsBuilder');
+            ServiceAutowiringAliases::register(
+                $container,
+                $service_id,
+                JWSBuilderService::class,
+                JWSBuilderInterface::class,
+                $name . 'JwsBuilder'
+            );
         }
     }
 }
