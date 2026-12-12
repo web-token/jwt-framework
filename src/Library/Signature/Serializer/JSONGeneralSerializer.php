@@ -11,11 +11,11 @@ use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
 use Jose\Component\Core\Util\JsonConverter;
+use Jose\Component\Core\Util\SerializationFields;
 use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\Signature;
 use Override;
 use SensitiveParameter;
-use function array_key_exists;
 use function count;
 use function is_array;
 use function is_string;
@@ -80,17 +80,20 @@ final readonly class JSONGeneralSerializer extends Serializer
         if (! is_array($data) || ! isset($data['signatures'])) {
             throw new UnrecognizedSerializationException('Unsupported input.');
         }
+        if (! is_array($data['signatures'])) {
+            throw new InvalidSerializationException('The member "signatures" must be an array.');
+        }
 
         $isPayloadEncoded = null;
-        $rawPayload = $data['payload'] ?? null;
+        $rawPayload = SerializationFields::string($data, 'payload');
         $signatures = [];
         foreach ($data['signatures'] as $signature) {
-            if (! isset($signature['signature'])) {
+            if (! is_array($signature) || ! isset($signature['signature'])) {
                 throw new InvalidSerializationException('Unsupported input.');
             }
             [$encodedProtectedHeader, $protectedHeader, $header] = $this->processHeaders($signature, $json);
             $signatures[] = [
-                'signature' => Base64UrlSafe::decodeNoPadding($signature['signature']),
+                'signature' => Base64UrlSafe::decodeNoPadding(SerializationFields::requiredString($signature, 'signature')),
                 'protected' => $protectedHeader,
                 'encoded_protected' => $encodedProtectedHeader,
                 'header' => $header,
@@ -133,11 +136,11 @@ final readonly class JSONGeneralSerializer extends Serializer
      */
     private function processHeaders(array $signature, BoundedJsonDecoder $json): array
     {
-        $encodedProtectedHeader = $signature['protected'] ?? null;
+        $encodedProtectedHeader = SerializationFields::string($signature, 'protected');
         $protectedHeader = $encodedProtectedHeader === null ? [] : $json->decode(
             Base64UrlSafe::decodeNoPadding($encodedProtectedHeader)
         );
-        $header = array_key_exists('header', $signature) ? $signature['header'] : [];
+        $header = SerializationFields::array($signature, 'header');
 
         return [$encodedProtectedHeader, $protectedHeader, $header];
     }
