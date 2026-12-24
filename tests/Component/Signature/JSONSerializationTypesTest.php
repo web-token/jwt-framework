@@ -57,7 +57,12 @@ final class JSONSerializationTypesTest extends TestCase
     public static function protectedHeadersThatAreNotObjects(): array
     {
         $inputs = [];
-        foreach (['number' => 'MQ', 'string' => 'InMi', 'null' => 'bnVsbA', 'true' => 'dHJ1ZQ'] as $type => $protected) {
+        foreach ([
+            'number' => 'MQ',
+            'string' => 'InMi',
+            'null' => 'bnVsbA',
+            'true' => 'dHJ1ZQ',
+        ] as $type => $protected) {
             $inputs['flattened, ' . $type] = [
                 new JSONFlattenedSerializer(),
                 '{"payload":"e30","protected":"' . $protected . '","signature":"AA"}',
