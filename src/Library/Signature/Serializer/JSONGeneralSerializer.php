@@ -140,6 +140,9 @@ final readonly class JSONGeneralSerializer extends Serializer
         $protectedHeader = $encodedProtectedHeader === null ? [] : $json->decode(
             Base64UrlSafe::decodeNoPadding($encodedProtectedHeader)
         );
+        if (! is_array($protectedHeader)) {
+            throw new InvalidSerializationException('Bad protected header.');
+        }
         $header = SerializationFields::array($signature, 'header');
 
         return [$encodedProtectedHeader, $protectedHeader, $header];

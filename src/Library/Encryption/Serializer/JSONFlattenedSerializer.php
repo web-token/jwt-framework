@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Component\Encryption\Serializer;
 
+use Jose\Component\Core\Exception\InvalidSerializationException;
 use Jose\Component\Core\Exception\UnrecognizedSerializationException;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Core\Util\BoundedJsonDecoder;
@@ -105,6 +106,9 @@ final readonly class JSONFlattenedSerializer implements JWESerializer
         $sharedProtectedHeader = $encodedSharedProtectedHeader === null || $encodedSharedProtectedHeader === '' ? [] : $json->decode(
             Base64UrlSafe::decodeNoPadding($encodedSharedProtectedHeader)
         );
+        if (! is_array($sharedProtectedHeader)) {
+            throw new InvalidSerializationException('Bad protected header.');
+        }
         $sharedHeader = SerializationFields::array($data, 'unprotected');
 
         return [$encodedSharedProtectedHeader, $sharedProtectedHeader, $sharedHeader];
