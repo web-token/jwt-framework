@@ -29,6 +29,7 @@ use Jose\Component\Encryption\Algorithm\KeyEncryptionAlgorithm;
 use Jose\Component\Encryption\Util\EncryptionAlgorithmManagers;
 use SensitiveParameter;
 use Throwable;
+use function func_get_arg;
 use function func_num_args;
 use function in_array;
 use function intdiv;
@@ -49,10 +50,23 @@ class JWEDecrypter implements JWEDecrypterInterface
 
     private readonly AlgorithmManager $contentEncryptionAlgorithmManager;
 
+    /**
+     * The constructor accepts the key encryption algorithm manager and the content encryption algorithm manager as two
+     * arguments, or a single manager it splits.
+     *
+     * BC NOTE: in 5.0.0, the constructor takes the two managers, declared as
+     * "AlgorithmManager $keyEncryptionAlgorithmManager, AlgorithmManager $contentEncryptionAlgorithmManager", and a
+     * single manager is no longer accepted. Until then the second manager is read with func_get_arg(1): pass both now
+     * to be ready.
+     */
     public function __construct(AlgorithmManager $algorithmManager)
     {
         InheritanceChecker::warnIfExtended(static::class, self::class, JWEDecrypterInterface::class);
-        $managers = EncryptionAlgorithmManagers::split($algorithmManager, static::class);
+        $managers = EncryptionAlgorithmManagers::fromConstructorArguments(
+            $algorithmManager,
+            func_num_args() > 1 ? func_get_arg(1) : null,
+            static::class
+        );
         $this->keyEncryptionAlgorithmManager = $managers->keyEncryption;
         $this->contentEncryptionAlgorithmManager = $managers->contentEncryption;
     }

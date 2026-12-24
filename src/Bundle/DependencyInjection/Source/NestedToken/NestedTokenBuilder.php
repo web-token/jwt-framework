@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\NestedToken;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
 use Jose\Bundle\JoseFramework\Services\NestedTokenBuilderFactory;
 use Jose\Component\NestedToken\NestedTokenBuilder as NestedTokenBuilderService;
@@ -44,13 +45,10 @@ final readonly class NestedTokenBuilder implements Source
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
+            ServiceAutowiringAliases::register(
+                $container,
                 $service_id,
                 NestedTokenBuilderService::class,
-                $name . 'NestedTokenBuilder'
-            );
-            $container->registerAliasForArgument(
-                $service_id,
                 NestedTokenBuilderInterface::class,
                 $name . 'NestedTokenBuilder'
             );

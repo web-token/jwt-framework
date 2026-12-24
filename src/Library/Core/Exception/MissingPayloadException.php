@@ -11,6 +11,10 @@ namespace Jose\Component\Core\Exception;
  * with a LogicException. Those two SPL parents cannot be merged without breaking the existing catch
  * blocks, hence the two implementations MissingPayloadRuntimeException and MissingPayloadLogicException.
  * Catching this interface handles both. They are merged into a single class in version 5.0.0.
+ *
+ * BC NOTE: in 5.0.0, MissingPayloadException is a final class extending LogicException, thrown by both builders, and
+ * the two classes are removed. A catch block for RuntimeException around the build of a JWS no longer catches the
+ * missing payload: catch MissingPayloadException.
  */
 interface MissingPayloadException extends JoseException
 {

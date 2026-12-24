@@ -287,7 +287,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'ClaimCheckerManager' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/ClaimChecker.php
 
 		-
@@ -483,7 +483,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'HeaderCheckerManager' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Checker/HeaderChecker.php
 
 		-
@@ -927,7 +927,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JweBuilder' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWEBuilder.php
 
 		-
@@ -987,7 +987,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JweDecrypter' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWEDecrypter.php
 
 		-
@@ -1047,7 +1047,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JweLoader' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Encryption/JWELoader.php
 
 		-
@@ -2607,7 +2607,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'NestedTokenBuilder' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenBuilder.php
 
 		-
@@ -2817,7 +2817,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'NestedTokenLoader' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/NestedToken/NestedTokenLoader.php
 
 		-
@@ -3951,7 +3951,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JwsBuilder' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSBuilder.php
 
 		-
@@ -4011,7 +4011,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JwsLoader' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSLoader.php
 
 		-
@@ -4401,7 +4401,7 @@ parameters:
 		-
 			rawMessage: Binary operation "." between mixed and 'JwsVerifier' results in an error.
 			identifier: binaryOp.invalid
-			count: 2
+			count: 1
 			path: ../src/Bundle/DependencyInjection/Source/Signature/JWSVerifier.php
 
 		-
@@ -5441,6 +5441,12 @@ parameters:
 			path: ../src/Bundle/Services/NestedTokenLoaderFactory.php
 
 		-
+			rawMessage: Class Jose\Experimental\Signature\ES256K extends @final class Jose\Component\Signature\Algorithm\ES256K.
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: ../src/Experimental/Signature/ES256K.php
+
+		-
 			rawMessage: Invalid type object to throw.
 			identifier: throw.notThrowable
 			count: 3
@@ -5807,6 +5813,12 @@ parameters:
 			path: ../src/Library/Encryption/Algorithm/KeyEncryption/PBES2AESKW.php
 
 		-
+			rawMessage: Class Jose\Component\Encryption\Algorithm\KeyEncryption\RSA15 extends @final class Jose\Rsa15\KeyEncryption\RSA15.
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: ../src/Library/Encryption/Algorithm/KeyEncryption/RSA15.php
+
+		-
 			rawMessage: 'Parameter #3 $hash of static method Jose\Component\Encryption\Algorithm\KeyEncryption\Util\RSACrypt::getRSAESOAEP() expects Jose\Component\Core\Util\Hash, mixed given.'
 			identifier: argument.type
 			count: 1
@@ -5871,6 +5883,15 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: ../src/Library/Encryption/JWE.php
+
+		-
+			rawMessage: '''
+				Instantiation of deprecated class Jose\Component\Core\Exception\MissingPayloadLogicException:
+				since 4.4.0, merged into MissingPayloadException in 5.0.0. Catch MissingPayloadException instead.
+			'''
+			identifier: new.deprecatedClass
+			count: 1
+			path: ../src/Library/Encryption/JWEBuilder.php
 
 		-
 			rawMessage: 'Parameter #1 $length of function random_bytes expects int<1, max>, int given.'
@@ -6309,6 +6330,12 @@ parameters:
 			path: ../src/Library/Signature/Algorithm/ECDSA.php
 
 		-
+			rawMessage: Class Jose\Component\Signature\Algorithm\None extends @final class Jose\Unsecured\Signature\None.
+			identifier: class.extendsFinalByPhpDoc
+			count: 1
+			path: ../src/Library/Signature/Algorithm/None.php
+
+		-
 			rawMessage: 'Method Jose\Component\Signature\Algorithm\RSAPKCS1::sign() should return string but returns mixed.'
 			identifier: return.type
 			count: 1
@@ -6319,6 +6346,15 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: ../src/Library/Signature/Algorithm/Util/RSA.php
+
+		-
+			rawMessage: '''
+				Instantiation of deprecated class Jose\Component\Core\Exception\MissingPayloadRuntimeException:
+				since 4.4.0, merged into MissingPayloadException in 5.0.0. Catch MissingPayloadException instead.
+			'''
+			identifier: new.deprecatedClass
+			count: 1
+			path: ../src/Library/Signature/JWSBuilder.php
 
 		-
 			rawMessage: 'Parameter #1 $algorithm of method Jose\Component\Core\AlgorithmManager::get() expects string, mixed given.'

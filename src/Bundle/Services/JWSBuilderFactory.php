@@ -18,6 +18,9 @@ final readonly class JWSBuilderFactory
     /**
      * This method creates a JWSBuilder using the given algorithm aliases.
      *
+     * From 5.0.0, the method returns a JWSBuilderInterface, implemented by EventDispatchingJWSBuilder, which does not
+     * extend the class returned today: type the result with the interface.
+     *
      * @param string[] $algorithms
      */
     public function create(array $algorithms): JWSBuilder

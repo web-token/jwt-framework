@@ -15,6 +15,10 @@ final readonly class JWEDecrypterFactory
     ) {
     }
 
+    /**
+     * From 5.0.0, the method returns a JWEDecrypterInterface, implemented by EventDispatchingJWEDecrypter, which does
+     * not extend the class returned today: type the result with the interface.
+     */
     public function create(array $encryptionAlgorithms): JWEDecrypter
     {
         $algorithmManager = $this->algorithmManagerFactory->create($encryptionAlgorithms);

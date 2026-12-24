@@ -30,6 +30,10 @@ final class HeaderCheckerManagerFactory
      * This method creates a Header Checker Manager and populate it with the header parameter checkers found based on
      * the alias. If the alias is not supported, an InvalidArgumentException is thrown.
      *
+     * From 5.0.0, the method returns a HeaderCheckerManagerInterface, implemented by
+     * EventDispatchingHeaderCheckerManager, which does not extend the class returned today: type the result with the
+     * interface.
+     *
      * @param string[] $aliases
      */
     public function create(array $aliases): HeaderCheckerManager

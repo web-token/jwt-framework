@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Encryption;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
 use Jose\Bundle\JoseFramework\Services\JWELoaderFactory;
 use Jose\Component\Encryption\JWELoader as JWELoaderService;
@@ -45,8 +46,13 @@ final readonly class JWELoader implements Source
             }
 
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWELoaderService::class, $name . 'JweLoader');
-            $container->registerAliasForArgument($service_id, JWELoaderInterface::class, $name . 'JweLoader');
+            ServiceAutowiringAliases::register(
+                $container,
+                $service_id,
+                JWELoaderService::class,
+                JWELoaderInterface::class,
+                $name . 'JweLoader'
+            );
         }
     }
 

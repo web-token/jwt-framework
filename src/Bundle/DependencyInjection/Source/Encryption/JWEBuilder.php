@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Encryption;
 
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\Services\JWEBuilderFactory;
 use Jose\Component\Encryption\JWEBuilder as JWEBuilderService;
 use Jose\Component\Encryption\JWEBuilderInterface;
@@ -36,8 +37,13 @@ final readonly class JWEBuilder extends AbstractEncryptionSource
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument($service_id, JWEBuilderService::class, $name . 'JweBuilder');
-            $container->registerAliasForArgument($service_id, JWEBuilderInterface::class, $name . 'JweBuilder');
+            ServiceAutowiringAliases::register(
+                $container,
+                $service_id,
+                JWEBuilderService::class,
+                JWEBuilderInterface::class,
+                $name . 'JweBuilder'
+            );
         }
     }
 }

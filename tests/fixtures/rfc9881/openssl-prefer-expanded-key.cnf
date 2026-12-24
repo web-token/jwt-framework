@@ -1,0 +1,13 @@
+# An OpenSSL configuration whose default provider loads the expanded key of an ML-DSA private key that also holds
+# its seed, instead of expanding the seed again and comparing: AKPKeyTest runs a PHP process with it.
+openssl_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+
+[default_sect]
+activate = 1
+ml-dsa.prefer_seed = no

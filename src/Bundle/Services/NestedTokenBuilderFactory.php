@@ -19,6 +19,10 @@ final readonly class NestedTokenBuilderFactory
     ) {
     }
 
+    /**
+     * From 5.0.0, the method returns a NestedTokenBuilderInterface, implemented by EventDispatchingNestedTokenBuilder,
+     * which does not extend the class returned today: type the result with the interface.
+     */
     public function create(
         array $jwe_serializers,
         array $encryptionAlgorithms,

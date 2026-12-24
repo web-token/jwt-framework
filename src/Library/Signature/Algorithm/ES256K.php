@@ -11,6 +11,8 @@ use Override;
  *
  * The algorithm lived in the experimental package until 4.3, although RFC 8812 has registered it since 2020. The
  * class is not final because the deprecated Jose\Experimental\Signature\ES256K extends it until 5.0.0.
+ *
+ * @final The class will be final in 5.0.0: extend ECDSA or implement SignatureAlgorithm instead of extending it.
  */
 readonly class ES256K extends ECDSA
 {

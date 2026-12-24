@@ -15,8 +15,10 @@ use Jose\Component\Core\Util\Base64UrlSafe;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\Util\AESKeyWrap;
 use Override;
 use function in_array;
+use function intdiv;
 use function is_string;
 use function strlen;
+use function substr;
 use function trigger_deprecation;
 
 abstract readonly class AESKW implements KeyWrapping
@@ -45,7 +47,7 @@ abstract readonly class AESKW implements KeyWrapping
         $wrapper = $this->getWrapper();
         $this->deprecateLongerKey(strlen($k) * 8);
 
-        return $wrapper::wrap($k, $cek);
+        return $wrapper::wrap($this->keyForWrapper($k), $cek);
     }
 
     /**
@@ -56,7 +58,7 @@ abstract readonly class AESKW implements KeyWrapping
     {
         $k = $this->getKey($key);
         $wrapper = $this->getWrapper();
-        $cek = AESKeyWrap::unwrap($wrapper, $k, $encrypted_cek);
+        $cek = AESKeyWrap::unwrap($wrapper, $this->keyForWrapper($k), $encrypted_cek);
         $this->deprecateLongerKey(strlen($k) * 8);
 
         return $cek;
@@ -101,6 +103,21 @@ abstract readonly class AESKW implements KeyWrapping
             $wrapper instanceof A256KWWrapper => 256,
             default => null,
         };
+    }
+
+    /**
+     * A longer key is given to the wrapper without its extra bytes, which OpenSSL ignores anyway: the result is the
+     * same, and the key is reported once, by the deprecation of this class. spomky-labs/aes-key-wrap 7.1 deprecates a
+     * key of another length than the one of the algorithm, and 8.0 refuses it.
+     */
+    private function keyForWrapper(string $k): string
+    {
+        $keySize = $this->getKeySize();
+        if ($keySize === null) {
+            return $k;
+        }
+
+        return substr($k, 0, intdiv($keySize, 8));
     }
 
     /**

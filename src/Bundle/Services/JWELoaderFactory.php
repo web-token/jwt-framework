@@ -36,6 +36,9 @@ final readonly class JWELoaderFactory
      * A fourth argument sets the maximum number of recipients of a token, passed to the loader. It is read with
      * func_num_args()/func_get_arg(3) until 5.0.0.
      *
+     * From 5.0.0, the method returns a JWELoaderInterface, implemented by EventDispatchingJWELoader, which does not
+     * extend the class returned today: type the result with the interface.
+     *
      * @param array<string> $serializers
      * @param array<string> $encryptionAlgorithms
      * @param array<string> $headerCheckers

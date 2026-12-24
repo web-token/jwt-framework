@@ -18,6 +18,9 @@ final readonly class JWEBuilderFactory
     /**
      * This method creates a JWEBuilder using the given algorithm aliases.
      *
+     * From 5.0.0, the method returns a JWEBuilderInterface, implemented by EventDispatchingJWEBuilder, which does not
+     * extend the class returned today: type the result with the interface.
+     *
      * @param string[] $encryptionAlgorithms
      */
     public function create(array $encryptionAlgorithms): JWEBuilder

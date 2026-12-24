@@ -24,6 +24,10 @@ final class ClaimCheckerManagerFactory
      * This method creates a Claim Checker Manager and populate it with the claim checkers found based on the alias. If
      * the alias is not supported, an InvalidArgumentException is thrown.
      *
+     * From 5.0.0, the method returns a ClaimCheckerManagerInterface, implemented by
+     * EventDispatchingClaimCheckerManager, which does not extend the class returned today: type the result with the
+     * interface.
+     *
      * @param string[] $aliases
      */
     public function create(array $aliases): ClaimCheckerManager

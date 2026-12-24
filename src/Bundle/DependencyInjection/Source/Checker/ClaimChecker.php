@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\Checker;
 
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\AliasList;
+use Jose\Bundle\JoseFramework\DependencyInjection\Source\ServiceAutowiringAliases;
 use Jose\Bundle\JoseFramework\DependencyInjection\Source\Source;
 use Jose\Bundle\JoseFramework\Services\ClaimCheckerManager;
 use Jose\Bundle\JoseFramework\Services\ClaimCheckerManagerFactory;
@@ -39,13 +40,10 @@ final readonly class ClaimChecker implements Source
                 $definition->addTag($id, $attributes);
             }
             $container->setDefinition($service_id, $definition);
-            $container->registerAliasForArgument(
+            ServiceAutowiringAliases::register(
+                $container,
                 $service_id,
                 ClaimCheckerManager::class,
-                $name . 'ClaimCheckerManager'
-            );
-            $container->registerAliasForArgument(
-                $service_id,
                 ClaimCheckerManagerInterface::class,
                 $name . 'ClaimCheckerManager'
             );

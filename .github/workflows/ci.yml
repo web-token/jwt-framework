@@ -127,7 +127,7 @@ jobs:
       - run: |
           composer dump-autoload --optimize --strict-psr
           composer validate --strict
-          composer normalize --dry-run --diff || true
+          composer normalize --dry-run --diff
 
   lint:
     name: "5️⃣ Syntax Check"
