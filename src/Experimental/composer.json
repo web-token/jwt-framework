@@ -37,6 +37,9 @@
             "Jose\\Experimental\\": ""
         }
     },
+    "suggest": {
+        "paragonie/pqcrypto_compat": "For experimental SLH-DSA signatures (version ^0.4|^1)."
+    },
     "require": {
         "php": ">=8.2",
         "ext-openssl": "*",
