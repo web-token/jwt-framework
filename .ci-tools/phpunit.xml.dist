@@ -6,6 +6,19 @@
     xsi:noNamespaceSchemaLocation="phpunit.xsd"
     cacheDirectory=".phpunit.cache"
     executionOrder="default"
+    beStrictAboutOutputDuringTests="true"
+    failOnDeprecation="true"
+    failOnEmptyTestSuite="true"
+    failOnNotice="true"
+    failOnPhpunitDeprecation="true"
+    failOnPhpunitWarning="true"
+    failOnRisky="true"
+    failOnWarning="true"
+    displayDetailsOnPhpunitDeprecations="true"
+    displayDetailsOnTestsThatTriggerDeprecations="true"
+    displayDetailsOnTestsThatTriggerErrors="true"
+    displayDetailsOnTestsThatTriggerNotices="true"
+    displayDetailsOnTestsThatTriggerWarnings="true"
 >
 <coverage/>
 <testsuites>
