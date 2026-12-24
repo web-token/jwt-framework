@@ -7,6 +7,7 @@ namespace Jose\Tests\Component\Encryption;
 use Jose\Component\Core\Exception\InvalidSerializationException;
 use Jose\Component\Encryption\Serializer\JSONFlattenedSerializer;
 use Jose\Component\Encryption\Serializer\JSONGeneralSerializer;
+use Jose\Component\Encryption\Serializer\JWESerializer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +38,35 @@ final class JSONSerializationTypesTest extends TestCase
         $this->expectException(InvalidSerializationException::class);
 
         (new JSONGeneralSerializer())->unserialize(sprintf('{%s}', $members));
+    }
+
+    /**
+     * RFC 7516, section 7.2.1: the protected member is the base64url encoding of a JSON object. One that decodes to
+     * a JSON scalar is refused like any other bad protected header, by both JSON serializers.
+     */
+    #[Test]
+    #[DataProvider('protectedHeadersThatAreNotObjects')]
+    public function aProtectedHeaderThatDecodesToAJsonScalarIsRejected(JWESerializer $serializer, string $input): void
+    {
+        $this->expectException(InvalidSerializationException::class);
+        $this->expectExceptionMessage('Bad protected header.');
+
+        $serializer->unserialize($input);
+    }
+
+    /**
+     * @return array<string, array{JWESerializer, string}>
+     */
+    public static function protectedHeadersThatAreNotObjects(): array
+    {
+        $inputs = [];
+        foreach (['number' => 'MQ', 'string' => 'InMi', 'null' => 'bnVsbA', 'true' => 'dHJ1ZQ'] as $type => $protected) {
+            $members = '"protected":"' . $protected . '","iv":"AAAA","ciphertext":"AAAA","tag":"AAAA"';
+            $inputs['flattened, ' . $type] = [new JSONFlattenedSerializer(), '{' . $members . '}'];
+            $inputs['general, ' . $type] = [new JSONGeneralSerializer(), '{' . $members . ',"recipients":[{}]}'];
+        }
+
+        return $inputs;
     }
 
     /**
