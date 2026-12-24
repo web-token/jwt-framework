@@ -102,9 +102,9 @@ final readonly class JSONFlattenedSerializer implements JWESerializer
     private function processHeaders(array $data, BoundedJsonDecoder $json): array
     {
         $encodedSharedProtectedHeader = SerializationFields::string($data, 'protected');
-        $sharedProtectedHeader = $encodedSharedProtectedHeader ? $json->decode(
+        $sharedProtectedHeader = $encodedSharedProtectedHeader === null || $encodedSharedProtectedHeader === '' ? [] : $json->decode(
             Base64UrlSafe::decodeNoPadding($encodedSharedProtectedHeader)
-        ) : [];
+        );
         $sharedHeader = SerializationFields::array($data, 'unprotected');
 
         return [$encodedSharedProtectedHeader, $sharedProtectedHeader, $sharedHeader];

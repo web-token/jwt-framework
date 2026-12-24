@@ -6026,24 +6026,6 @@ parameters:
 			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
 
 		-
-			rawMessage: 'Only booleans are allowed in a ternary operator condition, mixed given.'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $encodedString of static method Jose\Component\Core\Util\Base64UrlSafe::decodeNoPadding() expects string, mixed given.'
-			identifier: argument.type
-			count: 6
-			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $header of class Jose\Component\Encryption\Recipient constructor expects array, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
-
-		-
 			rawMessage: 'Parameter #5 $sharedHeader of class Jose\Component\Encryption\JWE constructor expects array, mixed given.'
 			identifier: argument.type
 			count: 1
@@ -6060,12 +6042,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Encryption/Serializer/JSONFlattenedSerializer.php
-
-		-
-			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
-			identifier: foreach.nonIterable
-			count: 1
-			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
 
 		-
 			rawMessage: 'Method Jose\Component\Encryption\Serializer\JSONGeneralSerializer::checkData() has parameter $data with no value type specified in iterable type array.'
@@ -6098,25 +6074,7 @@ parameters:
 			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
 
 		-
-			rawMessage: 'Only booleans are allowed in a ternary operator condition, mixed given.'
-			identifier: ternary.condNotBoolean
-			count: 1
-			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $encodedString of static method Jose\Component\Core\Util\Base64UrlSafe::decodeNoPadding() expects string, mixed given.'
-			identifier: argument.type
-			count: 6
-			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
-
-		-
 			rawMessage: 'Parameter #1 $header of class Jose\Component\Encryption\Recipient constructor expects array, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $recipient of method Jose\Component\Encryption\Serializer\JSONGeneralSerializer::processRecipient() expects array, mixed given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Encryption/Serializer/JSONGeneralSerializer.php
@@ -6381,25 +6339,7 @@ parameters:
 			path: ../src/Library/Signature/Serializer/CompactSerializer.php
 
 		-
-			rawMessage: 'Parameter #1 $encodedString of static method Jose\Component\Core\Util\Base64UrlSafe::decodeNoPadding() expects string, mixed given.'
-			identifier: argument.type
-			count: 3
-			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $payload of class Jose\Component\Signature\JWS constructor expects string|null, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
-
-		-
 			rawMessage: 'Parameter #1 $protectedHeader of method Jose\Component\Signature\Serializer\Serializer::isPayloadEncoded() expects array<string, mixed>, array<mixed> given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
-
-		-
-			rawMessage: 'Parameter #2 $encodedPayload of class Jose\Component\Signature\JWS constructor expects string|null, mixed given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
@@ -6411,52 +6351,10 @@ parameters:
 			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
 
 		-
-			rawMessage: 'Parameter #3 $encodedProtectedHeader of method Jose\Component\Signature\JWS::addSignature() expects string|null, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
-
-		-
 			rawMessage: 'Parameter #4 $header of method Jose\Component\Signature\JWS::addSignature() expects array<string, mixed>, array<mixed> given.'
 			identifier: argument.type
 			count: 1
 			path: ../src/Library/Signature/Serializer/JSONFlattenedSerializer.php
-
-		-
-			rawMessage: 'Argument of an invalid type mixed supplied for foreach, only iterables are supported.'
-			identifier: foreach.nonIterable
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: Cannot access offset 'signature' on mixed.
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $encodedString of static method Jose\Component\Core\Util\Base64UrlSafe::decodeNoPadding() expects string, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $rawPayload of method Jose\Component\Signature\Serializer\JSONGeneralSerializer::processPayload() expects string|null, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: 'Parameter #1 $signature of method Jose\Component\Signature\Serializer\JSONGeneralSerializer::processHeaders() expects array{protected?: string, header?: array<string, mixed>}, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
-
-		-
-			rawMessage: 'Parameter #2 $encodedPayload of class Jose\Component\Signature\JWS constructor expects string|null, mixed given.'
-			identifier: argument.type
-			count: 1
-			path: ../src/Library/Signature/Serializer/JSONGeneralSerializer.php
 
 		-
 			rawMessage: 'Parameter #2 $protectedHeader of class Jose\Component\Signature\Signature constructor expects array<string, mixed>, mixed given.'

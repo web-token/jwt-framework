@@ -131,7 +131,7 @@ final readonly class JSONGeneralSerializer extends Serializer
     }
 
     /**
-     * @param array{protected?: string, header?: array<string, mixed>} $signature
+     * @param array<mixed> $signature
      * @return array<mixed>
      */
     private function processHeaders(array $signature, BoundedJsonDecoder $json): array
