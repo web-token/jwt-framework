@@ -25,6 +25,7 @@ use function array_key_exists;
 use function extension_loaded;
 use function is_array;
 use function is_string;
+use function trigger_deprecation;
 use const JSON_THROW_ON_ERROR;
 use const OPENSSL_KEYTYPE_RSA;
 
@@ -207,9 +208,14 @@ final readonly class JWKFactory implements JWKFactoryInterface
         }
     }
 
+    /**
+     * A string that starts with "file://" is read by OpenSSL as the path of a local file: it is deprecated since
+     * 4.4.0 and refused in 5.0.0. Call fromCertificateFile() to load a file.
+     */
     #[Override]
     public function fromCertificate(string $certificate, array $additionalValues = []): JWK
     {
+        self::deprecateFileUrl($certificate, __FUNCTION__, 'fromCertificateFile');
         $values = KeyConverter::loadKeyFromCertificate($certificate);
         $values = array_merge($values, $additionalValues);
 
@@ -234,9 +240,14 @@ final readonly class JWKFactory implements JWKFactoryInterface
         return new JWK($values);
     }
 
+    /**
+     * A string that starts with "file://" is read by OpenSSL as the path of a local file: it is deprecated since
+     * 4.4.0 and refused in 5.0.0. Call fromKeyFile() to load a file.
+     */
     #[Override]
     public function fromKey(string $key, ?string $password = null, array $additionalValues = []): JWK
     {
+        self::deprecateFileUrl($key, __FUNCTION__, 'fromKeyFile');
         $values = KeyConverter::loadFromKey($key, $password);
         $values = array_merge($values, $additionalValues);
 
@@ -250,5 +261,24 @@ final readonly class JWKFactory implements JWKFactoryInterface
         $values = array_merge($values, $additionalValues);
 
         return new JWK($values);
+    }
+
+    /**
+     * Raises the notice emitted when the content of a certificate or of a key starts with "file://", which OpenSSL
+     * would open as a local file.
+     */
+    private static function deprecateFileUrl(#[SensitiveParameter] string $value, string $method, string $replacement): void
+    {
+        if (! str_starts_with($value, 'file://')) {
+            return;
+        }
+        trigger_deprecation(
+            'web-token/jwt-framework',
+            '4.4.0',
+            'Passing a string that starts with "file://" to "%s::%s()" is deprecated and will be refused in 5.0.0: OpenSSL reads it as the path of a local file. Call "%s()" to load a file.',
+            self::class,
+            $method,
+            $replacement
+        );
     }
 }
