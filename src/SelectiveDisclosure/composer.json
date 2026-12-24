@@ -1,8 +1,8 @@
 {
     "name": "web-token/jwt-selective-disclosure",
     "description": "Selective Disclosure for JWTs (SD-JWT, RFC 9901) for the JWT Framework: Issuer, Holder and Verifier.",
-    "type": "library",
     "license": "MIT",
+    "type": "library",
     "keywords": [
         "JWT",
         "JWS",
@@ -17,7 +17,6 @@
         "RFC7519",
         "RFC9901"
     ],
-    "homepage": "https://github.com/web-token",
     "authors": [
         {
             "name": "Florent Morselli",
@@ -28,14 +27,15 @@
             "homepage": "https://github.com/web-token/jwt-framework/contributors"
         }
     ],
-    "autoload": {
-        "psr-4": {
-            "Jose\\SelectiveDisclosure\\": ""
-        }
-    },
+    "homepage": "https://github.com/web-token",
     "require": {
         "php": ">=8.2",
         "psr/clock": "^1.0",
         "web-token/jwt-library": "^4.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Jose\\SelectiveDisclosure\\": ""
+        }
     }
 }
