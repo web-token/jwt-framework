@@ -73,7 +73,7 @@ final readonly class JWSLoader implements JWSLoaderInterface
      *
      * @param string $token A string that represents a JWS
      * @param JWK|JWKSet $keys The signature will be verified using that key or the keys in that key set
-     * @param string|null $payload If not null, the value must be the detached payload encoded in Base64 URL safe
+     * @param string|null $payload If not null, the detached payload as is, never Base64 URL encoded by the caller: the verifier encodes it when the signature covers its encoded form (RFC 7515 appendix F), and uses it unchanged when the "b64" header parameter is false (RFC 7797)
      */
     public function loadAndVerify(
         #[SensitiveParameter]
