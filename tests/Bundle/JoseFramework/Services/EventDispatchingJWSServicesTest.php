@@ -13,18 +13,24 @@ use Jose\Bundle\JoseFramework\Event\JWSVerificationSuccessEvent;
 use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSBuilder;
 use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSLoader;
 use Jose\Bundle\JoseFramework\Services\EventDispatchingJWSVerifier;
+use Jose\Component\Core\Algorithm;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
+use Jose\Component\Encryption\Algorithm\KeyEncryption\A256KW;
+use Jose\Component\Signature\Algorithm\ES256;
 use Jose\Component\Signature\Algorithm\HS256;
 use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\JWSBuilder;
+use Jose\Component\Signature\JWSBuilderInterface;
 use Jose\Component\Signature\JWSLoader;
 use Jose\Component\Signature\JWSVerifier;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Component\Signature\Serializer\JWSSerializerManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -59,12 +65,13 @@ final class EventDispatchingJWSServicesTest extends TestCase
     {
         $dispatcher = new CollectingEventDispatcher();
         $key = $this->key();
+        $algorithms = $this->algorithms();
         $protectedHeader = [
             'alg' => 'HS256',
             'b64' => false,
             'crit' => ['b64'],
         ];
-        $builder = (new EventDispatchingJWSBuilder($this->builder(), $dispatcher))
+        $builder = (new EventDispatchingJWSBuilder(new JWSBuilder($algorithms), $dispatcher))
             ->withPayload("\xB1\x31")
             ->addSignature($key, $protectedHeader);
 
@@ -80,10 +87,119 @@ final class EventDispatchingJWSServicesTest extends TestCase
         static::assertFalse($event->isPayloadDetached());
         static::assertFalse($event->getisPayloadEncoded());
         static::assertSame([[
+            'signature_algorithm' => $algorithms->get('HS256'),
             'signature_key' => $key,
             'protected_header' => $protectedHeader,
             'header' => [],
         ]], $event->getSignatures());
+    }
+
+    #[Test]
+    public function theFailureEventReportsTheSignatureAlgorithmSetInTheUnprotectedHeader(): void
+    {
+        $dispatcher = new CollectingEventDispatcher();
+        $key = $this->key();
+        $algorithms = $this->algorithms();
+        $builder = (new EventDispatchingJWSBuilder(new JWSBuilder($algorithms), $dispatcher))
+            ->addSignature($key, [], [
+                'alg' => 'HS256',
+            ]);
+
+        try {
+            $builder->build();
+            static::fail('The payload is not set: the build was expected to fail.');
+        } catch (Throwable) {
+        }
+
+        $event = $dispatcher->lastEvent();
+        static::assertInstanceOf(JWSBuiltFailureEvent::class, $event);
+        static::assertSame([[
+            'signature_algorithm' => $algorithms->get('HS256'),
+            'signature_key' => $key,
+            'protected_header' => [],
+            'header' => [
+                'alg' => 'HS256',
+            ],
+        ]], $event->getSignatures());
+    }
+
+    /**
+     * A builder of another implementation may accept a signature whose algorithm its manager cannot give: the failure
+     * event then reports the signature without its algorithm, as the recipients of a JWE do. The "alg" parameter of
+     * the protected header takes precedence over the one of the unprotected header, as in the builder.
+     *
+     * @return iterable<string, array{list<Algorithm>, array<string, mixed>, array<string, mixed>, string|null}>
+     */
+    public static function signaturesAcceptedByAnotherBuilder(): iterable
+    {
+        yield 'a signature algorithm' => [[new ES256()], [
+            'alg' => 'ES256',
+        ], [], 'ES256'];
+        yield 'a MAC algorithm' => [[new HS256()], [
+            'alg' => 'HS256',
+        ], [], 'HS256'];
+        yield 'the protected header over the unprotected one' => [[new HS256()], [
+            'alg' => 'HS256',
+        ], [
+            'alg' => 'HS512',
+        ], 'HS256'];
+        yield 'unknown to the manager' => [[new HS256()], [
+            'alg' => 'HS512',
+        ], [], null];
+        yield 'not a signature algorithm' => [[new A256KW()], [
+            'alg' => 'A256KW',
+        ], [], null];
+        yield 'not a string' => [[new HS256()], [
+            'alg' => 256,
+        ], [], null];
+        yield 'absent' => [[new HS256()], [], [], null];
+    }
+
+    /**
+     * @param list<Algorithm> $algorithms
+     * @param array<string, mixed> $protectedHeader
+     * @param array<string, mixed> $header
+     */
+    #[Test]
+    #[DataProvider('signaturesAcceptedByAnotherBuilder')]
+    public function theFailureEventReportsTheAlgorithmTheManagerOfTheDecoratedBuilderGives(
+        array $algorithms,
+        array $protectedHeader,
+        array $header,
+        ?string $reported
+    ): void {
+        $dispatcher = new CollectingEventDispatcher();
+        $key = $this->key();
+        $algorithmManager = new AlgorithmManager($algorithms);
+        $decorated = static::createStub(JWSBuilderInterface::class);
+        $decorated->method('getSignatureAlgorithmManager')
+            ->willReturn($algorithmManager);
+        $decorated->method('addSignature')
+            ->willReturnSelf();
+        $decorated->method('build')
+            ->willThrowException(new RuntimeException('The build failed.'));
+        $builder = (new EventDispatchingJWSBuilder($decorated, $dispatcher))
+            ->addSignature($key, $protectedHeader, $header);
+
+        try {
+            $builder->build();
+            static::fail('The decorated builder fails: the build was expected to fail.');
+        } catch (RuntimeException) {
+        }
+
+        $event = $dispatcher->lastEvent();
+        static::assertInstanceOf(JWSBuiltFailureEvent::class, $event);
+        $signature = [
+            'signature_key' => $key,
+            'protected_header' => $protectedHeader,
+            'header' => $header,
+        ];
+        if ($reported !== null) {
+            $signature = [
+                'signature_algorithm' => $algorithmManager->get($reported),
+            ] + $signature;
+        }
+        static::assertSame([$signature], $event->getSignatures());
     }
 
     #[Test]
