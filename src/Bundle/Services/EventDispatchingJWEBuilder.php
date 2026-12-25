@@ -8,18 +8,22 @@ use Jose\Bundle\JoseFramework\Event\JWEBuiltFailureEvent;
 use Jose\Bundle\JoseFramework\Event\JWEBuiltSuccessEvent;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;
+use Jose\Component\Encryption\Algorithm\KeyEncryptionAlgorithm;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEBuilderInterface;
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
+use function array_merge;
+use function is_string;
 
 /**
  * Dispatches an event whenever a JWE is built, without extending the builder it decorates.
  *
  * The decorator keeps the arguments it is given so that the failure event can be populated: the state of the decorated
- * builder is private and a decorator cannot read it. The recipients it reports therefore describe the key and the
- * header that were passed, and not the key encryption algorithm the builder resolved from them.
+ * builder is private and a decorator cannot read it. Each recipient it reports carries, as in 4.4, the key encryption
+ * algorithm that the "alg" parameter of its complete header names in the key encryption algorithm manager of the
+ * decorated builder, and goes without it when that manager cannot give one.
  */
 final readonly class EventDispatchingJWEBuilder implements JWEBuilderInterface
 {
@@ -149,7 +153,7 @@ final readonly class EventDispatchingJWEBuilder implements JWEBuilderInterface
         } catch (Throwable $throwable) {
             $this->eventDispatcher->dispatch(new JWEBuiltFailureEvent(
                 $this->payload,
-                $this->recipients,
+                $this->getRecipientsForTheFailureEvent(),
                 $this->sharedProtectedHeader,
                 $this->sharedHeader,
                 $this->aad,
@@ -158,5 +162,28 @@ final readonly class EventDispatchingJWEBuilder implements JWEBuilderInterface
 
             throw $throwable;
         }
+    }
+
+    /**
+     * Returns the recipients in the shape of 4.4: the key encryption algorithm is read when the build fails, from the
+     * header of the recipient merged with the shared headers known at that time, the shared protected header first,
+     * then the header of the recipient, then the shared unprotected header.
+     *
+     * @return array<array{key: JWK, header: array<string, mixed>, key_encryption_algorithm?: KeyEncryptionAlgorithm}>
+     */
+    private function getRecipientsForTheFailureEvent(): array
+    {
+        $algorithmManager = $this->builder->getKeyEncryptionAlgorithmManager();
+        $recipients = [];
+        foreach ($this->recipients as $recipient) {
+            $alg = array_merge($this->sharedHeader, $recipient['header'], $this->sharedProtectedHeader)['alg'] ?? null;
+            $algorithm = is_string($alg) && $algorithmManager->has($alg) ? $algorithmManager->get($alg) : null;
+            if ($algorithm instanceof KeyEncryptionAlgorithm) {
+                $recipient['key_encryption_algorithm'] = $algorithm;
+            }
+            $recipients[] = $recipient;
+        }
+
+        return $recipients;
     }
 }
