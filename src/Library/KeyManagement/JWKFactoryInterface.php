@@ -75,10 +75,13 @@ interface JWKFactoryInterface
     public function none(array $values = []): JWK;
 
     /**
-     * Creates a key or a key set from a JSON string. A document of more than 4096 JSON values is refused, unless
-     * $unbounded is true.
+     * Creates a key or a key set from a JSON string.
+     *
+     * The method keeps the signature it had in 4.4, so that an implementation written against 4.4 still implements
+     * the interface. JWKFactory refuses a document of more than 4096 JSON values, and takes a second parameter,
+     * $unbounded, to decode a larger one.
      */
-    public function fromJsonObject(string $value, bool $unbounded = false): JWK|JWKSet;
+    public function fromJsonObject(string $value): JWK|JWKSet;
 
     /**
      * Creates a key or a key set from the given input.
