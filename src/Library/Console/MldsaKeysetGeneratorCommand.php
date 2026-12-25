@@ -25,7 +25,7 @@ final class MldsaKeysetGeneratorCommand extends GeneratorCommand
     {
         parent::configure();
         $this->addArgument('quantity', InputArgument::REQUIRED, 'Quantity of keys in the key set.')
-            ->addArgument('algorithm', InputArgument::REQUIRED, 'Parameter set of the keys: ML-DSA-44, ML-DSA-65 or ML-DSA-87. Needs PHP 8.4 and OpenSSL 3.5.');
+            ->addArgument('algorithm', InputArgument::REQUIRED, 'Parameter set of the keys: ML-DSA-44, ML-DSA-65 or ML-DSA-87. Needs OpenSSL 3.5.');
     }
 
     #[Override]

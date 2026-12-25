@@ -193,7 +193,7 @@ final class KeyCreationCommandTest extends TestCase
     public function iCanCreateAnMLDSAKey(string $algorithm, int $publicKeySize): void
     {
         if (! AKPKey::supportsOpenSSL()) {
-            static::markTestSkipped('This platform has no ML-DSA: PHP 8.4 and an OpenSSL 3.5 runtime are required.');
+            static::markTestSkipped('This platform has no ML-DSA: an OpenSSL 3.5 runtime is required.');
         }
         $input = new ArrayInput([
             'algorithm' => $algorithm,
@@ -216,7 +216,7 @@ final class KeyCreationCommandTest extends TestCase
     public function iCanCreateAnMLDSAKeySet(): void
     {
         if (! AKPKey::supportsOpenSSL()) {
-            static::markTestSkipped('This platform has no ML-DSA: PHP 8.4 and an OpenSSL 3.5 runtime are required.');
+            static::markTestSkipped('This platform has no ML-DSA: an OpenSSL 3.5 runtime is required.');
         }
         $input = new ArrayInput([
             'quantity' => 2,

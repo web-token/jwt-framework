@@ -8,7 +8,7 @@ use Jose\Component\Signature\Algorithm\MLDSA87;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 /*
- * Loaded only when the platform can run ML-DSA (PHP 8.4 and an OpenSSL runtime providing it): the algorithm manager
+ * Loaded only when the platform can run ML-DSA (an OpenSSL runtime providing it): the algorithm manager
  * factory instantiates every tagged algorithm when the container is built, and an unsupported one would throw there.
  */
 return function (ContainerConfigurator $container): void {

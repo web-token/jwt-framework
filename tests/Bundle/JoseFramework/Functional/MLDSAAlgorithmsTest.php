@@ -15,8 +15,8 @@ use PHPUnit\Framework\Attributes\Test;
 use function in_array;
 
 /**
- * The ML-DSA algorithms are registered when the platform can run them (PHP 8.4 and an OpenSSL runtime providing
- * ML-DSA); the container compiles either way.
+ * The ML-DSA algorithms are registered when the platform can run them (an OpenSSL runtime providing ML-DSA); the
+ * container compiles either way.
  *
  * @internal
  */

@@ -39,10 +39,9 @@ use function strlen;
  * (section 7.3), and that "pub" is what the seed expands to when the key carries both (section 7.4).
  *
  * The computation is OpenSSL's: OpenSSL 3.5 ships ML-DSA in its default provider, loads the seed-only
- * PrivateKeyInfo of RFC 9881 and derives the public key from it, and signs and verifies with no digest. Two platform
- * gates follow: PHP 8.4, the first version whose openssl_sign() accepts a null digest, and the OpenSSL library
- * loaded at runtime - which is not always the one PHP was compiled against, so the gate loads an ML-DSA key once per
- * process instead of reading OPENSSL_VERSION_TEXT.
+ * PrivateKeyInfo of RFC 9881 and derives the public key from it, and signs and verifies with no digest. The platform
+ * gate is the OpenSSL library loaded at runtime, which is not always the one PHP was compiled against, so the gate
+ * loads an ML-DSA key once per process instead of reading OPENSSL_VERSION_TEXT.
  *
  * @internal
  */

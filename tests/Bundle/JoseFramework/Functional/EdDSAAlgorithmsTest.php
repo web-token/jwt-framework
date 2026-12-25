@@ -16,7 +16,7 @@ use function in_array;
 
 /**
  * The Edwards-curve signature algorithms are registered when the platform can run them: "Ed25519" and the deprecated
- * "EdDSA" with sodium or OpenSSL on PHP 8.4, "Ed448" with OpenSSL on PHP 8.4 only.
+ * "EdDSA" with sodium or OpenSSL, "Ed448" with OpenSSL only.
  *
  * @internal
  */

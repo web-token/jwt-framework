@@ -167,7 +167,7 @@ final class ECDHESWithX448EncryptionTest extends EncryptionTestCase
     private function requireX448(): void
     {
         if (! OKPKey::isCurveSupported('X448')) {
-            static::markTestSkipped('X448 needs ext-openssl on PHP 8.4 or later.');
+            static::markTestSkipped('X448 needs ext-openssl.');
         }
     }
 

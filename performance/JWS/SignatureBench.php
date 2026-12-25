@@ -6,7 +6,7 @@ namespace Jose\Performance\JWS;
 
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;
-use Jose\Component\Signature\Algorithm\EdDSA;
+use Jose\Component\Signature\Algorithm\Ed25519;
 use Jose\Component\Signature\Algorithm\ES256;
 use Jose\Component\Signature\Algorithm\ES384;
 use Jose\Component\Signature\Algorithm\ES512;
@@ -57,7 +57,7 @@ abstract class SignatureBench
             new ES384(),
             new ES512(),
             new None(),
-            new EdDSA(),
+            new Ed25519(),
         ]);
         $this->serializerManager = new JWSSerializerManager([
             new CompactSerializer(),

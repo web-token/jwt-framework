@@ -18,7 +18,7 @@ use function strlen;
  * context string, over a key of the AKP type. No HashML-DSA (section 7.2 of the RFC explains why it is excluded), no
  * non-empty "ctx" (section 5: "The ctx parameter MUST be the empty string").
  *
- * The computation is OpenSSL's and needs PHP 8.4 and an OpenSSL runtime that provides ML-DSA (3.5 or later), see
+ * The computation is OpenSSL's and needs an OpenSSL runtime that provides ML-DSA (3.5 or later), see
  * AKPKey: isSupported() tells whether the platform can run the algorithm, the constructor throws a
  * MissingDependencyException naming the missing piece when it cannot, and the Symfony Bundle registers the algorithm
  * only when it can run.
@@ -42,9 +42,9 @@ abstract readonly class MLDSA implements SignatureAlgorithm
     }
 
     /**
-     * Tells whether the platform can run ML-DSA: PHP 8.4 or later, and an OpenSSL runtime that provides it. The
-     * OpenSSL check is a runtime probe kept for the process, because OPENSSL_VERSION_TEXT reports the headers PHP was
-     * built against, not the library it loaded.
+     * Tells whether the platform can run ML-DSA, that is whether the OpenSSL runtime provides it. The check is a
+     * runtime probe kept for the process, because OPENSSL_VERSION_TEXT reports the headers PHP was built against, not
+     * the library it loaded.
      */
     public static function isSupported(): bool
     {

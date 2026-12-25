@@ -369,7 +369,7 @@ final class OKPKeyTest extends TestCase
     private function requireOpenSSL(): void
     {
         if (! OKPKey::supportsOpenSSL()) {
-            static::markTestSkipped('OKP keys through OpenSSL need PHP 8.4 or later.');
+            static::markTestSkipped('OKP keys through OpenSSL need ext-openssl.');
         }
     }
 

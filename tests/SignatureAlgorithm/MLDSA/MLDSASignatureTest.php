@@ -32,15 +32,14 @@ use function strlen;
 use const JSON_THROW_ON_ERROR;
 use const OPENSSL_VERSION_TEXT;
 use const PHP_VERSION;
-use const PHP_VERSION_ID;
 
 /**
  * The ML-DSA algorithms of RFC 9964 over AKP keys.
  *
- * The platform gate is asserted first: on a platform without ML-DSA (PHP 8.2 or 8.3, or an OpenSSL runtime older
- * than 3.5) the algorithms report it through isSupported() and their constructor, and every other test of this
- * class is skipped. JOSE_ML_DSA_EXPECTED, set by the CI jobs, says which side of the gate a platform is expected to
- * be on, so that a runner drifting to another OpenSSL fails instead of silently losing the coverage.
+ * The platform gate is asserted first: on a platform without ML-DSA (an OpenSSL runtime older than 3.5) the
+ * algorithms report it through isSupported() and their constructor, and every other test of this class is skipped.
+ * JOSE_ML_DSA_EXPECTED, set by the CI jobs, says which side of the gate a platform is expected to be on, so that a
+ * runner drifting to another OpenSSL fails instead of silently losing the coverage.
  *
  * @internal
  */
@@ -62,9 +61,6 @@ final class MLDSASignatureTest extends TestCase
         static::assertSame(MLDSA44::isSupported(), MLDSA65::isSupported());
         static::assertSame(MLDSA44::isSupported(), MLDSA87::isSupported());
         static::assertSame(AKPKey::supportsOpenSSL(), MLDSA44::isSupported());
-        if (PHP_VERSION_ID < 80400) {
-            static::assertFalse(MLDSA44::isSupported(), 'PHP 8.3 and earlier cannot sign without a digest.');
-        }
     }
 
     #[Test]
@@ -469,7 +465,7 @@ final class MLDSASignatureTest extends TestCase
     private function requireMLDSA(): void
     {
         if (! MLDSA44::isSupported()) {
-            static::markTestSkipped('This platform has no ML-DSA: PHP 8.4 and an OpenSSL 3.5 runtime are required.');
+            static::markTestSkipped('This platform has no ML-DSA: an OpenSSL 3.5 runtime is required.');
         }
     }
 
