@@ -67,7 +67,7 @@ class JWSVerifier implements JWSVerifierInterface
      * @param JWS $jws A JWS object
      * @param JWK|JWKSet $keys The signature will be verified using that key or the keys in that key set
      * @param int $signatureIndex The index of the signature to verify
-     * @param string|null $detachedPayload If not null, the value must be the detached payload encoded in Base64 URL safe. If the input contains a payload, throws an exception.
+     * @param string|null $detachedPayload If not null, the detached payload as is, never Base64 URL encoded by the caller: the verifier encodes it when the signature covers its encoded form (RFC 7515 appendix F), and uses it unchanged when the "b64" header parameter is false (RFC 7797). If the input contains a payload, throws an exception.
      * @param (callable(Throwable): void)|null $onError Called with every failure met while trying the keys
      */
     public function verify(
@@ -100,7 +100,7 @@ class JWSVerifier implements JWSVerifierInterface
      * @param JWS $jws A JWS object
      * @param JWKSet $jwkset The signature will be verified using keys in the key set
      * @param int $signatureIndex The index of the signature to verify
-     * @param string|null $detachedPayload If not null, the value must be the detached payload encoded in Base64 URL safe. If the input contains a payload, throws an exception.
+     * @param string|null $detachedPayload If not null, the detached payload as is, never Base64 URL encoded by the caller: the verifier encodes it when the signature covers its encoded form (RFC 7515 appendix F), and uses it unchanged when the "b64" header parameter is false (RFC 7797). If the input contains a payload, throws an exception.
      * @param JWK|null $jwk The key used to verify the signature in case of success
      *
      * @return bool true if the verification of the signature succeeded, else false
