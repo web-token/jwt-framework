@@ -9,7 +9,11 @@ use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use function count;
+use function hrtime;
+use function min;
 use const JSON_THROW_ON_ERROR;
+use const PHP_INT_MAX;
 
 /**
  * @internal
@@ -423,5 +427,108 @@ final class JWKSetTest extends TestCase
         ];
 
         return JWKSet::createFromKeyData($keys);
+    }
+
+    /**
+     * Whoever serves a key set chooses the number of keys. Eight times as many keys must take about eight times as long
+     * to store, not about sixty-four times as long as when every key was stored in a copy of the keys stored before.
+     */
+    #[Test]
+    public function theConstructionTimeGrowsLinearlyWithTheNumberOfKeys(): void
+    {
+        $fewKeys = self::keys(500);
+        $manyKeys = self::keys(4_000);
+
+        $fewKeysTime = PHP_INT_MAX;
+        $manyKeysTime = PHP_INT_MAX;
+        for ($i = 0; $i < 5; ++$i) {
+            $fewKeysTime = min($fewKeysTime, self::timeToBuild($fewKeys));
+            $manyKeysTime = min($manyKeysTime, self::timeToBuild($manyKeys));
+        }
+
+        static::assertLessThan(16 * $fewKeysTime, $manyKeysTime);
+    }
+
+    /**
+     * The same bound when the key set is created from the decoded document, as JKUFactory and the key set sources do.
+     */
+    #[Test]
+    public function theCreationTimeFromKeyDataGrowsLinearlyWithTheNumberOfKeys(): void
+    {
+        $fewKeys = self::keyData(500);
+        $manyKeys = self::keyData(4_000);
+
+        $fewKeysTime = PHP_INT_MAX;
+        $manyKeysTime = PHP_INT_MAX;
+        for ($i = 0; $i < 5; ++$i) {
+            $fewKeysTime = min($fewKeysTime, self::timeToCreateFromKeyData($fewKeys, 500));
+            $manyKeysTime = min($manyKeysTime, self::timeToCreateFromKeyData($manyKeys, 4_000));
+        }
+
+        static::assertLessThan(16 * $fewKeysTime, $manyKeysTime);
+    }
+
+    /**
+     * @return list<JWK>
+     */
+    private static function keys(int $count): array
+    {
+        $keys = [];
+        for ($i = 0; $i < $count; ++$i) {
+            $keys[] = new JWK([
+                'kty' => 'oct',
+                'k' => 'AAAA',
+                'kid' => 'key-' . $i,
+            ]);
+        }
+
+        return $keys;
+    }
+
+    /**
+     * @return array{keys: list<array<string, string>>}
+     */
+    private static function keyData(int $count): array
+    {
+        $keys = [];
+        for ($i = 0; $i < $count; ++$i) {
+            $keys[] = [
+                'kty' => 'oct',
+                'k' => 'AAAA',
+                'kid' => 'key-' . $i,
+            ];
+        }
+
+        return [
+            'keys' => $keys,
+        ];
+    }
+
+    /**
+     * @param list<JWK> $keys
+     */
+    private static function timeToBuild(array $keys): int
+    {
+        $start = hrtime(true);
+        $jwkset = new JWKSet($keys);
+        $time = hrtime(true) - $start;
+
+        static::assertCount(count($keys), $jwkset);
+
+        return $time;
+    }
+
+    /**
+     * @param array{keys: list<array<string, string>>} $data
+     */
+    private static function timeToCreateFromKeyData(array $data, int $count): int
+    {
+        $start = hrtime(true);
+        $jwkset = JWKSet::createFromKeyData($data);
+        $time = hrtime(true) - $start;
+
+        static::assertCount($count, $jwkset);
+
+        return $time;
     }
 }
