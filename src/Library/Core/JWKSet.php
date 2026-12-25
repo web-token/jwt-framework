@@ -49,7 +49,7 @@ final readonly class JWKSet implements Countable, IteratorAggregate, JsonSeriali
                 throw new InvalidKeySetException('Invalid list. Should only contains JWK objects');
             }
 
-            $indexed = self::add($indexed, $key);
+            self::add($indexed, $key);
         }
         $this->keys = $indexed;
     }
@@ -114,7 +114,10 @@ final readonly class JWKSet implements Countable, IteratorAggregate, JsonSeriali
      */
     public function with(JWK $jwk): self
     {
-        return self::fromIndexedKeys(self::add($this->keys, $jwk));
+        $keys = $this->keys;
+        self::add($keys, $jwk);
+
+        return self::fromIndexedKeys($keys);
     }
 
     /**
@@ -267,26 +270,25 @@ final readonly class JWKSet implements Countable, IteratorAggregate, JsonSeriali
     }
 
     /**
-     * Returns the given keys with the given key stored. Keys carrying a "kid" are indexed by that "kid", unless that
-     * index is already in use. As stated by the RFC7517 section 4.5, several keys of a key set may share the same
-     * "kid": such keys are appended to the key set instead of replacing the ones already stored.
+     * Stores the given key in the given keys. Keys carrying a "kid" are indexed by that "kid", unless that index is
+     * already in use. As stated by the RFC7517 section 4.5, several keys of a key set may share the same "kid": such
+     * keys are appended to the key set instead of replacing the ones already stored.
+     *
+     * The keys are taken by reference and changed in place. Taken by value and returned, they were copied whole for
+     * every key while the caller still held them, which made building a key set of n keys cost n squared.
      *
      * @param array<int|string, JWK> $keys
-     *
-     * @return array<int|string, JWK>
      */
-    private static function add(array $keys, JWK $jwk): array
+    private static function add(array &$keys, JWK $jwk): void
     {
         $kid = $jwk->find('kid');
         if ((is_string($kid) || is_int($kid)) && ! array_key_exists($kid, $keys)) {
             $keys[$kid] = $jwk;
 
-            return $keys;
+            return;
         }
 
         $keys[] = $jwk;
-
-        return $keys;
     }
 
     /**
