@@ -20,12 +20,15 @@ use Jose\Component\Encryption\Algorithm\ContentEncryption\A256CBCHS512;
 use Jose\Component\Encryption\Algorithm\KeyEncryption\A256KW;
 use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEBuilder;
+use Jose\Component\Encryption\JWEBuilderInterface;
 use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\JWELoader;
 use Jose\Component\Encryption\Serializer\CompactSerializer;
 use Jose\Component\Encryption\Serializer\JWESerializerManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -63,7 +66,11 @@ final class EventDispatchingJWEServicesTest extends TestCase
     {
         $dispatcher = new CollectingEventDispatcher();
         $key = $this->key();
-        $builder = (new EventDispatchingJWEBuilder($this->builder(), $dispatcher))
+        $keyEncryptionAlgorithms = $this->keyEncryptionAlgorithms();
+        $builder = (new EventDispatchingJWEBuilder(new JWEBuilder(
+            $keyEncryptionAlgorithms,
+            $this->contentEncryptionAlgorithms()
+        ), $dispatcher))
             ->withAAD('additional data')
             ->withSharedProtectedHeader(self::SHARED_PROTECTED_HEADER)
             ->withSharedHeader([
@@ -88,6 +95,158 @@ final class EventDispatchingJWEServicesTest extends TestCase
         static::assertSame([[
             'key' => $key,
             'header' => [],
+            'key_encryption_algorithm' => $keyEncryptionAlgorithms->get('A256KW'),
+        ]], $event->getRecipients());
+    }
+
+    /**
+     * The "alg" parameter is read from the header of the recipient merged with the shared headers, the shared
+     * protected header first, then the header of the recipient, then the shared unprotected header.
+     *
+     * @return iterable<string, array{array<string, mixed>, array<string, mixed>, array<string, mixed>, bool}>
+     */
+    public static function headersOfARecipient(): iterable
+    {
+        yield 'in the shared protected header' => [[
+            'alg' => 'A256KW',
+            'enc' => 'A256CBC-HS512',
+        ], [], [], true];
+        yield 'in the shared unprotected header' => [[
+            'enc' => 'A256CBC-HS512',
+        ], [
+            'alg' => 'A256KW',
+        ], [], true];
+        yield 'in the header of the recipient' => [[
+            'enc' => 'A256CBC-HS512',
+        ], [], [
+            'alg' => 'A256KW',
+        ], true];
+        yield 'in the header of the recipient, over the shared unprotected header' => [[
+            'enc' => 'A256CBC-HS512',
+        ], [
+            'alg' => 'RSA-OAEP',
+        ], [
+            'alg' => 'A256KW',
+        ], true];
+        yield 'in the shared protected header, over the header of the recipient' => [[
+            'alg' => 'A256KW',
+            'enc' => 'A256CBC-HS512',
+        ], [], [
+            'alg' => 'RSA-OAEP',
+        ], true];
+        yield 'nowhere' => [[
+            'enc' => 'A256CBC-HS512',
+        ], [], [], false];
+        yield 'unknown to the manager' => [[
+            'alg' => 'RSA-OAEP',
+            'enc' => 'A256CBC-HS512',
+        ], [], [], false];
+        yield 'not a string' => [[
+            'alg' => 256,
+            'enc' => 'A256CBC-HS512',
+        ], [], [], false];
+    }
+
+    /**
+     * @param array<string, mixed> $sharedProtectedHeader
+     * @param array<string, mixed> $sharedHeader
+     * @param array<string, mixed> $recipientHeader
+     */
+    #[Test]
+    #[DataProvider('headersOfARecipient')]
+    public function theFailureEventReportsTheKeyEncryptionAlgorithmOfARecipientWhenItIsSupported(
+        array $sharedProtectedHeader,
+        array $sharedHeader,
+        array $recipientHeader,
+        bool $reported
+    ): void {
+        $dispatcher = new CollectingEventDispatcher();
+        $key = $this->key();
+        $keyEncryptionAlgorithms = $this->keyEncryptionAlgorithms();
+        $builder = (new EventDispatchingJWEBuilder(new JWEBuilder(
+            $keyEncryptionAlgorithms,
+            $this->contentEncryptionAlgorithms()
+        ), $dispatcher))
+            ->withSharedProtectedHeader($sharedProtectedHeader)
+            ->withSharedHeader($sharedHeader)
+            ->addRecipient($key, $recipientHeader);
+
+        try {
+            $builder->build();
+            static::fail('The payload is not set: the build was expected to fail.');
+        } catch (Throwable) {
+        }
+
+        $event = $dispatcher->lastEvent();
+        static::assertInstanceOf(JWEBuiltFailureEvent::class, $event);
+        $recipient = [
+            'key' => $key,
+            'header' => $recipientHeader,
+        ];
+        if ($reported) {
+            $recipient['key_encryption_algorithm'] = $keyEncryptionAlgorithms->get('A256KW');
+        }
+        static::assertSame([$recipient], $event->getRecipients());
+    }
+
+    #[Test]
+    public function theFailureEventReadsTheSharedHeadersSetAfterTheRecipient(): void
+    {
+        $dispatcher = new CollectingEventDispatcher();
+        $key = $this->key();
+        $keyEncryptionAlgorithms = $this->keyEncryptionAlgorithms();
+        $builder = (new EventDispatchingJWEBuilder(new JWEBuilder(
+            $keyEncryptionAlgorithms,
+            $this->contentEncryptionAlgorithms()
+        ), $dispatcher))
+            ->addRecipient($key)
+            ->withSharedProtectedHeader(self::SHARED_PROTECTED_HEADER);
+
+        try {
+            $builder->build();
+            static::fail('The payload is not set: the build was expected to fail.');
+        } catch (Throwable) {
+        }
+
+        $event = $dispatcher->lastEvent();
+        static::assertInstanceOf(JWEBuiltFailureEvent::class, $event);
+        static::assertSame([[
+            'key' => $key,
+            'header' => [],
+            'key_encryption_algorithm' => $keyEncryptionAlgorithms->get('A256KW'),
+        ]], $event->getRecipients());
+    }
+
+    #[Test]
+    public function theFailureEventLeavesOutAnAlgorithmThatIsNotAKeyEncryptionAlgorithm(): void
+    {
+        $dispatcher = new CollectingEventDispatcher();
+        $key = $this->key();
+        $decorated = static::createStub(JWEBuilderInterface::class);
+        $decorated->method('getKeyEncryptionAlgorithmManager')
+            ->willReturn($this->contentEncryptionAlgorithms());
+        $decorated->method('addRecipient')
+            ->willReturnSelf();
+        $decorated->method('build')
+            ->willThrowException(new RuntimeException('The build failed.'));
+        $builder = (new EventDispatchingJWEBuilder($decorated, $dispatcher))
+            ->addRecipient($key, [
+                'alg' => 'A256CBC-HS512',
+            ]);
+
+        try {
+            $builder->build();
+            static::fail('The decorated builder fails: the build was expected to fail.');
+        } catch (RuntimeException) {
+        }
+
+        $event = $dispatcher->lastEvent();
+        static::assertInstanceOf(JWEBuiltFailureEvent::class, $event);
+        static::assertSame([[
+            'key' => $key,
+            'header' => [
+                'alg' => 'A256CBC-HS512',
+            ],
         ]], $event->getRecipients());
     }
 
