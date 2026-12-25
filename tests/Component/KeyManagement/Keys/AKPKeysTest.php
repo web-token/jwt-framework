@@ -231,7 +231,7 @@ final class AKPKeysTest extends TestCase
     private function requireMLDSA(): void
     {
         if (! AKPKey::supportsOpenSSL()) {
-            static::markTestSkipped('This platform has no ML-DSA: PHP 8.4 and an OpenSSL 3.5 runtime are required.');
+            static::markTestSkipped('This platform has no ML-DSA: an OpenSSL 3.5 runtime is required.');
         }
     }
 }

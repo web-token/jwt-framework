@@ -33,16 +33,18 @@ use function ord;
 use function sprintf;
 use function strlen;
 use function strrev;
+use const OPENSSL_KEYTYPE_ED25519;
+use const OPENSSL_KEYTYPE_ED448;
+use const OPENSSL_KEYTYPE_X25519;
+use const OPENSSL_KEYTYPE_X448;
 
 /**
  * Octet Key Pair keys (RFC 8037): conversion into the PEM structures defined by RFC 8410, key generation and
  * Diffie-Hellman over the Montgomery curves.
  *
  * Two backends serve the four curves. ext-sodium knows Ed25519 and X25519 only and is preferred for them, as it was
- * the only backend until 4.3. ext-openssl knows the four curves, but PHP exposes the raw key material and the
- * digest-less signature of the Edwards curves since 8.4 only: on 8.2 and 8.3, openssl_pkey_get_details() returns no
- * "ed448" member and openssl_sign() refuses a null digest. Ed448 and X448 are therefore available on PHP 8.4 and
- * later, whatever the OpenSSL version, and Ed25519 / X25519 work without sodium from that version too.
+ * the only backend until 4.3. ext-openssl knows the four curves: it is the only backend of Ed448 and X448, and serves
+ * Ed25519 and X25519 when sodium is not loaded.
  *
  * @internal
  */
@@ -89,14 +91,13 @@ final readonly class OKPKey
     ];
 
     /**
-     * The OpenSSL key type of each curve, as numbered by ext-openssl. The OPENSSL_KEYTYPE_* constants only exist
-     * since PHP 8.4, which is also the first version able to use them.
+     * The OpenSSL key type of each curve.
      */
     private const OPENSSL_KEY_TYPES = [
-        self::CURVE_X25519 => 4,
-        self::CURVE_ED25519 => 5,
-        self::CURVE_X448 => 6,
-        self::CURVE_ED448 => 7,
+        self::CURVE_X25519 => OPENSSL_KEYTYPE_X25519,
+        self::CURVE_ED25519 => OPENSSL_KEYTYPE_ED25519,
+        self::CURVE_X448 => OPENSSL_KEYTYPE_X448,
+        self::CURVE_ED448 => OPENSSL_KEYTYPE_ED448,
     ];
 
     /**
@@ -220,13 +221,13 @@ final readonly class OKPKey
         }
 
         throw new MissingDependencyException(sprintf(
-            'The curve "%s" needs the extension "sodium", or the extension "openssl" on PHP 8.4 or later.',
+            'The curve "%s" needs the extension "sodium" or the extension "openssl".',
             $curve
         ));
     }
 
     /**
-     * Generates a private key on the given curve with OpenSSL. Needs PHP 8.4, see supportsOpenSSL().
+     * Generates a private key on the given curve with OpenSSL.
      */
     public static function generateWithOpenSSL(string $curve): JWK
     {
@@ -248,8 +249,7 @@ final readonly class OKPKey
     }
 
     /**
-     * Signs the input with the private key, with OpenSSL (PureEdDSA, RFC 8032). Needs PHP 8.4, see
-     * supportsOpenSSL(): before that version openssl_sign() refuses the null digest the Edwards curves require.
+     * Signs the input with the private key, with OpenSSL (PureEdDSA, RFC 8032).
      *
      * @return non-empty-string
      */
@@ -268,9 +268,9 @@ final readonly class OKPKey
     }
 
     /**
-     * Verifies the signature of the input with the public key, with OpenSSL (PureEdDSA, RFC 8032). Needs PHP 8.4,
-     * see supportsOpenSSL(). A malformed signature is false, not an exception. A public key of small order is
-     * false too: OpenSSL accepts a forged signature for it.
+     * Verifies the signature of the input with the public key, with OpenSSL (PureEdDSA, RFC 8032). A malformed
+     * signature is false, not an exception. A public key of small order is false too: OpenSSL accepts a forged
+     * signature for it.
      */
     public static function verifyWithOpenSSL(JWK $publicKey, #[SensitiveParameter] string $input, string $signature): bool
     {
@@ -309,7 +309,7 @@ final readonly class OKPKey
         }
         if (! self::supportsOpenSSL()) {
             throw new MissingDependencyException(sprintf(
-                'The curve "%s" needs the extension "sodium", or the extension "openssl" on PHP 8.4 or later.',
+                'The curve "%s" needs the extension "sodium" or the extension "openssl".',
                 $curve
             ));
         }
@@ -318,7 +318,7 @@ final readonly class OKPKey
     }
 
     /**
-     * Computes the Diffie-Hellman shared secret with OpenSSL. Needs PHP 8.4, see supportsOpenSSL().
+     * Computes the Diffie-Hellman shared secret with OpenSSL.
      */
     public static function deriveSharedSecretWithOpenSSL(JWK $privateKey, JWK $publicKey): string
     {

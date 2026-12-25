@@ -31,7 +31,6 @@ use function extension_loaded;
 use function ord;
 use function sprintf;
 use function strlen;
-use const PHP_VERSION_ID;
 
 /**
  * The fully-specified "Ed25519" and "Ed448" algorithms of RFC 9864, next to the deprecated "EdDSA".
@@ -58,9 +57,9 @@ final class FullySpecifiedEdDSATest extends TestCase
     }
 
     #[Test]
-    public function ed448IsGatedOnPhp84(): void
+    public function ed448IsGatedOnOpenSSL(): void
     {
-        static::assertSame(PHP_VERSION_ID >= 80400 && extension_loaded('openssl'), Ed448::isSupported());
+        static::assertSame(extension_loaded('openssl'), Ed448::isSupported());
         static::assertSame(OKPKey::supportsOpenSSL(), Ed448::isSupported());
         if (Ed448::isSupported()) {
             static::assertInstanceOf(SignatureAlgorithm::class, new Ed448());
@@ -375,7 +374,7 @@ final class FullySpecifiedEdDSATest extends TestCase
     private function requireEd448(): void
     {
         if (! Ed448::isSupported()) {
-            static::markTestSkipped('Ed448 needs ext-openssl on PHP 8.4 or later.');
+            static::markTestSkipped('Ed448 needs ext-openssl.');
         }
     }
 

@@ -12,7 +12,6 @@ use Jose\Component\Core\Exception\MissingDependencyException;
 use Jose\Component\Core\Util\AKPKey;
 use Jose\Component\Core\Util\Base64UrlSafe;
 use OpenSSLCertificate;
-use ParagonIE\Sodium\Core\Ed25519;
 use SpomkyLabs\Pki\ASN1\Type\Constructed\Sequence;
 use SpomkyLabs\Pki\CryptoEncoding\PEM;
 use SpomkyLabs\Pki\CryptoTypes\AlgorithmIdentifier\AlgorithmIdentifier;

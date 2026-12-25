@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 /*
  * Each algorithm is registered only when the platform can run it: the algorithm manager factory instantiates every
  * tagged algorithm when the container is built, and an unsupported one would throw there. "Ed25519" and the
- * deprecated "EdDSA" need sodium, or OpenSSL on PHP 8.4; "Ed448" OpenSSL on PHP 8.4.
+ * deprecated "EdDSA" need sodium or OpenSSL; "Ed448" OpenSSL.
  */
 return function (ContainerConfigurator $container): void {
     $container = $container->services()

@@ -19,7 +19,7 @@ final class MldsaKeyGeneratorCommand extends GeneratorCommand
     protected function configure(): void
     {
         parent::configure();
-        $this->addArgument('algorithm', InputArgument::REQUIRED, 'Parameter set of the key: ML-DSA-44, ML-DSA-65 or ML-DSA-87. Needs PHP 8.4 and OpenSSL 3.5.');
+        $this->addArgument('algorithm', InputArgument::REQUIRED, 'Parameter set of the key: ML-DSA-44, ML-DSA-65 or ML-DSA-87. Needs OpenSSL 3.5.');
     }
 
     #[Override]

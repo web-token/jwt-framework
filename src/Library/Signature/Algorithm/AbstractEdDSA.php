@@ -27,8 +27,8 @@ use function strlen;
  * only, as it did before 4.3.
  *
  * Ed25519 is signed with sodium when the extension is loaded, as before, and with OpenSSL otherwise; Ed448 is
- * OpenSSL only. Both OpenSSL paths need PHP 8.4, see OKPKey::supportsOpenSSL(). A signature of the wrong length is
- * rejected before any backend is called, so that a malformed or tampered signature is "false", never an exception.
+ * OpenSSL only. A signature of the wrong length is rejected before any backend is called, so that a malformed or
+ * tampered signature is "false", never an exception.
  */
 abstract readonly class AbstractEdDSA implements SignatureAlgorithm
 {
@@ -45,8 +45,8 @@ abstract readonly class AbstractEdDSA implements SignatureAlgorithm
         if (! static::isSupported()) {
             throw new MissingDependencyException(sprintf(
                 static::curve() === OKPKey::CURVE_ED25519
-                    ? 'The algorithm "%s" needs the extension "sodium", or the extension "openssl" on PHP 8.4 or later.'
-                    : 'The algorithm "%s" needs the extension "openssl" on PHP 8.4 or later.',
+                    ? 'The algorithm "%s" needs the extension "sodium" or the extension "openssl".'
+                    : 'The algorithm "%s" needs the extension "openssl".',
                 $this->name()
             ));
         }
