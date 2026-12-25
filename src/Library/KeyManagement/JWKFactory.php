@@ -137,7 +137,7 @@ final readonly class JWKFactory implements JWKFactoryInterface
     #[Override]
     public function fromJsonObject(#[SensitiveParameter] string $value, bool $unbounded = false): JWK|JWKSet
     {
-        BoundedJsonDecoder::checkDocument($value, $unbounded, __METHOD__);
+        BoundedJsonDecoder::checkDocument($value, $unbounded);
         try {
             $json = json_decode($value, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {
