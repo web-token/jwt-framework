@@ -85,7 +85,7 @@ final readonly class JWKSet implements Countable, IteratorAggregate, JsonSeriali
      */
     public static function createFromJson(#[SensitiveParameter] string $json, bool $unbounded = false): self
     {
-        BoundedJsonDecoder::checkDocument($json, $unbounded, __METHOD__);
+        BoundedJsonDecoder::checkDocument($json, $unbounded);
         try {
             $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $exception) {

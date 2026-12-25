@@ -41,7 +41,7 @@ final readonly class JsonConverter
      */
     public static function decode(#[SensitiveParameter] string $payload, bool $unbounded = false): mixed
     {
-        BoundedJsonDecoder::checkDocument($payload, $unbounded, __METHOD__);
+        BoundedJsonDecoder::checkDocument($payload, $unbounded);
         try {
             return json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
         } catch (Throwable $throwable) {
