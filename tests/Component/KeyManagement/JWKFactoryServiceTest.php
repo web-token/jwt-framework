@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
 use function method_exists;
 use function restore_error_handler;
 use function set_error_handler;
@@ -41,6 +42,31 @@ final class JWKFactoryServiceTest extends TestCase
         static::assertSame([], $deprecations);
         static::assertInstanceOf(JWK::class, $key);
         static::assertSame('oct', $key->get('kty'));
+    }
+
+    /**
+     * An implementation written against the interface of 4.4 still implements the interface: it keeps the signature
+     * of fromJsonObject() it had in 4.4.
+     */
+    #[Test]
+    public function theInterfaceKeepsTheSignatureOfFromJsonObjectItHadIn44(): void
+    {
+        $parameters = (new ReflectionMethod(JWKFactoryInterface::class, 'fromJsonObject'))->getParameters();
+
+        static::assertCount(1, $parameters);
+        static::assertSame('value', $parameters[0]->getName());
+        static::assertSame('string', (string) $parameters[0]->getType());
+    }
+
+    #[Test]
+    public function theFactoryTakesTheBoundOfTheJsonDocumentAsASecondParameter(): void
+    {
+        $parameters = (new ReflectionMethod(JWKFactory::class, 'fromJsonObject'))->getParameters();
+
+        static::assertCount(2, $parameters);
+        static::assertSame('unbounded', $parameters[1]->getName());
+        static::assertSame('bool', (string) $parameters[1]->getType());
+        static::assertFalse($parameters[1]->getDefaultValue());
     }
 
     #[Test]
