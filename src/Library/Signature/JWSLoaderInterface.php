@@ -42,7 +42,7 @@ interface JWSLoaderInterface
      * the key that verified it are carried by the returned result, otherwise an exception is thrown.
      *
      * @param JWK|JWKSet $keys The signature will be verified using that key or the keys in that key set
-     * @param string|null $payload If not null, the value must be the detached payload encoded in Base64 URL safe
+     * @param string|null $payload If not null, the detached payload as is, never Base64 URL encoded by the caller: the verifier encodes it when the signature covers its encoded form (RFC 7515 appendix F), and uses it unchanged when the "b64" header parameter is false (RFC 7797)
      */
     public function loadAndVerify(string $token, JWK|JWKSet $keys, ?string $payload = null): LoadingResult;
 }
