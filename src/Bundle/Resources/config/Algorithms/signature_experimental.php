@@ -6,6 +6,9 @@ use Jose\Experimental\Signature\Blake2b;
 use Jose\Experimental\Signature\HS1;
 use Jose\Experimental\Signature\HS256_64;
 use Jose\Experimental\Signature\RS1;
+use Jose\Experimental\Signature\SLHDSA;
+use Jose\Experimental\Signature\SLHDSASHA2128s;
+use Jose\Experimental\Signature\SLHDSASHAKE128s;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 /*
@@ -22,6 +25,17 @@ return function (ContainerConfigurator $container): void {
         ->private()
         ->autoconfigure()
         ->autowire();
+
+    if (SLHDSA::isSupported()) {
+        $container->set(SLHDSASHA2128s::class)
+            ->tag('jose.algorithm', [
+                'alias' => 'SLH-DSA-SHA2-128s',
+            ]);
+        $container->set(SLHDSASHAKE128s::class)
+            ->tag('jose.algorithm', [
+                'alias' => 'SLH-DSA-SHAKE-128s',
+            ]);
+    }
 
     $container->set(RS1::class)
         ->tag('jose.algorithm', [

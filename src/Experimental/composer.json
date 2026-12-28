@@ -37,6 +37,9 @@
         "ext-openssl": "*",
         "web-token/jwt-library": "^5.0"
     },
+    "suggest": {
+        "paragonie/pqcrypto_compat": "For experimental SLH-DSA signatures (version ^0.4 || ^1)."
+    },
     "autoload": {
         "psr-4": {
             "Jose\\Experimental\\": ""

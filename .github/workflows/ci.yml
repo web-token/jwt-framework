@@ -211,6 +211,9 @@ jobs:
           fi
 
       - name: Run PHPUnit
+        # Pure-PHP SLH-DSA signing under Xdebug can exceed Composer's five-minute default.
+        env:
+          COMPOSER_PROCESS_TIMEOUT: '900'
         run: |
           composer exec -- phpunit-11 \
             --coverage-xml .ci-tools/coverage \
@@ -284,6 +287,8 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress
       - name: Generate coverage reports
+        env:
+          COMPOSER_PROCESS_TIMEOUT: '900'
         run: |
           composer exec -- phpunit-11 \
             --coverage-xml .ci-tools/coverage \

@@ -25,6 +25,7 @@ parameters:
         - { type: classLike, value: '^Symfony\\' }
         - { type: classLike, value: '^SpomkyLabs\\Pki\\' }
         - { type: classLike, value: '^ParagonIE\\Sodium\\' }
+        - { type: classLike, value: '^ParagonIE\\PQCrypto\\' }
         - { type: classLike, value: '^Psr\\EventDispatcher\\' }
         - { type: classLike, value: '^Psr\\Clock\\' }
         - { type: classLike, value: '^Brick\\Math\\' }
