@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source;
 
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -26,6 +27,9 @@ abstract readonly class AbstractSource
         $container->registerAliasForArgument($service_id, $definition->getClass() ?? '', $name . ' ' . $type);
     }
 
+    /**
+     * @param ArrayNodeDefinition $node
+     */
     public function addConfiguration(NodeDefinition $node): void
     {
         $node
