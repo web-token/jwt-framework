@@ -31,7 +31,7 @@ use const PHP_BINARY;
  */
 final class AKPKeyTest extends TestCase
 {
-    private const RFC9881 = __DIR__ . '/../../../fixtures/rfc9881';
+    private const string RFC9881 = __DIR__ . '/../../../fixtures/rfc9881';
 
     #[Test]
     public function theGateNeedsAnOpenSSLRuntimeProvidingMLDSA(): void

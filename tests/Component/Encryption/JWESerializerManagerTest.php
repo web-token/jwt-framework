@@ -30,7 +30,7 @@ use function str_repeat;
  */
 final class JWESerializerManagerTest extends TestCase
 {
-    private const PARTS = '"iv":"AAAA","ciphertext":"AAAA","tag":"AAAA"';
+    private const string PARTS = '"iv":"AAAA","ciphertext":"AAAA","tag":"AAAA"';
 
     #[DataProvider('inputsOfAnotherSerialization')]
     #[Test]

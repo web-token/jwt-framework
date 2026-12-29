@@ -24,16 +24,16 @@ use PHPUnit\Framework\Attributes\Test;
  */
 final class DirectModeEncryptedKeyTest extends EncryptionTestCase
 {
-    private const PAYLOAD = '{"sub":"alice","adm":0}';
+    private const string PAYLOAD = '{"sub":"alice","adm":0}';
 
-    private const FILLING = 'chosen by the token holder';
+    private const string FILLING = 'chosen by the token holder';
 
-    private const SHARED_KEY = [
+    private const array SHARED_KEY = [
         'kty' => 'oct',
         'k' => 'ZgkktPE6jYsYXALmI9YQf-bTr7PN-yCDJEErHYHTmTE',
     ];
 
-    private const RECIPIENT_KEY = [
+    private const array RECIPIENT_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'weNJy2HscCSM6AEDTDg04biOvhFhyyWvOHQfeF_PxMQ',
@@ -41,7 +41,7 @@ final class DirectModeEncryptedKeyTest extends EncryptionTestCase
         'd' => 'VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw',
     ];
 
-    private const SENDER_KEY = [
+    private const array SENDER_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'gI0GAILBdu7T53akrFmMyGcsF3n5dO7MmwNBHKW5SV0',

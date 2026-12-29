@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class JwkThumbprintUriTest extends TestCase
 {
-    private const RFC9278_EXAMPLE = 'urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs';
+    private const string RFC9278_EXAMPLE = 'urn:ietf:params:oauth:jwk-thumbprint:sha-256:NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs';
 
     #[Test]
     public function theRfc9278ExampleIsProduced(): void

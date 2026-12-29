@@ -35,7 +35,7 @@ abstract readonly class AbstractEdDSA implements SignatureAlgorithm
     /**
      * The size in bytes of a signature on each curve (RFC 8032 sections 5.1.6 and 5.2.6).
      */
-    private const SIGNATURE_SIZES = [
+    private const array SIGNATURE_SIZES = [
         OKPKey::CURVE_ED25519 => 64,
         OKPKey::CURVE_ED448 => 114,
     ];

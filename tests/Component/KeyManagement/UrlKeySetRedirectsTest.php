@@ -28,13 +28,13 @@ use const JSON_THROW_ON_ERROR;
  */
 final class UrlKeySetRedirectsTest extends TestCase
 {
-    private const URL = 'https://keys.example.com/jwks';
+    private const string URL = 'https://keys.example.com/jwks';
 
-    private const TARGET = 'http://127.0.0.1:8080/admin/cache/purge?all=1';
+    private const string TARGET = 'http://127.0.0.1:8080/admin/cache/purge?all=1';
 
-    private const KEY_SET = '{"keys":[{"kty":"oct","kid":"target","k":"dGFyZ2V0"}]}';
+    private const string KEY_SET = '{"keys":[{"kty":"oct","kid":"target","k":"dGFyZ2V0"}]}';
 
-    private const REFUSED = 'Unable to get the key set: redirects are refused.';
+    private const string REFUSED = 'Unable to get the key set: redirects are refused.';
 
     /**
      * @var list<string>

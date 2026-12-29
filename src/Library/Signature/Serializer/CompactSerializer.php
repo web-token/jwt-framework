@@ -21,7 +21,7 @@ use function sprintf;
 
 final readonly class CompactSerializer extends Serializer
 {
-    public const NAME = 'jws_compact';
+    public const string NAME = 'jws_compact';
 
     #[Override]
     public function displayName(): string

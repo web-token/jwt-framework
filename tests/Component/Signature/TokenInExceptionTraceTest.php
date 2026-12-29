@@ -32,7 +32,7 @@ final class TokenInExceptionTraceTest extends TestCase
 {
     use ExceptionTraceArgumentsTrait;
 
-    private const CONTENT = 'known to the issuer and to the recipient only';
+    private const string CONTENT = 'known to the issuer and to the recipient only';
 
     #[Test]
     #[DataProvider('refusedInputs')]

@@ -18,7 +18,7 @@ use function is_array;
 
 final readonly class JSONFlattenedSerializer implements JWESerializer
 {
-    public const NAME = 'jwe_json_flattened';
+    public const string NAME = 'jwe_json_flattened';
 
     #[Override]
     public function displayName(): string

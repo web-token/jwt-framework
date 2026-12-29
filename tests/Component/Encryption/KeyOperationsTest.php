@@ -22,11 +22,11 @@ use Throwable;
  */
 final class KeyOperationsTest extends EncryptionTestCase
 {
-    private const PAYLOAD = 'Live long and Prosper.';
+    private const string PAYLOAD = 'Live long and Prosper.';
 
-    private const DIRECT_ENCRYPTION_REFUSAL = 'Key cannot be used to encrypt the content: its "key_ops" parameter does not contain "encrypt".';
+    private const string DIRECT_ENCRYPTION_REFUSAL = 'Key cannot be used to encrypt the content: its "key_ops" parameter does not contain "encrypt".';
 
-    private const DIRECT_DECRYPTION_ERROR = InvalidKeyException::class . ': Key cannot be used to decrypt the content: its "key_ops" parameter does not contain "decrypt".';
+    private const string DIRECT_DECRYPTION_ERROR = InvalidKeyException::class . ': Key cannot be used to decrypt the content: its "key_ops" parameter does not contain "decrypt".';
 
     /**
      * @param list<string> $operations

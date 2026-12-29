@@ -57,12 +57,12 @@ final readonly class Disclosure implements Stringable
     /**
      * The size, in bytes, of the generated salts: 128 bits, the minimum RFC 9901 section 9.3 recommends.
      */
-    private const SALT_SIZE = 16;
+    private const int SALT_SIZE = 16;
 
     /**
      * The claim names that convey digests and cannot be disclosed (section 4.2.1).
      */
-    private const RESERVED_CLAIM_NAMES = ['_sd', '...'];
+    private const array RESERVED_CLAIM_NAMES = ['_sd', '...'];
 
     private function __construct(
         private string $disclosure,

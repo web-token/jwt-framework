@@ -36,12 +36,12 @@ use function str_repeat;
  */
 final class JsonSerializationTest extends SelectiveDisclosureTestCase
 {
-    private const PROTECTED_HEADER = [
+    private const array PROTECTED_HEADER = [
         'alg' => 'ES256',
         'typ' => 'example+sd-jwt',
     ];
 
-    private const KEY_BINDING_HEADER = [
+    private const array KEY_BINDING_HEADER = [
         'alg' => 'ES256',
         'typ' => 'kb+jwt',
     ];

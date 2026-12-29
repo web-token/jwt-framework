@@ -23,11 +23,11 @@ use function sprintf;
  */
 final class FileUrlKeyStringTest extends TestCase
 {
-    private const REFUSED = 'A string that starts with "file://" cannot be given to "Jose\Component\KeyManagement\JWKFactory::%s()": OpenSSL reads it as the path of a local file. Call "%s()" to load a file.';
+    private const string REFUSED = 'A string that starts with "file://" cannot be given to "Jose\Component\KeyManagement\JWKFactory::%s()": OpenSSL reads it as the path of a local file. Call "%s()" to load a file.';
 
-    private const CERTIFICATE = __DIR__ . '/RSA/PEM/2048b-rsa-example-cert.pem';
+    private const string CERTIFICATE = __DIR__ . '/RSA/PEM/2048b-rsa-example-cert.pem';
 
-    private const KEY = __DIR__ . '/Keys/RSA/private.key';
+    private const string KEY = __DIR__ . '/Keys/RSA/private.key';
 
     #[Test]
     #[DataProvider('fileUrls')]

@@ -25,7 +25,7 @@ use function sprintf;
  */
 final class NestingDepthTest extends SelectiveDisclosureTestCase
 {
-    private const MESSAGE = 'The processed payload of the SD-JWT is nested more than 64 levels deep.';
+    private const string MESSAGE = 'The processed payload of the SD-JWT is nested more than 64 levels deep.';
 
     #[DataProvider('dataShapes')]
     #[Test]

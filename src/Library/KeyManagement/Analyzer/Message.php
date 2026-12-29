@@ -9,11 +9,11 @@ use Override;
 
 final readonly class Message implements JsonSerializable
 {
-    public const SEVERITY_LOW = 'low';
+    public const string SEVERITY_LOW = 'low';
 
-    public const SEVERITY_MEDIUM = 'medium';
+    public const string SEVERITY_MEDIUM = 'medium';
 
-    public const SEVERITY_HIGH = 'high';
+    public const string SEVERITY_HIGH = 'high';
 
     private function __construct(
         private string $message,

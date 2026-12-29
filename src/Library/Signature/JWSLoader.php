@@ -22,7 +22,7 @@ final readonly class JWSLoader implements JWSLoaderInterface
     /**
      * The maximum number of signatures of a token when no other is set.
      */
-    public const DEFAULT_MAX_SIGNATURES = 10;
+    public const int DEFAULT_MAX_SIGNATURES = 10;
 
     /**
      * @param int $maxSignatures A token with more signatures is rejected before any of them is processed

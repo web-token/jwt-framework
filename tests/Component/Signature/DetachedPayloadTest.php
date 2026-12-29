@@ -19,9 +19,9 @@ use const JSON_THROW_ON_ERROR;
  */
 final class DetachedPayloadTest extends SignatureTestCase
 {
-    private const CONTENT = '{"amount":10,"to":"alice"}';
+    private const string CONTENT = '{"amount":10,"to":"alice"}';
 
-    private const OTHER_CONTENT = '{"amount":1000000,"to":"mallory"}';
+    private const string OTHER_CONTENT = '{"amount":1000000,"to":"mallory"}';
 
     #[Test]
     public function aDetachedPayloadIsVerifiedAgainstTheContentProvidedByTheCaller(): void

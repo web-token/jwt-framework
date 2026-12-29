@@ -20,9 +20,9 @@ use function str_split;
  */
 final class DigestIndexTest extends SelectiveDisclosureTestCase
 {
-    private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    private const string ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
-    private const DIGESTS = 16000;
+    private const int DIGESTS = 16000;
 
     #[Test]
     public function theDisclosuresAreSelectedWhateverTheirKeys(): void

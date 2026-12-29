@@ -43,20 +43,20 @@ use const SORT_STRING;
  */
 final class PolarisNegativeVectorsTest extends SelectiveDisclosureTestCase
 {
-    private const FILE = __DIR__ . '/../fixtures/polaris-negative-vectors/vectors.json';
+    private const string FILE = __DIR__ . '/../fixtures/polaris-negative-vectors/vectors.json';
 
     /**
      * The SHA-256 of vectors.json, version 0.3.1, as published.
      */
-    private const SHA256 = '57be7019119665bbc1515559090099df8f34a483b1e2b6da0a96396adf897073';
+    private const string SHA256 = '57be7019119665bbc1515559090099df8f34a483b1e2b6da0a96396adf897073';
 
-    private const ACCEPTED = ['accept-jwks', 'accept-x5c'];
+    private const array ACCEPTED = ['accept-jwks', 'accept-x5c'];
 
     /**
      * The vectors to reject, with their layer and the reason each is rejected for: messages of the exception or of
      * the exceptions it chains.
      */
-    private const REJECTED = [
+    private const array REJECTED = [
         'issuer-crit' => ['jose', [
             'The Issuer-signed JWT cannot be verified.',
             'One or more header parameters are marked as critical, but they are missing or have not been checked: urn:example:never-understood.',
@@ -92,12 +92,12 @@ final class PolarisNegativeVectorsTest extends SelectiveDisclosureTestCase
     /**
      * The layers of the vectors that are not run.
      */
-    private const NOT_RUN = ['haip-x509', 'openid4vp', 'sd-jwt-vc', 'status-list', 'x5c-issuer'];
+    private const array NOT_RUN = ['haip-x509', 'openid4vp', 'sd-jwt-vc', 'status-list', 'x5c-issuer'];
 
     /**
      * The number of vectors of each layer, the controls included.
      */
-    private const LAYERS = [
+    private const array LAYERS = [
         'control' => 2,
         'haip-x509' => 5,
         'jose' => 4,

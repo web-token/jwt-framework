@@ -34,14 +34,14 @@ use const E_USER_DEPRECATED;
  */
 final class AESCBCHSAdditionalAuthenticatedDataTest extends TestCase
 {
-    private const KEY = [
+    private const array KEY = [
         'kty' => 'oct',
         'k' => 'GZy6sIZ6wl9NJOKB-jnmVQ',
     ];
 
-    private const PAYLOAD = 'Live long and prosper.';
+    private const string PAYLOAD = 'Live long and prosper.';
 
-    private const AAD = 'The second principle of Auguste Kerckhoffs';
+    private const string AAD = 'The second principle of Auguste Kerckhoffs';
 
     /**
      * The content encryption keys and the IV are the ones of RFC 7518 appendix B. The expected values were computed

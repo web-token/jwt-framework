@@ -14,7 +14,7 @@ use function is_int;
  */
 final readonly class NotBeforeChecker implements ClaimChecker, HeaderChecker
 {
-    private const NAME = 'nbf';
+    private const string NAME = 'nbf';
 
     public function __construct(
         private ClockInterface $clock,

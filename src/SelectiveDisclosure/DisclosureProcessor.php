@@ -42,7 +42,7 @@ use function sprintf;
  */
 final class DisclosureProcessor
 {
-    private const MAXIMUM_DEPTH = 64;
+    private const int MAXIMUM_DEPTH = 64;
 
     /**
      * The secret of this processing: the digests are recorded under a hash keyed with it, see index().

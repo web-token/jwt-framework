@@ -24,13 +24,13 @@ use RuntimeException;
  */
 final class ECDHESEphemeralKeyTest extends TestCase
 {
-    private const CURVES = [
+    private const array CURVES = [
         'P-256' => 32,
         'P-384' => 48,
         'P-521' => 66,
     ];
 
-    private const PRIVATE_KEYS = [
+    private const array PRIVATE_KEYS = [
         'P-256' => [
             'kty' => 'EC',
             'crv' => 'P-256',
@@ -54,7 +54,7 @@ final class ECDHESEphemeralKeyTest extends TestCase
         ],
     ];
 
-    private const EPHEMERAL_PUBLIC_KEY = [
+    private const array EPHEMERAL_PUBLIC_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'gI0GAILBdu7T53akrFmMyGcsF3n5dO7MmwNBHKW5SV0',

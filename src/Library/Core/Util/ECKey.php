@@ -31,7 +31,7 @@ final readonly class ECKey
     /**
      * OID of the id-ecPublicKey algorithm identifier.
      */
-    private const EC_PUBLIC_KEY_OID = '1.2.840.10045.2.1';
+    private const string EC_PUBLIC_KEY_OID = '1.2.840.10045.2.1';
 
     public static function convertToPEM(JWK $jwk): string
     {

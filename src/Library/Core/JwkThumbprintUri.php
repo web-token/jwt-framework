@@ -30,9 +30,9 @@ use function strlen;
  */
 final readonly class JwkThumbprintUri implements Stringable
 {
-    public const PREFIX = 'urn:ietf:params:oauth:jwk-thumbprint:';
+    public const string PREFIX = 'urn:ietf:params:oauth:jwk-thumbprint:';
 
-    public const DEFAULT_HASH_ALGORITHM = 'sha-256';
+    public const string DEFAULT_HASH_ALGORITHM = 'sha-256';
 
     /**
      * @param string $hashAlgorithm the IANA name of the hash function, e.g. "sha-256"

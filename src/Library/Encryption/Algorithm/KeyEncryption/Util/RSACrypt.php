@@ -24,12 +24,12 @@ final readonly class RSACrypt
     /**
      * Optimal Asymmetric Encryption Padding (OAEP).
      */
-    public const ENCRYPTION_OAEP = 1;
+    public const int ENCRYPTION_OAEP = 1;
 
     /**
      * Use PKCS#1 padding.
      */
-    public const ENCRYPTION_PKCS1 = 2;
+    public const int ENCRYPTION_PKCS1 = 2;
 
     public static function encrypt(RSAKey $key, string $data, int $mode, ?string $hash = null): string
     {

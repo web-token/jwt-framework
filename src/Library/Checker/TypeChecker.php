@@ -23,9 +23,9 @@ use function is_string;
  */
 final readonly class TypeChecker implements HeaderChecker
 {
-    private const HEADER_NAME = 'typ';
+    private const string HEADER_NAME = 'typ';
 
-    private const DEFAULT_TOP_LEVEL_TYPE = 'application/';
+    private const string DEFAULT_TOP_LEVEL_TYPE = 'application/';
 
     /**
      * @var non-empty-list<non-empty-string>

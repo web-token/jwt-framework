@@ -58,7 +58,7 @@ final class JoseExceptionTest extends TestCase
      *
      * @var array<class-string, class-string>
      */
-    private const SPL_PARENTS = [
+    private const array SPL_PARENTS = [
         DecryptionFailedException::class => RuntimeException::class,
         EncryptionFailedException::class => RuntimeException::class,
         JoseInvalidArgumentException::class => InvalidArgumentException::class,

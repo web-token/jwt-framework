@@ -23,7 +23,7 @@ use function strlen;
  */
 final readonly class OKPKeyAnalyzer implements KeyAnalyzer
 {
-    private const SIGNATURE_ALGORITHMS = [
+    private const array SIGNATURE_ALGORITHMS = [
         OKPKey::CURVE_ED25519 => ['Ed25519', 'EdDSA'],
         OKPKey::CURVE_ED448 => ['Ed448'],
     ];

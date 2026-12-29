@@ -22,7 +22,7 @@ use function intdiv;
  */
 final class DirectEncryptionKeySizeTest extends EncryptionTestCase
 {
-    private const PAYLOAD = 'Live long and Prosper.';
+    private const string PAYLOAD = 'Live long and Prosper.';
 
     #[DataProvider('keysOfAnotherSize')]
     #[Test]

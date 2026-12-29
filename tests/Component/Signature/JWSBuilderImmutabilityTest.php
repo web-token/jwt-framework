@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\Test;
  */
 final class JWSBuilderImmutabilityTest extends SignatureTestCase
 {
-    private const PAYLOAD = 'Live long and prosper.';
+    private const string PAYLOAD = 'Live long and prosper.';
 
     #[Test]
     public function theAccumulationMethodsDoNotModifyTheReceiver(): void
