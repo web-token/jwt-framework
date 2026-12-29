@@ -18,6 +18,7 @@ use Jose\SelectiveDisclosure\Disclosure;
 use Jose\SelectiveDisclosure\IssuerSignature;
 use Jose\SelectiveDisclosure\SDJWT;
 use Jose\SelectiveDisclosure\SDJWTVerifier;
+use Jose\SelectiveDisclosure\VerifiedSDJWT;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use function array_map;
@@ -520,7 +521,7 @@ final class JsonSerializationTest extends SelectiveDisclosureTestCase
 
         self::assertRejected(
             'The Issuer-signed JWT cannot be verified.',
-            static fn () => self::verifier()->verify($token, self::issuerKey())
+            static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey())
         );
     }
 
@@ -644,7 +645,7 @@ final class JsonSerializationTest extends SelectiveDisclosureTestCase
 
         self::assertRejected(
             'The Issuer-signed JWT must be signed with a digital signature algorithm.',
-            static fn () => $verifier->verify($token, $key)
+            static fn (): VerifiedSDJWT => $verifier->verify($token, $key)
         );
     }
 
@@ -698,7 +699,7 @@ final class JsonSerializationTest extends SelectiveDisclosureTestCase
         );
         self::assertRejected(
             'The Key Binding JWT is not bound to the SD-JWT.',
-            static fn () => $verifier->verifyWithKeyBinding(
+            static fn (): VerifiedSDJWT => $verifier->verifyWithKeyBinding(
                 JsonConverter::encode($modified),
                 self::issuerKey(),
                 self::AUDIENCE,

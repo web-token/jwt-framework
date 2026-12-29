@@ -52,7 +52,7 @@ final class CallableCheckerTest extends TestCase
     {
         $this->expectException(InvalidClaimException::class);
 
-        $checker = new CallableChecker('foo', fn (mixed $value) => $value === 'bar');
+        $checker = new CallableChecker('foo', fn (mixed $value): bool => $value === 'bar');
         $checker->checkClaim('baz');
     }
 
@@ -61,14 +61,14 @@ final class CallableCheckerTest extends TestCase
     {
         $this->expectException(InvalidHeaderException::class);
 
-        $checker = new CallableChecker('foo', fn (mixed $value) => $value === 'bar');
+        $checker = new CallableChecker('foo', fn (mixed $value): bool => $value === 'bar');
         $checker->checkHeader('baz');
     }
 
     #[Test]
     public function theClaimIsSupported(): void
     {
-        $checker = new CallableChecker('foo', fn (mixed $value) => $value === 'bar');
+        $checker = new CallableChecker('foo', fn (mixed $value): bool => $value === 'bar');
         $checker->checkClaim('bar');
 
         static::assertSame('foo', $checker->supportedClaim());
@@ -77,7 +77,7 @@ final class CallableCheckerTest extends TestCase
     #[Test]
     public function theHeaderIsSupported(): void
     {
-        $checker = new CallableChecker('foo', fn (mixed $value) => $value === 'bar');
+        $checker = new CallableChecker('foo', fn (mixed $value): bool => $value === 'bar');
         $checker->checkHeader('bar');
 
         static::assertSame('foo', $checker->supportedHeader());

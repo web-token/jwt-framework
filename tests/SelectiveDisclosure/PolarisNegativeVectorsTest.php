@@ -163,7 +163,7 @@ final class PolarisNegativeVectorsTest extends SelectiveDisclosureTestCase
     public function theVectorIsRejectedForTheReasonItCarries(string $id): void
     {
         foreach (self::REJECTED[$id][1] as $message) {
-            static::assertRejected($message, static fn () => self::verifyVector($id));
+            static::assertRejected($message, static fn (): VerifiedSDJWT => self::verifyVector($id));
         }
     }
 
