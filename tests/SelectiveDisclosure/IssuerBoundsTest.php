@@ -429,9 +429,9 @@ final class IssuerBoundsTest extends SelectiveDisclosureTestCase
 
     private static function jsonSerializable(mixed $value): JsonSerializable
     {
-        return new class($value) implements JsonSerializable {
+        return new readonly class($value) implements JsonSerializable {
             public function __construct(
-                private readonly mixed $value
+                private mixed $value
             ) {
             }
 

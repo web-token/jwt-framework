@@ -649,12 +649,12 @@ final class SDJWTIssuerTest extends SelectiveDisclosureTestCase
      */
     private static function jsonSerializable(array $values): JsonSerializable
     {
-        return new class($values) implements JsonSerializable {
+        return new readonly class($values) implements JsonSerializable {
             /**
              * @param array<mixed> $values
              */
             public function __construct(
-                private readonly array $values
+                private array $values
             ) {
             }
 

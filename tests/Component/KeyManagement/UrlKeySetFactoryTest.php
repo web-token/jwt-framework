@@ -282,9 +282,9 @@ final class UrlKeySetFactoryTest extends TestCase
 
     private static function getUnserializableTenant(string $tenant): Stringable
     {
-        return new class($tenant) implements Stringable {
+        return new readonly class($tenant) implements Stringable {
             public function __construct(
-                private readonly string $tenant
+                private string $tenant
             ) {
             }
 

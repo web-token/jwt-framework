@@ -253,9 +253,9 @@ final class JWESerializerManagerTest extends TestCase
 
     private static function serializerOfAnotherLibrary(Throwable $rejection): JWESerializer
     {
-        return new class($rejection) implements JWESerializer {
+        return new readonly class($rejection) implements JWESerializer {
             public function __construct(
-                private readonly Throwable $rejection
+                private Throwable $rejection
             ) {
             }
 
