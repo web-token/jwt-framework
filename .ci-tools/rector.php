@@ -14,6 +14,7 @@ use Rector\Symfony\CodeQuality\Rector\Class_\EventSubscriberToAttributeRector;
 use Rector\Symfony\Symfony73\Rector\Class_\CommandHelpToAttributeRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\FuncCall\AddArrayFunctionClosureParamTypeRector;
 use Rector\ValueObject\PhpVersion;
 
 $builder = RectorConfig::configure();
@@ -31,6 +32,7 @@ $builder->withSets([
 $builder->withRules([
     AddArrowFunctionReturnTypeRector::class,
     AddClosureVoidReturnTypeWhereNoReturnRector::class,
+    AddArrayFunctionClosureParamTypeRector::class,
 ]);
 $builder->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true);
 $builder->withPhpVersion(PhpVersion::PHP_82);

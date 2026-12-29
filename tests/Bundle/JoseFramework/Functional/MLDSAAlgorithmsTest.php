@@ -7,6 +7,7 @@ namespace Jose\Tests\Bundle\JoseFramework\Functional;
 use Jose\Component\Core\AlgorithmManagerFactory;
 use Jose\Component\Core\JWK;
 use Jose\Component\KeyManagement\Analyzer\KeyAnalyzerManager;
+use Jose\Component\KeyManagement\Analyzer\Message;
 use Jose\Component\Signature\Algorithm\MLDSA44;
 use Jose\Component\Signature\Algorithm\MLDSA65;
 use Jose\Component\Signature\Algorithm\MLDSA87;
@@ -59,7 +60,7 @@ final class MLDSAAlgorithmsTest extends WebTestCase
             'pub' => 'AAAA',
         ]);
 
-        $messages = array_map(static fn ($message): string => $message->getMessage(), $analyzer->analyze($key)->all());
+        $messages = array_map(static fn (Message $message): string => $message->getMessage(), $analyzer->analyze($key)->all());
 
         static::assertContains('Invalid key. The parameter "pub" of an ML-DSA-44 key shall be 1312 bytes.', $messages);
     }

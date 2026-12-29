@@ -6,6 +6,7 @@ namespace Jose\Tests\Bundle\JoseFramework\Functional;
 
 use Jose\Component\Core\AlgorithmManagerFactory;
 use Jose\Component\KeyManagement\Analyzer\KeyAnalyzerManager;
+use Jose\Component\KeyManagement\Analyzer\Message;
 use Jose\Component\KeyManagement\JWKFactory;
 use Jose\Component\Signature\Algorithm\Ed25519;
 use Jose\Component\Signature\Algorithm\Ed448;
@@ -60,7 +61,7 @@ final class EdDSAAlgorithmsTest extends WebTestCase
             'kid' => 'key-1',
         ]);
 
-        $messages = array_map(static fn ($message): string => $message->getMessage(), $analyzer->analyze($key)->all());
+        $messages = array_map(static fn (Message $message): string => $message->getMessage(), $analyzer->analyze($key)->all());
 
         static::assertContains(
             'The algorithm "EdDSA" is deprecated. Use the fully-specified "Ed25519" algorithm instead.',
