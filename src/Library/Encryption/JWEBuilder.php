@@ -219,6 +219,7 @@ final class JWEBuilder implements JWEBuilderInterface
         } else {
             $sharedProtectedHeader = $this->sharedProtectedHeader;
         }
+        $this->checkCriticalHeaderOfAllRecipients($sharedProtectedHeader, $recipients);
         $encodedSharedProtectedHeader = count($sharedProtectedHeader) === 0 ? '' : Base64UrlSafe::encodeUnpadded(
             JsonConverter::encode($sharedProtectedHeader)
         );
@@ -281,6 +282,24 @@ final class JWEBuilder implements JWEBuilderInterface
         foreach ($this->recipients as $recipient) {
             HeaderParameterChecker::checkDuplicates($this->sharedProtectedHeader, $recipient->header);
             HeaderParameterChecker::checkDuplicates($this->sharedHeader, $recipient->header);
+        }
+    }
+
+    /**
+     * The headers are those of the token, with the parameters added by the key encryption algorithms: they may be
+     * critical too.
+     *
+     * @param array<string, mixed> $sharedProtectedHeader
+     * @param list<Recipient> $recipients
+     */
+    private function checkCriticalHeaderOfAllRecipients(array $sharedProtectedHeader, array $recipients): void
+    {
+        foreach ($recipients as $recipient) {
+            HeaderParameterChecker::checkCriticalHeader(
+                $sharedProtectedHeader,
+                array_merge($this->sharedHeader, $recipient->getHeader()),
+                true
+            );
         }
     }
 
