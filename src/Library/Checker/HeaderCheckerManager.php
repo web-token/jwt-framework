@@ -28,23 +28,6 @@ use function sprintf;
 final readonly class HeaderCheckerManager implements HeaderCheckerManagerInterface
 {
     /**
-     * The header parameters defined by RFC 7515, for any token.
-     */
-    private const SPECIFICATION_HEADER_PARAMETERS = [
-        'alg',
-        'jku',
-        'jwk',
-        'kid',
-        'x5u',
-        'x5c',
-        'x5t',
-        'x5t#S256',
-        'typ',
-        'cty',
-        'crit',
-    ];
-
-    /**
      * The header parameters RFC 7516 and RFC 7518 add for the encrypted tokens.
      */
     private const ENCRYPTION_HEADER_PARAMETERS = ['enc', 'zip', 'epk', 'apu', 'apv', 'iv', 'tag', 'p2s', 'p2c'];
@@ -209,7 +192,7 @@ final readonly class HeaderCheckerManager implements HeaderCheckerManagerInterfa
                 );
             }
             $specified = array_intersect($crit, [
-                ...self::SPECIFICATION_HEADER_PARAMETERS,
+                ...HeaderParameterChecker::SPECIFICATION_HEADER_PARAMETERS,
                 ...($isEncrypted ? self::ENCRYPTION_HEADER_PARAMETERS : []),
             ]);
             if ($specified !== []) {
