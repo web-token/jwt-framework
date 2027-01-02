@@ -17,6 +17,23 @@ use function sprintf;
 final class HeaderParameterChecker
 {
     /**
+     * The header parameters defined by RFC 7515, for any token.
+     */
+    public const SPECIFICATION_HEADER_PARAMETERS = [
+        'alg',
+        'jku',
+        'jwk',
+        'kid',
+        'x5u',
+        'x5c',
+        'x5t',
+        'x5t#S256',
+        'typ',
+        'cty',
+        'crit',
+    ];
+
+    /**
      * Ensures the two given headers do not share any parameter.
      *
      * The protected, unprotected and per-recipient headers of a token are merged into a single JOSE header, hence a

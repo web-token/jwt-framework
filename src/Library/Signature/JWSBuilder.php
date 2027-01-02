@@ -22,8 +22,10 @@ use Jose\Component\Core\Util\KeyChecker;
 use Jose\Component\Signature\Algorithm\MacAlgorithm;
 use Jose\Component\Signature\Algorithm\SignatureAlgorithm;
 use RangeException;
+use function array_is_list;
 use function array_key_exists;
 use function count;
+use function implode;
 use function in_array;
 use function is_array;
 use function is_string;
@@ -159,6 +161,7 @@ class JWSBuilder implements JWSBuilderInterface
     {
         $this->checkB64AndCriticalHeader($protectedHeader);
         HeaderParameterChecker::checkDuplicates($protectedHeader, $header);
+        $this->checkCriticalHeader($protectedHeader, $header);
         KeyChecker::checkKeyUsage($signatureKey, 'signature');
         $algorithm = $this->findSignatureAlgorithm($signatureKey, $protectedHeader, $header);
         KeyChecker::checkKeyAlgorithm($signatureKey, $algorithm->name());
@@ -287,6 +290,55 @@ class JWSBuilder implements JWSBuilderInterface
             throw new LogicException(
                 'The protected header parameter "crit" must contain "b64" when protected header parameter "b64" is set.'
             );
+        }
+    }
+
+    /**
+     * The list names the extensions used by the token, with the constraints RFC 7515 section 4.1.11 puts on the
+     * producers.
+     *
+     * @param array<string, mixed> $protectedHeader
+     * @param array<string, mixed> $header
+     */
+    private function checkCriticalHeader(array $protectedHeader, array $header): void
+    {
+        if (array_key_exists('crit', $header)) {
+            throw new LogicException('The header parameter "crit" must be protected.');
+        }
+        if (! array_key_exists('crit', $protectedHeader)) {
+            return;
+        }
+        $crit = $protectedHeader['crit'];
+        if (! is_array($crit) || ! array_is_list($crit) || $crit !== array_filter($crit, is_string(...))) {
+            throw new LogicException('The protected header parameter "crit" must be a list of header parameters.');
+        }
+        if ($crit === []) {
+            throw new LogicException('The protected header parameter "crit" must not be an empty list.');
+        }
+        if ($crit !== array_unique($crit)) {
+            throw new LogicException(
+                'The protected header parameter "crit" must not contain duplicated header parameters.'
+            );
+        }
+        $specified = array_intersect($crit, HeaderParameterChecker::SPECIFICATION_HEADER_PARAMETERS);
+        if ($specified !== []) {
+            throw new LogicException(sprintf(
+                'The protected header parameter "crit" must only list extensions, but it contains header parameters defined by the specification: %s.',
+                implode(', ', $specified)
+            ));
+        }
+        $missing = array_filter(
+            $crit,
+            static fn (string $name): bool => ! array_key_exists($name, $protectedHeader) && ! array_key_exists(
+                $name,
+                $header
+            )
+        );
+        if ($missing !== []) {
+            throw new LogicException(sprintf(
+                'The protected header parameter "crit" contains header parameters that are not in the header: %s.',
+                implode(', ', $missing)
+            ));
         }
     }
 
