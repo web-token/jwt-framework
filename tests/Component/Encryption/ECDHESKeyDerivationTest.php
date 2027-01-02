@@ -203,9 +203,9 @@ final class ECDHESKeyDerivationTest extends TestCase
 
     private static function keyAgreementReturning(string $key): KeyAgreement
     {
-        return new class($key) implements KeyAgreement {
+        return new readonly class($key) implements KeyAgreement {
             public function __construct(
-                private readonly string $key
+                private string $key
             ) {
             }
 

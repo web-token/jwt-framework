@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\Config\RectorConfig;
 use Rector\Doctrine\Set\DoctrineSetList;
+use Rector\Php83\Rector\Class_\ReadOnlyAnonymousClassRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
@@ -26,8 +27,9 @@ $builder->withSets([
     PHPUnitSetList::PHPUNIT_CODE_QUALITY,
     PHPUnitSetList::ANNOTATIONS_TO_ATTRIBUTES,
 ]);
+$builder->withRules([ReadOnlyAnonymousClassRector::class]);
 $builder->withComposerBased(twig: true, doctrine: true, phpunit: true, symfony: true);
-$builder->withPhpVersion(PhpVersion::PHP_82);
+$builder->withPhpVersion(PhpVersion::PHP_84);
 $builder->withPaths(
     [
         __DIR__ . '/../src',
