@@ -30,7 +30,7 @@ use function strlen;
  */
 final class JWSAssemblyPropertyTest extends SignatureTestCase
 {
-    private const ALGORITHMS = ['HS256', 'HS384', 'HS512'];
+    private const array ALGORITHMS = ['HS256', 'HS384', 'HS512'];
 
     #[Test]
     #[DataProvider('seeds')]

@@ -9,7 +9,7 @@ use function is_array;
 
 final readonly class ConfigurationHelper
 {
-    public const BUNDLE_ALIAS = 'jose';
+    public const string BUNDLE_ALIAS = 'jose';
 
     /**
      * @param string[] $signatureAlgorithms

@@ -29,19 +29,19 @@ use function array_slice;
  */
 final class ConfigurationMergeTest extends TestCase
 {
-    private const JWS_LOADER = [
+    private const array JWS_LOADER = [
         'signature_algorithms' => ['RS256', 'HS256'],
         'serializers' => ['jws_compact', 'jws_json_general'],
         'header_checkers' => ['exp', 'iat', 'nbf'],
     ];
 
-    private const JWE_LOADER = [
+    private const array JWE_LOADER = [
         'encryption_algorithms' => ['RSA-OAEP-256', 'A256GCM', 'RSA1_5'],
         'serializers' => ['jwe_compact', 'jwe_json_general'],
         'header_checkers' => ['exp', 'iat', 'nbf'],
     ];
 
-    private const NESTED_TOKEN_LOADER = [
+    private const array NESTED_TOKEN_LOADER = [
         'signature_algorithms' => ['RS256', 'HS256'],
         'encryption_algorithms' => ['RSA-OAEP-256', 'A256GCM', 'RSA1_5'],
         'jws_serializers' => ['jws_compact', 'jws_json_general'],
@@ -50,7 +50,7 @@ final class ConfigurationMergeTest extends TestCase
         'jwe_header_checkers' => ['exp', 'iat', 'nbf'],
     ];
 
-    private const SD_JWT_VERIFIER = [
+    private const array SD_JWT_VERIFIER = [
         'signature_algorithms' => ['RS256', 'HS256'],
         'header_checkers' => ['exp', 'iat', 'nbf'],
         'key_binding_signature_algorithms' => ['ES256', 'EdDSA'],
@@ -58,7 +58,7 @@ final class ConfigurationMergeTest extends TestCase
         'claim_checkers' => ['exp', 'iat', 'nbf'],
     ];
 
-    private const NESTED_TOKEN_BUILDER = [
+    private const array NESTED_TOKEN_BUILDER = [
         'signature_algorithms' => ['RS256', 'HS256'],
         'encryption_algorithms' => ['RSA-OAEP-256', 'A256GCM', 'RSA1_5'],
         'jws_serializers' => ['jws_compact', 'jws_json_general'],

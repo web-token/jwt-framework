@@ -28,16 +28,16 @@ use function intdiv;
  */
 final class DirectEncryptionAdditionalAuthenticatedDataTest extends EncryptionTestCase
 {
-    private const PAYLOAD = 'Live long and Prosper.';
+    private const string PAYLOAD = 'Live long and Prosper.';
 
-    private const KEY = [
+    private const array KEY = [
         'kty' => 'oct',
         'k' => 'GZy6sIZ6wl9NJOKB-jnmVQ',
     ];
 
-    private const DECRYPTION_ERROR = 'A "dir" JWE must have a protected header or additional authenticated data.';
+    private const string DECRYPTION_ERROR = 'A "dir" JWE must have a protected header or additional authenticated data.';
 
-    private const BUILDING_ERROR = 'A "dir" JWE must have a protected header or additional authenticated data: set "alg" and "enc" in the shared protected header.';
+    private const string BUILDING_ERROR = 'A "dir" JWE must have a protected header or additional authenticated data: set "alg" and "enc" in the shared protected header.';
 
     /**
      * The key has no "alg" parameter and the decrypter supports "dir", the key wrapping algorithm and the content

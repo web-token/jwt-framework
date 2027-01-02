@@ -20,7 +20,7 @@ use function sprintf;
 
 final readonly class CompactSerializer implements JWESerializer
 {
-    public const NAME = 'jwe_compact';
+    public const string NAME = 'jwe_compact';
 
     #[Override]
     public function displayName(): string

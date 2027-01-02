@@ -32,11 +32,11 @@ use const JSON_THROW_ON_ERROR;
  */
 final class DisclosureTest extends TestCase
 {
-    private const MOBIUS = 'WyJfMjZiYzRMVC1hYzZxMktJNmNCVzVlcyIsICJmYW1pbHlfbmFtZSIsICJNw7ZiaXVzIl0';
+    private const string MOBIUS = 'WyJfMjZiYzRMVC1hYzZxMktJNmNCVzVlcyIsICJmYW1pbHlfbmFtZSIsICJNw7ZiaXVzIl0';
 
-    private const TOO_DEEP = 'The value is nested too deeply: its Disclosure could not be parsed.';
+    private const string TOO_DEEP = 'The value is nested too deeply: its Disclosure could not be parsed.';
 
-    private const TOO_MANY_VALUES = 'The value holds too many JSON values: its Disclosure would hold more than the 4096 that are decoded.';
+    private const string TOO_MANY_VALUES = 'The value holds too many JSON values: its Disclosure would hold more than the 4096 that are decoded.';
 
     /**
      * RFC 9901 section 4.2.1 and 4.2.3: the Disclosure of an object property and its digest.

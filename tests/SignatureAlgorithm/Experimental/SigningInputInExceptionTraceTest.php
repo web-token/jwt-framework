@@ -20,9 +20,9 @@ final class SigningInputInExceptionTraceTest extends TestCase
 {
     use ExceptionTraceArgumentsTrait;
 
-    private const INPUT = 'eyJhbGciOiJub25lIn0.eyJjb25maWRlbnRpYWwiOiJjbGFpbXMifQ';
+    private const string INPUT = 'eyJhbGciOiJub25lIn0.eyJjb25maWRlbnRpYWwiOiJjbGFpbXMifQ';
 
-    private const SIGNATURE = 'signature of the token';
+    private const string SIGNATURE = 'signature of the token';
 
     #[Test]
     #[DataProvider('algorithms')]

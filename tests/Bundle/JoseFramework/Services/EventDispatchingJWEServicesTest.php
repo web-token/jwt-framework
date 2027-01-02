@@ -39,7 +39,7 @@ use Throwable;
  */
 final class EventDispatchingJWEServicesTest extends TestCase
 {
-    private const SHARED_PROTECTED_HEADER = [
+    private const array SHARED_PROTECTED_HEADER = [
         'alg' => 'A256KW',
         'enc' => 'A256CBC-HS512',
     ];

@@ -24,12 +24,12 @@ final readonly class RSA
     /**
      * Probabilistic Signature Scheme.
      */
-    public const SIGNATURE_PSS = 1;
+    public const int SIGNATURE_PSS = 1;
 
     /**
      * Use the PKCS#1.
      */
-    public const SIGNATURE_PKCS1 = 2;
+    public const int SIGNATURE_PKCS1 = 2;
 
     /**
      * @return non-empty-string

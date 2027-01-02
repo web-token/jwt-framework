@@ -14,15 +14,15 @@ use function strlen;
 
 final readonly class ZxcvbnKeyAnalyzer implements KeyAnalyzer
 {
-    public const STRENGTH_VERY_WEAK = 0;
+    public const int STRENGTH_VERY_WEAK = 0;
 
-    public const STRENGTH_WEAK = 1;
+    public const int STRENGTH_WEAK = 1;
 
-    public const STRENGTH_MEDIUM = 2;
+    public const int STRENGTH_MEDIUM = 2;
 
-    public const STRENGTH_STRONG = 3;
+    public const int STRENGTH_STRONG = 3;
 
-    public const STRENGTH_VERY_STRONG = 4;
+    public const int STRENGTH_VERY_STRONG = 4;
 
     #[Override]
     public function analyze(JWK $jwk, MessageBag $bag): void

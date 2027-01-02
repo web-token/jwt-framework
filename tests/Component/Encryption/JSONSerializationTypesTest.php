@@ -20,7 +20,7 @@ use function sprintf;
  */
 final class JSONSerializationTypesTest extends TestCase
 {
-    private const BASE = '"protected":"e30","iv":"AAAA","ciphertext":"AAAA","tag":"AAAA"';
+    private const string BASE = '"protected":"e30","iv":"AAAA","ciphertext":"AAAA","tag":"AAAA"';
 
     #[Test]
     #[DataProvider('flattenedMembers')]

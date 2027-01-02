@@ -47,23 +47,23 @@ use function strlen;
  */
 final readonly class AKPKey
 {
-    public const KEY_TYPE = 'AKP';
+    public const string KEY_TYPE = 'AKP';
 
-    public const ML_DSA_44 = 'ML-DSA-44';
+    public const string ML_DSA_44 = 'ML-DSA-44';
 
-    public const ML_DSA_65 = 'ML-DSA-65';
+    public const string ML_DSA_65 = 'ML-DSA-65';
 
-    public const ML_DSA_87 = 'ML-DSA-87';
+    public const string ML_DSA_87 = 'ML-DSA-87';
 
     /**
      * RFC 9964 section 4: "the priv parameter MUST be the seed and MUST have a length of 32 bytes".
      */
-    public const SEED_LENGTH = 32;
+    public const int SEED_LENGTH = 32;
 
     /**
      * The size of the encoded public key of each parameter set (FIPS 204 table 2, RFC 9964 section 5).
      */
-    public const PUBLIC_KEY_LENGTHS = [
+    public const array PUBLIC_KEY_LENGTHS = [
         self::ML_DSA_44 => 1312,
         self::ML_DSA_65 => 1952,
         self::ML_DSA_87 => 2592,
@@ -73,7 +73,7 @@ final readonly class AKPKey
      * The size of the expanded private key of each parameter set (FIPS 204 table 2), which the "both" choice of the
      * ML-DSA-PrivateKey of RFC 9881 carries next to the seed.
      */
-    private const EXPANDED_KEY_LENGTHS = [
+    private const array EXPANDED_KEY_LENGTHS = [
         self::ML_DSA_44 => 2560,
         self::ML_DSA_65 => 4032,
         self::ML_DSA_87 => 4896,
@@ -82,7 +82,7 @@ final readonly class AKPKey
     /**
      * The size of a signature of each parameter set (FIPS 204 table 2, RFC 9964 section 5).
      */
-    public const SIGNATURE_LENGTHS = [
+    public const array SIGNATURE_LENGTHS = [
         self::ML_DSA_44 => 2420,
         self::ML_DSA_65 => 3309,
         self::ML_DSA_87 => 4627,
@@ -92,7 +92,7 @@ final readonly class AKPKey
      * id-ml-dsa-44, id-ml-dsa-65 and id-ml-dsa-87 (RFC 9881 section 3), the algorithm identifiers a
      * SubjectPublicKeyInfo or a PrivateKeyInfo names an ML-DSA key with. They take no parameters.
      */
-    public const OIDS = [
+    public const array OIDS = [
         self::ML_DSA_44 => '2.16.840.1.101.3.4.3.17',
         self::ML_DSA_65 => '2.16.840.1.101.3.4.3.18',
         self::ML_DSA_87 => '2.16.840.1.101.3.4.3.19',
@@ -102,15 +102,15 @@ final readonly class AKPKey
      * ML-DSA is a one-shot scheme: the message is not hashed beforehand, which OpenSSL expects to be expressed by an
      * empty digest. Any digest is refused by the provider, which is what keeps HashML-DSA out (RFC 9964 section 7.2).
      */
-    private const NO_DIGEST = 0;
+    private const int NO_DIGEST = 0;
 
-    private const SEED_ONLY = 'The ML-DSA private key is not represented by its seed, which is the only supported representation.';
+    private const string SEED_ONLY = 'The ML-DSA private key is not represented by its seed, which is the only supported representation.';
 
     /**
      * The PrivateKeyInfo of the all-zero-seed ML-DSA-44 key of RFC 9964 appendix A, in the seed form: an OpenSSL
      * without ML-DSA rejects the algorithm identifier, one with it derives the whole key.
      */
-    private const PROBE_KEY = "-----BEGIN PRIVATE KEY-----\nMDQCAQAwCwYJYIZIAWUDBAMRBCKAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAA\n-----END PRIVATE KEY-----\n";
+    private const string PROBE_KEY = "-----BEGIN PRIVATE KEY-----\nMDQCAQAwCwYJYIZIAWUDBAMRBCKAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAA\n-----END PRIVATE KEY-----\n";
 
     /**
      * Tells whether the platform can compute ML-DSA: an OpenSSL runtime that provides it.

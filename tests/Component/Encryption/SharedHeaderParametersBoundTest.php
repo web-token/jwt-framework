@@ -35,7 +35,7 @@ use function str_repeat;
  */
 final class SharedHeaderParametersBoundTest extends EncryptionTestCase
 {
-    private const TOO_MANY_SHARED_PARAMETERS = 'The shared headers of the token hold too many parameters for its number of recipients.';
+    private const string TOO_MANY_SHARED_PARAMETERS = 'The shared headers of the token hold too many parameters for its number of recipients.';
 
     #[DataProvider('dataTokensBeyondTheBound')]
     #[Test]

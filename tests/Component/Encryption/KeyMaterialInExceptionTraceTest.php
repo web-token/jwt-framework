@@ -49,21 +49,21 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
 {
     use ExceptionTraceArgumentsTrait;
 
-    private const DIR_KEY = 'dir-key-01234567';
+    private const string DIR_KEY = 'dir-key-01234567';
 
-    private const DIR_KEY_CBC = 'dir-key-for-A128CBC-HS256-012345';
+    private const string DIR_KEY_CBC = 'dir-key-for-A128CBC-HS256-012345';
 
-    private const KEK = 'kek-A128KW-01234';
+    private const string KEK = 'kek-A128KW-01234';
 
-    private const PASSWORD = 'pbes2-password';
+    private const string PASSWORD = 'pbes2-password';
 
-    private const SALT = 'salt-chosen-by-the-sender';
+    private const string SALT = 'salt-chosen-by-the-sender';
 
-    private const CEK = 'cek-of-the-token';
+    private const string CEK = 'cek-of-the-token';
 
-    private const PAYLOAD = 'Live long and prosper.';
+    private const string PAYLOAD = 'Live long and prosper.';
 
-    private const RECIPIENT_KEY = [
+    private const array RECIPIENT_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'weNJy2HscCSM6AEDTDg04biOvhFhyyWvOHQfeF_PxMQ',
@@ -71,14 +71,14 @@ final class KeyMaterialInExceptionTraceTest extends TestCase
         'd' => 'VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw',
     ];
 
-    private const EPHEMERAL_PUBLIC_KEY = [
+    private const array EPHEMERAL_PUBLIC_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'gI0GAILBdu7T53akrFmMyGcsF3n5dO7MmwNBHKW5SV0',
         'y' => 'SLW_xSffzlPWrHEVI30DHM_4egVwt3NQqeUD7nMFpps',
     ];
 
-    private const SHARED_SECRET = 'nlbZHYFxNdNyg0KDv4QmnPsxbqPagGpI9tqneYz-kMQ';
+    private const string SHARED_SECRET = 'nlbZHYFxNdNyg0KDv4QmnPsxbqPagGpI9tqneYz-kMQ';
 
     /**
      * @param array<string, string> $secrets

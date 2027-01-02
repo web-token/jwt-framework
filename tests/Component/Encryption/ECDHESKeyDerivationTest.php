@@ -28,7 +28,7 @@ use const OPENSSL_RAW_DATA;
  */
 final class ECDHESKeyDerivationTest extends TestCase
 {
-    private const RECIPIENT_KEY = [
+    private const array RECIPIENT_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'weNJy2HscCSM6AEDTDg04biOvhFhyyWvOHQfeF_PxMQ',
@@ -36,14 +36,14 @@ final class ECDHESKeyDerivationTest extends TestCase
         'd' => 'VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw',
     ];
 
-    private const EPHEMERAL_PUBLIC_KEY = [
+    private const array EPHEMERAL_PUBLIC_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'gI0GAILBdu7T53akrFmMyGcsF3n5dO7MmwNBHKW5SV0',
         'y' => 'SLW_xSffzlPWrHEVI30DHM_4egVwt3NQqeUD7nMFpps',
     ];
 
-    private const PAYLOAD = 'Live long and prosper.';
+    private const string PAYLOAD = 'Live long and prosper.';
 
     /**
      * The expected keys were computed with the Concat KDF of the Python "cryptography" package, using the shared

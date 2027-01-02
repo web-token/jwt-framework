@@ -36,19 +36,19 @@ final class RSAKey
      * and of 64 bits at most whatever the modulus, a limit OpenSSL applies above 3072 bits only. RSA-PSS and RSAES
      * compute the public operation in PHP, at a cost set by these lengths.
      */
-    private const MAX_MODULUS_LENGTH = 2048;
+    private const int MAX_MODULUS_LENGTH = 2048;
 
-    private const MAX_PUBLIC_EXPONENT_LENGTH = 8;
+    private const int MAX_PUBLIC_EXPONENT_LENGTH = 8;
 
     /**
      * AlgorithmIdentifier of rsaEncryption (1.2.840.113549.1.1.1) with NULL parameters, in DER.
      */
-    private const RSA_ALGORITHM_IDENTIFIER = "\x30\x0D\x06\x09\x2A\x86\x48\x86\xF7\x0D\x01\x01\x01\x05\x00";
+    private const string RSA_ALGORITHM_IDENTIFIER = "\x30\x0D\x06\x09\x2A\x86\x48\x86\xF7\x0D\x01\x01\x01\x05\x00";
 
     /**
      * The members of a private key, as openssl_pkey_new() names them.
      */
-    private const OPENSSL_MEMBERS = [
+    private const array OPENSSL_MEMBERS = [
         'n' => 'n',
         'e' => 'e',
         'd' => 'd',
@@ -57,7 +57,7 @@ final class RSAKey
     /**
      * The CRT members, handed to OpenSSL only when all of them are present, as exponentiate() uses them.
      */
-    private const OPENSSL_CRT_MEMBERS = [
+    private const array OPENSSL_CRT_MEMBERS = [
         'p' => 'p',
         'q' => 'q',
         'dp' => 'dmp1',

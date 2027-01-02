@@ -21,7 +21,7 @@ final readonly class JWELoader implements JWELoaderInterface
     /**
      * The maximum number of recipients of a token when no other is set.
      */
-    public const DEFAULT_MAX_RECIPIENTS = 10;
+    public const int DEFAULT_MAX_RECIPIENTS = 10;
 
     /**
      * @param int $maxRecipients A token with more recipients is rejected before any of them is processed

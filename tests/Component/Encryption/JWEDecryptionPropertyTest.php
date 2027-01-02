@@ -30,13 +30,13 @@ use function strlen;
  */
 final class JWEDecryptionPropertyTest extends EncryptionTestCase
 {
-    private const KEY_ENCRYPTION_ALGORITHMS = [
+    private const array KEY_ENCRYPTION_ALGORITHMS = [
         'A128KW' => 16,
         'A192KW' => 24,
         'A256KW' => 32,
     ];
 
-    private const CONTENT_ENCRYPTION_ALGORITHMS = ['A128GCM', 'A256GCM', 'A128CBC-HS256', 'A256CBC-HS512'];
+    private const array CONTENT_ENCRYPTION_ALGORITHMS = ['A128GCM', 'A256GCM', 'A128CBC-HS256', 'A256CBC-HS512'];
 
     #[Test]
     #[DataProvider('seeds')]

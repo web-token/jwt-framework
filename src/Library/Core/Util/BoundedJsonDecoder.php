@@ -26,7 +26,7 @@ use const JSON_ERROR_DEPTH;
  */
 final class BoundedJsonDecoder
 {
-    public const MAX_VALUES = 4096;
+    public const int MAX_VALUES = 4096;
 
     private int $remainingValues = self::MAX_VALUES;
 

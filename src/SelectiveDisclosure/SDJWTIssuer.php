@@ -75,36 +75,36 @@ use const SORT_STRING;
  */
 final readonly class SDJWTIssuer implements SDJWTIssuerInterface
 {
-    private const RESERVED_CLAIM_NAMES = ['_sd', '...', '_sd_alg'];
+    private const array RESERVED_CLAIM_NAMES = ['_sd', '...', '_sd_alg'];
 
-    private const VALIDITY_CLAIMS = ['iss', 'aud', 'exp', 'nbf', 'cnf'];
+    private const array VALIDITY_CLAIMS = ['iss', 'aud', 'exp', 'nbf', 'cnf'];
 
     /**
      * The parameters of the unprotected header that carry the Disclosures and the Key Binding JWT in the JWS JSON
      * serialization (section 8.1).
      */
-    private const RESERVED_HEADER_PARAMETERS = ['disclosures', 'kb_jwt'];
+    private const array RESERVED_HEADER_PARAMETERS = ['disclosures', 'kb_jwt'];
 
     /**
      * The size, in bytes, of the random value a decoy digest is computed from.
      */
-    private const DECOY_SIZE = 16;
+    private const int DECOY_SIZE = 16;
 
     /**
      * A part of a JWS that stands for a protected header or a signature in the SD-JWT the bounds are checked on: the
      * parts are base64url strings, which hold no JSON value of their own.
      */
-    private const PLACEHOLDER_PART = 'A';
+    private const string PLACEHOLDER_PART = 'A';
 
     /**
      * The refusal of the claims whose SD-JWT holds more JSON values than the Holder and the Verifier decode. In the
      * JWS JSON serialization, the values of the unprotected headers count with those of the Disclosures.
      */
-    private const COMPACT_BUDGET_MESSAGE = 'The Disclosures of the SD-JWT hold more JSON values than the %d the Holder and the Verifier decode.';
+    private const string COMPACT_BUDGET_MESSAGE = 'The Disclosures of the SD-JWT hold more JSON values than the %d the Holder and the Verifier decode.';
 
-    private const JSON_BUDGET_MESSAGE = 'The Disclosures and the unprotected headers of the SD-JWT hold more JSON values than the %d the Holder and the Verifier decode.';
+    private const string JSON_BUDGET_MESSAGE = 'The Disclosures and the unprotected headers of the SD-JWT hold more JSON values than the %d the Holder and the Verifier decode.';
 
-    private const HEADER_DEPTH_MESSAGE = 'The unprotected headers of the SD-JWT are nested more deeply than the Holder and the Verifier decode.';
+    private const string HEADER_DEPTH_MESSAGE = 'The unprotected headers of the SD-JWT are nested more deeply than the Holder and the Verifier decode.';
 
     private int $maximumDecoyDigests;
 

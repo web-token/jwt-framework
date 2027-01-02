@@ -31,15 +31,15 @@ use function sprintf;
  */
 final class IssuerBoundsTest extends SelectiveDisclosureTestCase
 {
-    private const DEPTH_MESSAGE = 'The processed payload of the SD-JWT is nested more than 64 levels deep.';
+    private const string DEPTH_MESSAGE = 'The processed payload of the SD-JWT is nested more than 64 levels deep.';
 
-    private const BUDGET_MESSAGE = 'The Disclosures of the SD-JWT hold more JSON values than the 4096 the Holder and the Verifier decode.';
+    private const string BUDGET_MESSAGE = 'The Disclosures of the SD-JWT hold more JSON values than the 4096 the Holder and the Verifier decode.';
 
-    private const JSON_BUDGET_MESSAGE = 'The Disclosures and the unprotected headers of the SD-JWT hold more JSON values than the 4096 the Holder and the Verifier decode.';
+    private const string JSON_BUDGET_MESSAGE = 'The Disclosures and the unprotected headers of the SD-JWT hold more JSON values than the 4096 the Holder and the Verifier decode.';
 
-    private const HEADER_DEPTH_MESSAGE = 'The unprotected headers of the SD-JWT are nested more deeply than the Holder and the Verifier decode.';
+    private const string HEADER_DEPTH_MESSAGE = 'The unprotected headers of the SD-JWT are nested more deeply than the Holder and the Verifier decode.';
 
-    private const PROTECTED_HEADER = [
+    private const array PROTECTED_HEADER = [
         'alg' => 'ES256',
         'typ' => 'example+sd-jwt',
     ];

@@ -19,7 +19,7 @@ use function str_contains;
  */
 final class Base64UrlSafeTest extends TestCase
 {
-    private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    private const string ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
     #[Test]
     #[DataProvider('validEncodings')]

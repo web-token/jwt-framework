@@ -40,11 +40,11 @@ final class LargeJsonDocumentTest extends TestCase
 {
     use ExceptionTraceArgumentsTrait;
 
-    private const URL = 'https://keys.example.com/jwks';
+    private const string URL = 'https://keys.example.com/jwks';
 
-    private const REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
+    private const string REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
 
-    private const SECRET = 'GawgguFyGrWKav7AX4VKUg';
+    private const string SECRET = 'GawgguFyGrWKav7AX4VKUg';
 
     /**
      * @param list<mixed> $arguments

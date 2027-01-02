@@ -27,7 +27,7 @@ final readonly class NamedInformationHash
      *
      * @var array<non-empty-string, non-empty-string>
      */
-    private const ALGORITHMS = [
+    private const array ALGORITHMS = [
         'sha-256' => 'sha256',
         'sha-384' => 'sha384',
         'sha-512' => 'sha512',

@@ -23,9 +23,9 @@ use const JSON_THROW_ON_ERROR;
  */
 final class X5UFactoryTest extends TestCase
 {
-    private const CERTIFICATE = __DIR__ . '/RSA/PEM/2048b-rsa-example-cert.pem';
+    private const string CERTIFICATE = __DIR__ . '/RSA/PEM/2048b-rsa-example-cert.pem';
 
-    private const THUMBPRINT = 'B4plbjZwSZyZG7AnRoIFive9wF_EYsYF8PiVgXmBbNc';
+    private const string THUMBPRINT = 'B4plbjZwSZyZG7AnRoIFive9wF_EYsYF8PiVgXmBbNc';
 
     #[Test]
     #[DataProvider('entriesThatNameALocalFile')]

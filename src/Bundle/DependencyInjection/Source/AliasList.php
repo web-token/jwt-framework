@@ -16,9 +16,9 @@ use function is_string;
  */
 final readonly class AliasList
 {
-    private const ADDED_UP = "\0";
+    private const string ADDED_UP = "\0";
 
-    private const REPLACED = "\1";
+    private const string REPLACED = "\1";
 
     /**
      * Keys each listed alias by itself, so that the lists add up.

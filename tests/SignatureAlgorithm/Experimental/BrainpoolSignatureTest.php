@@ -23,7 +23,7 @@ use function strlen;
  */
 final class BrainpoolSignatureTest extends TestCase
 {
-    private const MESSAGE = 'Live long and prosper.';
+    private const string MESSAGE = 'Live long and prosper.';
 
     #[Test]
     #[DataProvider('algorithms')]

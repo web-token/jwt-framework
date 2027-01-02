@@ -21,7 +21,7 @@ use function strlen;
  */
 final readonly class Blake2b implements MacAlgorithm
 {
-    private const MINIMUM_KEY_LENGTH = 32;
+    private const int MINIMUM_KEY_LENGTH = 32;
 
     public function __construct()
     {

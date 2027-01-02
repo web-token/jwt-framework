@@ -28,7 +28,7 @@ use const JSON_THROW_ON_ERROR;
  */
 final class JKUFactoryRedirectsTest extends TestCase
 {
-    private const URL = 'https://keys.example.com/keys';
+    private const string URL = 'https://keys.example.com/keys';
 
     private ?IsolatedKernel $kernel = null;
 

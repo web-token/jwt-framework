@@ -50,25 +50,25 @@ use const OPENSSL_KEYTYPE_X448;
  */
 final readonly class OKPKey
 {
-    public const CURVE_ED25519 = 'Ed25519';
+    public const string CURVE_ED25519 = 'Ed25519';
 
-    public const CURVE_ED448 = 'Ed448';
+    public const string CURVE_ED448 = 'Ed448';
 
-    public const CURVE_X25519 = 'X25519';
+    public const string CURVE_X25519 = 'X25519';
 
-    public const CURVE_X448 = 'X448';
+    public const string CURVE_X448 = 'X448';
 
     /**
      * The size in bytes of the "x" and "d" parameters of each curve (RFC 8032 section 5, RFC 7748 section 5).
      */
-    public const KEY_SIZES = [
+    public const array KEY_SIZES = [
         self::CURVE_ED25519 => 32,
         self::CURVE_ED448 => 57,
         self::CURVE_X25519 => 32,
         self::CURVE_X448 => 56,
     ];
 
-    private const ED25519_SMALL_ORDER_POINTS = [
+    private const array ED25519_SMALL_ORDER_POINTS = [
         '0000000000000000000000000000000000000000000000000000000000000000', // y = 0, order 4
         '0100000000000000000000000000000000000000000000000000000000000000', // y = 1, order 1
         '26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05', // order 8
@@ -78,11 +78,11 @@ final readonly class OKPKey
         'eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f', // y = p + 1, order 1
     ];
 
-    private const ED25519_PRIME = '57896044618658097711785492504343953926634992332820282019728792003956564819949'; // 2^255 - 19
+    private const string ED25519_PRIME = '57896044618658097711785492504343953926634992332820282019728792003956564819949'; // 2^255 - 19
 
-    private const ED25519_D = '37095705934669439343138083508754565189542113879843219016388785533085940283555'; // -121665 / 121666
+    private const string ED25519_D = '37095705934669439343138083508754565189542113879843219016388785533085940283555'; // -121665 / 121666
 
-    private const ED448_SMALL_ORDER_POINTS = [
+    private const array ED448_SMALL_ORDER_POINTS = [
         '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', // y = 0, order 4
         '010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000', // y = 1, order 1
         'fefffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffffffffffffffffffffffffffffffffffffffffffffffffff00', // y = p - 1, order 2
@@ -93,7 +93,7 @@ final readonly class OKPKey
     /**
      * The OpenSSL key type of each curve.
      */
-    private const OPENSSL_KEY_TYPES = [
+    private const array OPENSSL_KEY_TYPES = [
         self::CURVE_X25519 => OPENSSL_KEYTYPE_X25519,
         self::CURVE_ED25519 => OPENSSL_KEYTYPE_ED25519,
         self::CURVE_X448 => OPENSSL_KEYTYPE_X448,
@@ -103,7 +103,7 @@ final readonly class OKPKey
     /**
      * The member of openssl_pkey_get_details() that carries the raw key material of each curve.
      */
-    private const OPENSSL_DETAILS_KEYS = [
+    private const array OPENSSL_DETAILS_KEYS = [
         self::CURVE_X25519 => 'x25519',
         self::CURVE_ED25519 => 'ed25519',
         self::CURVE_X448 => 'x448',

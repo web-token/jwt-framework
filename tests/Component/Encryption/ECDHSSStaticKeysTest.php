@@ -22,9 +22,9 @@ use RuntimeException;
  */
 final class ECDHSSStaticKeysTest extends EncryptionTestCase
 {
-    private const PAYLOAD = 'Live long and prosper.';
+    private const string PAYLOAD = 'Live long and prosper.';
 
-    private const KEYS = [
+    private const array KEYS = [
         'P-256' => [
             'sender' => [
                 'kty' => 'EC',
@@ -78,7 +78,7 @@ final class ECDHSSStaticKeysTest extends EncryptionTestCase
         ],
     ];
 
-    private const ALGORITHMS = ['ECDH-SS', 'ECDH-SS+A128KW', 'ECDH-SS+A192KW', 'ECDH-SS+A256KW'];
+    private const array ALGORITHMS = ['ECDH-SS', 'ECDH-SS+A128KW', 'ECDH-SS+A192KW', 'ECDH-SS+A256KW'];
 
     #[Test]
     #[DataProvider('curves')]

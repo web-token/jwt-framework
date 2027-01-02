@@ -62,17 +62,17 @@ use const E_USER_DEPRECATED;
  */
 final class ContentTypeHeaderLocationTest extends TestCase
 {
-    private const CLAIMS = '{"iss":"issuer.example","sub":"alice"}';
+    private const string CLAIMS = '{"iss":"issuer.example","sub":"alice"}';
 
-    private const ENCRYPTION_KEY = 'kek-A128KW-01234';
+    private const string ENCRYPTION_KEY = 'kek-A128KW-01234';
 
-    private const OTHER_ENCRYPTION_KEY = 'kek-A128KW-56789';
+    private const string OTHER_ENCRYPTION_KEY = 'kek-A128KW-56789';
 
-    private const SIGNATURE_KEY = 'the HS256 key of the issuer of the token';
+    private const string SIGNATURE_KEY = 'the HS256 key of the issuer of the token';
 
-    private const OTHER_SIGNATURE_KEY = 'the HS256 key of someone else entirely';
+    private const string OTHER_SIGNATURE_KEY = 'the HS256 key of someone else entirely';
 
-    private const REFUSAL = 'The "cty" header parameter must be in the protected header.';
+    private const string REFUSAL = 'The "cty" header parameter must be in the protected header.';
 
     /**
      * @param list<bool> $policy

@@ -66,34 +66,34 @@ final readonly class SDJWT implements Stringable
     /**
      * The hash algorithm of an SD-JWT without "_sd_alg" claim (section 4.1.1).
      */
-    public const DEFAULT_HASH_ALGORITHM = 'sha-256';
+    public const string DEFAULT_HASH_ALGORITHM = 'sha-256';
 
     /**
      * The type of the Key Binding JWTs, their "typ" header parameter (section 4.3).
      */
-    public const KEY_BINDING_JWT_TYPE = 'kb+jwt';
+    public const string KEY_BINDING_JWT_TYPE = 'kb+jwt';
 
     /**
      * A JWS in compact serialization whose three parts are not empty, as the ABNF of section 4 requires.
      */
-    private const COMPACT_JWS = '/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/';
+    private const string COMPACT_JWS = '/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/';
 
     /**
      * A part of a JWS in the JSON serialization that is not empty, as each part of the compact format: the payload, a
      * protected header or a signature.
      */
-    private const JWS_PART = '/^[A-Za-z0-9_-]+$/';
+    private const string JWS_PART = '/^[A-Za-z0-9_-]+$/';
 
     /**
      * The parameters of the unprotected header that carry the Disclosures and the Key Binding JWT in the JWS JSON
      * serialization (section 8.1).
      */
-    private const HEADER_PARAMETERS = ['disclosures', 'kb_jwt'];
+    private const array HEADER_PARAMETERS = ['disclosures', 'kb_jwt'];
 
     /**
      * The white space a JSON text may start with.
      */
-    private const JSON_WHITE_SPACE = " \t\n\r";
+    private const string JSON_WHITE_SPACE = " \t\n\r";
 
     /**
      * @param string $issuerSignedJwt the Issuer-signed JWT in compact serialization; in the JWS JSON serialization, its

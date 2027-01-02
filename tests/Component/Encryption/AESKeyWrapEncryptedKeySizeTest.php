@@ -35,11 +35,11 @@ use function substr;
  */
 final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
 {
-    private const PAYLOAD = 'Live long and prosper.';
+    private const string PAYLOAD = 'Live long and prosper.';
 
-    private const INVALID_SIZE = InvalidArgumentException::class . ': Invalid encrypted key size';
+    private const string INVALID_SIZE = InvalidArgumentException::class . ': Invalid encrypted key size';
 
-    private const CONTENT_ENCRYPTION_ALGORITHMS = [
+    private const array CONTENT_ENCRYPTION_ALGORITHMS = [
         'A128GCM',
         'A192GCM',
         'A256GCM',
@@ -48,7 +48,7 @@ final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
         'A256CBC-HS512',
     ];
 
-    private const RECIPIENT_KEY = [
+    private const array RECIPIENT_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'weNJy2HscCSM6AEDTDg04biOvhFhyyWvOHQfeF_PxMQ',
@@ -56,7 +56,7 @@ final class AESKeyWrapEncryptedKeySizeTest extends EncryptionTestCase
         'd' => 'VEmDZpDXXK8p8N0Cndsxs924q6nS1RXFASRl6BfUqdw',
     ];
 
-    private const SENDER_KEY = [
+    private const array SENDER_KEY = [
         'kty' => 'EC',
         'crv' => 'P-256',
         'x' => 'gI0GAILBdu7T53akrFmMyGcsF3n5dO7MmwNBHKW5SV0',

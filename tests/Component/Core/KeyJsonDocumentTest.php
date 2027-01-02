@@ -29,9 +29,9 @@ final class KeyJsonDocumentTest extends TestCase
 {
     use ExceptionTraceArgumentsTrait;
 
-    private const REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
+    private const string REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
 
-    private const SECRET = 'GawgguFyGrWKav7AX4VKUg';
+    private const string SECRET = 'GawgguFyGrWKav7AX4VKUg';
 
     /**
      * @param class-string<JWK|JWKSet> $class

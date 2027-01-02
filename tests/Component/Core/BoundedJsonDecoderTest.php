@@ -21,9 +21,9 @@ use const JSON_ERROR_SYNTAX;
  */
 final class BoundedJsonDecoderTest extends TestCase
 {
-    private const TOO_MANY_VALUES = 'The JSON documents of the token hold more JSON values than the 4096 that are decoded.';
+    private const string TOO_MANY_VALUES = 'The JSON documents of the token hold more JSON values than the 4096 that are decoded.';
 
-    private const TOO_DEEP = 'A JSON document of the token is nested too deeply.';
+    private const string TOO_DEEP = 'A JSON document of the token is nested too deeply.';
 
     #[Test]
     public function aDocumentAtTheBoundIsDecoded(): void

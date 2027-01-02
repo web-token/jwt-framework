@@ -27,7 +27,7 @@ use const JSON_ERROR_UTF8;
  */
 final class JsonConverterTest extends TestCase
 {
-    private const REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
+    private const string REFUSED = 'The JSON document holds more JSON values than the 4096 that are decoded.';
 
     #[Test]
     public function iCanConvertAnObjectIntoAJsonString(): void
