@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jose\Bundle\JoseFramework\DependencyInjection\Source\KeyManagement\JWKSetSource;
 
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
@@ -26,6 +27,8 @@ interface JWKSetSource
 
     /**
      * Adds configuration nodes for this service.
+     *
+     * @param ArrayNodeDefinition $builder
      */
     public function addConfiguration(NodeDefinition $builder): void;
 }
