@@ -8,6 +8,7 @@ use Jose\Component\Core\Exception\InvalidArgumentException;
 use Jose\Component\Core\JWT;
 use Jose\Component\Core\Util\HeaderParameterChecker;
 use Jose\Component\Core\Util\InheritanceChecker;
+use Jose\Component\Encryption\JWE;
 use function array_key_exists;
 use function count;
 use function get_debug_type;
@@ -31,6 +32,28 @@ use function trigger_deprecation;
  */
 class HeaderCheckerManager implements HeaderCheckerManagerInterface
 {
+    /**
+     * The header parameters defined by RFC 7515, for any token.
+     */
+    private const SPECIFICATION_HEADER_PARAMETERS = [
+        'alg',
+        'jku',
+        'jwk',
+        'kid',
+        'x5u',
+        'x5c',
+        'x5t',
+        'x5t#S256',
+        'typ',
+        'cty',
+        'crit',
+    ];
+
+    /**
+     * The header parameters RFC 7516 and RFC 7518 add for the encrypted tokens.
+     */
+    private const ENCRYPTION_HEADER_PARAMETERS = ['enc', 'zip', 'epk', 'apu', 'apv', 'iv', 'tag', 'p2s', 'p2c'];
+
     /**
      * @var array<string, HeaderChecker>
      */
@@ -97,7 +120,7 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
                 $tokenType->retrieveTokenHeaders($jwt, $index, $protected, $unprotected);
                 HeaderParameterChecker::checkDuplicates($protected, $unprotected);
                 $this->checkMandatoryHeaderParameters($mandatoryHeaderParameters, $protected, $unprotected);
-                $this->checkHeaders($protected, $unprotected);
+                $this->checkHeaders($protected, $unprotected, $jwt instanceof JWE);
 
                 return;
             }
@@ -128,7 +151,7 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
         }
     }
 
-    private function checkHeaders(array $protected, array $header): void
+    private function checkHeaders(array $protected, array $header, bool $isEncrypted): void
     {
         $checkedHeaderParameters = [];
         foreach ($this->checkers as $headerParameter => $checker) {
@@ -152,14 +175,21 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
                 }
             }
         }
-        $this->checkCriticalHeader($protected, $header, $checkedHeaderParameters);
+        $this->checkCriticalHeader($protected, $header, $checkedHeaderParameters, $isEncrypted);
     }
 
     /**
+     * The list names the extensions the recipient must understand: it is not empty, it has no duplicate and it does not
+     * contain the header parameters of the specification (RFC 7515 section 4.1.11 and RFC 7516 section 4.1.13).
+     *
      * @param string[] $checkedHeaderParameters
      */
-    private function checkCriticalHeader(array $protected, array $header, array $checkedHeaderParameters): void
-    {
+    private function checkCriticalHeader(
+        array $protected,
+        array $header,
+        array $checkedHeaderParameters,
+        bool $isEncrypted
+    ): void {
         if (array_key_exists('crit', $protected)) {
             $crit = $protected['crit'];
             if (! is_array($crit) || $crit !== array_filter($crit, is_string(...))) {
@@ -175,6 +205,26 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
                     'One or more header parameters are marked as critical, but they are missing or have not been checked: %s.',
                     implode(', ', array_values($diff))
                 ), 'crit', $protected['crit']);
+            }
+            if ($crit === []) {
+                throw new InvalidHeaderException('The header "crit" must not be an empty list.', 'crit', $crit);
+            }
+            if ($crit !== array_unique($crit)) {
+                throw new InvalidHeaderException(
+                    'The header "crit" must not contain duplicated header parameters.',
+                    'crit',
+                    $crit
+                );
+            }
+            $specified = array_intersect($crit, [
+                ...self::SPECIFICATION_HEADER_PARAMETERS,
+                ...($isEncrypted ? self::ENCRYPTION_HEADER_PARAMETERS : []),
+            ]);
+            if ($specified !== []) {
+                throw new InvalidHeaderException(sprintf(
+                    'The header "crit" must only list extensions, but it contains header parameters defined by the specification: %s.',
+                    implode(', ', $specified)
+                ), 'crit', $crit);
             }
         } elseif (array_key_exists('crit', $header)) {
             throw new InvalidHeaderException('The header parameter "crit" must be protected.', 'crit', $header['crit']);
