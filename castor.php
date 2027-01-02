@@ -36,13 +36,13 @@ function checkLicenses(
     $licenses = json_decode((string) $result->getOutput(), true);
     $disallowed = array_filter(
         $licenses['dependencies'],
-        static fn (array $info, $name) => ! in_array($name, $allowedExceptions, true)
+        static fn (array $info, $name): bool => ! in_array($name, $allowedExceptions, true)
             && count(array_diff($info['license'], $allowedLicenses)) === 1,
         \ARRAY_FILTER_USE_BOTH
     );
     $allowed = array_filter(
         $licenses['dependencies'],
-        static fn (array $info, $name) => in_array($name, $allowedExceptions, true)
+        static fn (array $info, $name): bool => in_array($name, $allowedExceptions, true)
             || count(array_diff($info['license'], $allowedLicenses)) === 0,
         \ARRAY_FILTER_USE_BOTH
     );
@@ -51,7 +51,7 @@ function checkLicenses(
             ->table(
                 ['Package', 'License'],
                 array_map(
-                    static fn ($name, $info) => [$name, implode(', ', $info['license'])],
+                    static fn ($name, $info): array => [$name, implode(', ', $info['license'])],
                     array_keys($disallowed),
                     $disallowed
                 )
@@ -64,7 +64,7 @@ function checkLicenses(
         ->table(
             ['Package', 'License'],
             array_map(
-                static fn ($name, $info) => [$name, implode(', ', $info['license'])],
+                static fn ($name, $info): array => [$name, implode(', ', $info['license'])],
                 array_keys($allowed),
                 $allowed
             )

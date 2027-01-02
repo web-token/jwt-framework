@@ -7,6 +7,7 @@ namespace Jose\Tests\Component\Core;
 use InvalidArgumentException;
 use Jose\Component\Checker\AlgorithmChecker;
 use Jose\Component\Checker\InvalidHeaderException;
+use Jose\Component\Core\Algorithm;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\Exception\DecryptionFailedException;
 use Jose\Component\Core\Exception\EncryptionFailedException;
@@ -31,7 +32,9 @@ use Jose\Component\Core\Exception\UnsupportedSerializerException;
 use Jose\Component\Core\JWK;
 use Jose\Component\Core\JWKSet;
 use Jose\Component\Core\Util\Base64UrlSafe;
+use Jose\Component\Encryption\JWE;
 use Jose\Component\Encryption\JWEBuilder;
+use Jose\Component\Signature\JWS;
 use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\Component\Signature\Serializer\JWSSerializerManager;
@@ -109,7 +112,7 @@ final class JoseExceptionTest extends TestCase
     {
         $manager = new AlgorithmManager([]);
 
-        $throwable = self::capture(static fn () => $manager->get('HS256'));
+        $throwable = self::capture(static fn (): Algorithm => $manager->get('HS256'));
 
         static::assertInstanceOf(UnsupportedAlgorithmException::class, $throwable);
         static::assertInstanceOf(InvalidArgumentException::class, $throwable);
@@ -118,7 +121,7 @@ final class JoseExceptionTest extends TestCase
     #[Test]
     public function anInvalidKeyIsReported(): void
     {
-        $throwable = self::capture(static fn () => new JWK([
+        $throwable = self::capture(static fn (): JWK => new JWK([
             'foo' => 'bar',
         ]));
 
@@ -129,7 +132,7 @@ final class JoseExceptionTest extends TestCase
     #[Test]
     public function anInvalidKeySetIsReported(): void
     {
-        $throwable = self::capture(static fn () => JWKSet::createFromKeyData([]));
+        $throwable = self::capture(static fn (): JWKSet => JWKSet::createFromKeyData([]));
 
         static::assertInstanceOf(InvalidKeySetException::class, $throwable);
         static::assertInstanceOf(InvalidArgumentException::class, $throwable);
@@ -138,7 +141,7 @@ final class JoseExceptionTest extends TestCase
     #[Test]
     public function aMalformedBase64UrlStringIsReported(): void
     {
-        $throwable = self::capture(static fn () => Base64UrlSafe::decode('a', true));
+        $throwable = self::capture(static fn (): string => Base64UrlSafe::decode('a', true));
 
         static::assertInstanceOf(JoseException::class, $throwable);
         static::assertInstanceOf(RangeException::class, $throwable);
@@ -150,8 +153,8 @@ final class JoseExceptionTest extends TestCase
     #[Test]
     public function aMissingPayloadIsReportedTheSameWayByBothBuilders(): void
     {
-        $fromJws = self::capture(static fn () => (new JWSBuilder(new AlgorithmManager([])))->build());
-        $fromJwe = self::capture(static fn () => (new JWEBuilder(new AlgorithmManager([]), new AlgorithmManager([])))->build());
+        $fromJws = self::capture(static fn (): JWS => (new JWSBuilder(new AlgorithmManager([])))->build());
+        $fromJwe = self::capture(static fn (): JWE => (new JWEBuilder(new AlgorithmManager([]), new AlgorithmManager([])))->build());
 
         static::assertSame(MissingPayloadException::class, $fromJws::class);
         static::assertSame(MissingPayloadException::class, $fromJwe::class);
@@ -166,7 +169,7 @@ final class JoseExceptionTest extends TestCase
     {
         $manager = new JWSSerializerManager([new CompactSerializer()]);
 
-        $throwable = self::capture(static fn () => $manager->unserialize('Hello world!'));
+        $throwable = self::capture(static fn (): JWS => $manager->unserialize('Hello world!'));
 
         static::assertInstanceOf(InvalidSerializationException::class, $throwable);
         static::assertInstanceOf(JoseException::class, $throwable->getPrevious());

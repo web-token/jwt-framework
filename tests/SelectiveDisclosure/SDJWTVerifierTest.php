@@ -15,6 +15,7 @@ use Jose\Component\Signature\Serializer\CompactSerializer;
 use Jose\SelectiveDisclosure\Disclosure;
 use Jose\SelectiveDisclosure\SDJWT;
 use Jose\SelectiveDisclosure\SDJWTVerifier;
+use Jose\SelectiveDisclosure\VerifiedSDJWT;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use function array_slice;
@@ -88,7 +89,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd' => [$givenName->digest()],
         ]), [$givenName->toString(), $familyName->toString()]);
 
-        self::assertRejected('A Disclosure is not referenced by the SD-JWT.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('A Disclosure is not referenced by the SD-JWT.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -103,7 +104,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
         static::assertSame('street_address', $streetAddress['claim']);
         $token = self::token(explode('~', (string) $example['sd_jwt'])[0], [$streetAddress['disclosure']]);
 
-        self::assertRejected('A Disclosure is not referenced by the SD-JWT.', static fn () => self::verifier()->verify($token, self::rfcIssuerKey()));
+        self::assertRejected('A Disclosure is not referenced by the SD-JWT.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::rfcIssuerKey()));
     }
 
     #[Test]
@@ -114,7 +115,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd' => [$givenName->digest()],
         ]), [$givenName->toString(), $givenName->toString()]);
 
-        self::assertRejected('A Disclosure is presented more than once.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('A Disclosure is presented more than once.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -131,7 +132,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
 
         self::assertRejected(
             'The digest "' . $digest . '" appears more than once in the SD-JWT.',
-            static fn () => self::verifier()->verify($token, self::issuerKey())
+            static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey())
         );
     }
 
@@ -192,7 +193,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
 
         self::assertRejected(
             'The claim name "' . $claimName . '" cannot be selectively disclosed.',
-            static fn () => self::verifier()->verify($token, self::issuerKey())
+            static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey())
         );
     }
 
@@ -216,7 +217,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd' => [$us->digest()],
         ]), [$us->toString()]);
 
-        self::assertRejected('The Disclosure of an array element is referenced by an object.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The Disclosure of an array element is referenced by an object.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     #[Test]
@@ -229,7 +230,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             ]],
         ]), [$givenName->toString()]);
 
-        self::assertRejected('The Disclosure of an object property is referenced by an array.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The Disclosure of an object property is referenced by an array.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -244,7 +245,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             'sub' => 'user_42',
         ]), [$sub->toString()]);
 
-        self::assertRejected('The disclosed claim "sub" already exists.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The disclosed claim "sub" already exists.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     #[Test]
@@ -256,7 +257,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd' => [$first->digest(), $second->digest()],
         ]), [$first->toString(), $second->toString()]);
 
-        self::assertRejected('The disclosed claim "given_name" already exists.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The disclosed claim "given_name" already exists.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     #[Test]
@@ -270,7 +271,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             ],
         ]), [$twelve->toString()]);
 
-        self::assertRejected('The disclosed claim "12" already exists.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The disclosed claim "12" already exists.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -284,7 +285,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         $token = self::token(self::sign($payload));
 
-        self::assertRejected($message, static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected($message, static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -338,7 +339,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd_alg' => $hashAlgorithm,
         ]));
 
-        self::assertRejected($message, static fn () => self::verifier(hashAlgorithms: $acceptedHashAlgorithms)->verify($token, self::issuerKey()));
+        self::assertRejected($message, static fn (): VerifiedSDJWT => self::verifier(hashAlgorithms: $acceptedHashAlgorithms)->verify($token, self::issuerKey()));
     }
 
     /**
@@ -383,7 +384,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd' => [$givenName->digest('sha-512')],
         ]), [$givenName->toString()]);
 
-        self::assertRejected('A Disclosure is not referenced by the SD-JWT.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('A Disclosure is not referenced by the SD-JWT.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -399,7 +400,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
         $payload = Base64UrlSafe::encodeUnpadded('{"_sd":["' . $givenName->digest() . '"],"admin":true}');
         $token = self::token($header . '.' . $payload . '.' . $signature, [$givenName->toString()]);
 
-        self::assertRejected('The Issuer-signed JWT cannot be verified.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The Issuer-signed JWT cannot be verified.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     #[Test]
@@ -412,7 +413,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             'typ' => 'example+sd-jwt',
         ], (new JWKFactory())->ec('P-256')));
 
-        self::assertRejected('The Issuer-signed JWT cannot be verified.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The Issuer-signed JWT cannot be verified.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -423,7 +424,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         $token = Base64UrlSafe::encodeUnpadded('{"alg":"none"}') . '.' . Base64UrlSafe::encodeUnpadded('{"sub":"user_42"}') . '.~';
 
-        self::assertRejected('The Issuer-signed JWT must be a JWS in compact serialization.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The Issuer-signed JWT must be a JWS in compact serialization.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -442,7 +443,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
         ], $key));
         $verifier = new SDJWTVerifier(self::jwsLoader(), self::clock());
 
-        self::assertRejected('The Issuer-signed JWT must be signed with a digital signature algorithm.', static fn () => $verifier->verify($token, $key));
+        self::assertRejected('The Issuer-signed JWT must be signed with a digital signature algorithm.', static fn (): VerifiedSDJWT => $verifier->verify($token, $key));
     }
 
     /**
@@ -462,7 +463,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             'typ' => 'kb+jwt',
         ], $key));
 
-        self::assertRejected('The Key Binding JWT must be signed with a digital signature algorithm.', static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
+        self::assertRejected('The Key Binding JWT must be signed with a digital signature algorithm.', static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
     }
 
     /**
@@ -498,7 +499,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             'typ' => 'JWT',
         ]));
 
-        self::assertRejected('Unsupported type.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('Unsupported type.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -516,7 +517,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
 
         self::assertRejected(
             'The following claims are mandatory: iss.',
-            static fn () => self::verifier(mandatoryClaims: ['iss'])->verify(self::token($issuerSignedJwt), self::issuerKey())
+            static fn (): VerifiedSDJWT => self::verifier(mandatoryClaims: ['iss'])->verify(self::token($issuerSignedJwt), self::issuerKey())
         );
         static::assertSame(
             'https://issuer.example.com',
@@ -532,7 +533,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             '_sd' => [$exp->digest()],
         ]), [$exp->toString()]);
 
-        self::assertRejected('The token expired.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The token expired.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**
@@ -543,7 +544,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         self::assertRejected(
             'A Key Binding JWT is not expected.',
-            static fn () => self::verifier()->verify(self::example('section-5')['presentation'], self::rfcIssuerKey())
+            static fn (): VerifiedSDJWT => self::verifier()->verify(self::example('section-5')['presentation'], self::rfcIssuerKey())
         );
     }
 
@@ -558,7 +559,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
 
         self::assertRejected(
             'A Key Binding JWT is required.',
-            static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::rfcIssuerKey(), self::AUDIENCE, self::NONCE)
+            static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::rfcIssuerKey(), self::AUDIENCE, self::NONCE)
         );
     }
 
@@ -571,7 +572,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         self::assertRejected(
             'The Key Binding JWT is not bound to the SD-JWT.',
-            static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::rfcIssuerKey(), self::AUDIENCE, self::NONCE)
+            static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::rfcIssuerKey(), self::AUDIENCE, self::NONCE)
         );
     }
 
@@ -597,7 +598,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         self::assertRejected(
             'The Key Binding JWT is not intended for this audience.',
-            static fn () => self::verifier()->verifyWithKeyBinding(self::example('section-5')['presentation'], self::rfcIssuerKey(), 'https://other.example.org', self::NONCE)
+            static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding(self::example('section-5')['presentation'], self::rfcIssuerKey(), 'https://other.example.org', self::NONCE)
         );
     }
 
@@ -606,7 +607,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         self::assertRejected(
             'The nonce of the Key Binding JWT does not match.',
-            static fn () => self::verifier()->verifyWithKeyBinding(self::example('section-5')['presentation'], self::rfcIssuerKey(), self::AUDIENCE, '0987654321')
+            static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding(self::example('section-5')['presentation'], self::rfcIssuerKey(), self::AUDIENCE, '0987654321')
         );
     }
 
@@ -617,7 +618,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     #[DataProvider('keyBindingTimes')]
     public function theCreationTimeOfTheKeyBindingJwtIsWithinTheAcceptedWindow(int $now, int $drift, ?string $message): void
     {
-        $verification = static fn () => self::verifier($now, keyBindingMaxAge: 300, allowedTimeDrift: $drift)
+        $verification = static fn (): VerifiedSDJWT => self::verifier($now, keyBindingMaxAge: 300, allowedTimeDrift: $drift)
             ->verifyWithKeyBinding(self::example('section-5')['presentation'], self::rfcIssuerKey(), self::AUDIENCE, self::NONCE);
 
         if ($message === null) {
@@ -654,7 +655,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     {
         $sdJwt = self::boundSdJwt();
         $presentation = self::token($sdJwt->getIssuerSignedJwt(), [], self::keyBindingJwt($sdJwt, [], $header));
-        $verification = static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE);
+        $verification = static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE);
 
         if ($accepted) {
             static::assertTrue($verification()->hasKeyBinding());
@@ -706,7 +707,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
         $sdJwt = self::boundSdJwt();
         $presentation = self::token($sdJwt->getIssuerSignedJwt(), [], self::keyBindingJwt($sdJwt, $claims));
 
-        self::assertRejected($message, static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
+        self::assertRejected($message, static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
     }
 
     /**
@@ -766,7 +767,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             'typ' => 'kb+jwt',
         ], (new JWKFactory())->ec('P-256')));
 
-        self::assertRejected('The Key Binding JWT cannot be verified.', static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
+        self::assertRejected('The Key Binding JWT cannot be verified.', static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
     }
 
     /**
@@ -780,7 +781,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
         $sdJwt = SDJWT::fromString(self::token($issuerSignedJwt));
         $presentation = self::token($issuerSignedJwt, [], self::keyBindingJwt($sdJwt));
 
-        self::assertRejected($message, static fn () => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
+        self::assertRejected($message, static fn (): VerifiedSDJWT => self::verifier()->verifyWithKeyBinding($presentation, self::issuerKey(), self::AUDIENCE, self::NONCE));
     }
 
     /**
@@ -843,7 +844,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     public function theDefaultWindowOfTheKeyBindingJwtIsFiveMinutesWithoutDrift(int $now, ?string $message): void
     {
         $verifier = new SDJWTVerifier(self::jwsLoader(), self::clock($now), self::jwsLoader());
-        $verification = static fn () => $verifier->verifyWithKeyBinding(
+        $verification = static fn (): VerifiedSDJWT => $verifier->verifyWithKeyBinding(
             self::example('section-5')['presentation'],
             self::rfcIssuerKey(),
             self::AUDIENCE,
@@ -925,8 +926,8 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
     #[Test]
     public function aMalformedSdJwtIsRejected(): void
     {
-        self::assertRejected('The SD-JWT cannot be parsed.', static fn () => self::verifier()->verify('not an SD-JWT', self::issuerKey()));
-        self::assertRejected('A Disclosure of the SD-JWT is empty.', static fn () => self::verifier()->verify(self::sign([]) . '~~', self::issuerKey()));
+        self::assertRejected('The SD-JWT cannot be parsed.', static fn (): VerifiedSDJWT => self::verifier()->verify('not an SD-JWT', self::issuerKey()));
+        self::assertRejected('A Disclosure of the SD-JWT is empty.', static fn (): VerifiedSDJWT => self::verifier()->verify(self::sign([]) . '~~', self::issuerKey()));
     }
 
     #[Test]
@@ -941,7 +942,7 @@ final class SDJWTVerifierTest extends SelectiveDisclosureTestCase
             ->build();
         $token = self::token((new CompactSerializer())->serialize($jws, 0));
 
-        self::assertRejected('The payload of the Issuer-signed JWT must be a JSON object.', static fn () => self::verifier()->verify($token, self::issuerKey()));
+        self::assertRejected('The payload of the Issuer-signed JWT must be a JSON object.', static fn (): VerifiedSDJWT => self::verifier()->verify($token, self::issuerKey()));
     }
 
     /**

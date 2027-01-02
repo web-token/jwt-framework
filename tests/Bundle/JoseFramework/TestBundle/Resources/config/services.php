@@ -12,7 +12,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
-return function (ContainerConfigurator $container) {
+return function (ContainerConfigurator $container): void {
     $container = $container->services()
         ->defaults()
         ->private()
