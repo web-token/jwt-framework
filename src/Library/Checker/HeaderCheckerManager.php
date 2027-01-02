@@ -33,11 +33,6 @@ use function trigger_deprecation;
 class HeaderCheckerManager implements HeaderCheckerManagerInterface
 {
     /**
-     * The header parameters RFC 7516 and RFC 7518 add for the encrypted tokens.
-     */
-    private const ENCRYPTION_HEADER_PARAMETERS = ['enc', 'zip', 'epk', 'apu', 'apv', 'iv', 'tag', 'p2s', 'p2c'];
-
-    /**
      * @var array<string, HeaderChecker>
      */
     private readonly array $checkers;
@@ -199,10 +194,10 @@ class HeaderCheckerManager implements HeaderCheckerManagerInterface
                     $crit
                 );
             }
-            $specified = array_intersect($crit, [
-                ...HeaderParameterChecker::SPECIFICATION_HEADER_PARAMETERS,
-                ...($isEncrypted ? self::ENCRYPTION_HEADER_PARAMETERS : []),
-            ]);
+            $specified = array_intersect(
+                $crit,
+                HeaderParameterChecker::getSpecificationHeaderParameters($isEncrypted)
+            );
             if ($specified !== []) {
                 throw new InvalidHeaderException(sprintf(
                     'The header "crit" must only list extensions, but it contains header parameters defined by the specification: %s.',
